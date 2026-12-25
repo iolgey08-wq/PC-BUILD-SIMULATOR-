@@ -96,14 +96,26 @@ func show_benchmark() -> void:
  button("ОТКРЫТЬ МАСТЕРСКУЮ",func(): start_workshop("benchmark",true))
  button("НАЗАД",show_home)
 
-func show_shop() -> void:
- header("МАГАЗИН","Баланс: €%d" % SaveManager.data.money)
+func show_shop(category: String = "all") -> void:
+ header("МАГАЗИН","Баланс: €%d • 50+ товаров" % SaveManager.data.money)
+ var filters := HFlowContainer.new()
+ filters.add_theme_constant_override("h_separation",4)
+ filters.add_theme_constant_override("v_separation",4)
+ panel.add_child(filters)
+ var names := {"all":"ВСЕ","cpu":"CPU","motherboard":"ПЛАТЫ","gpu":"GPU","ram":"RAM","storage":"SSD / HDD","psu":"БП","case":"КОРПУСА","cooler":"ОХЛАЖДЕНИЕ","fan":"ВЕНТИЛЯТОРЫ","monitor":"МОНИТОРЫ","keyboard":"КЛАВИАТУРЫ","mouse":"МЫШИ","furniture":"МЕБЕЛЬ"}
+ for key in names:
+  var filter_button := Button.new()
+  filter_button.text = names[key]
+  filter_button.custom_minimum_size = Vector2(88,34)
+  filter_button.pressed.connect(func(): show_shop(key))
+  filters.add_child(filter_button)
  var scroll := ScrollContainer.new()
- scroll.custom_minimum_size = Vector2(320,330)
+ scroll.custom_minimum_size = Vector2(320,285)
  panel.add_child(scroll)
  var list := VBoxContainer.new()
  scroll.add_child(list)
  for item in Catalog.all_items():
+  if category != "all" and str(item.category) != category: continue
   var b := Button.new()
   b.text = "%s — €%d" % [item.name,item.price]
   b.custom_minimum_size = Vector2(295,42)
