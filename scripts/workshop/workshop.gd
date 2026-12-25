@@ -95,9 +95,9 @@ func _spawn_parts() -> void:
    z = -3.4
   parts.append(part)
  for category in slots:
-  var installed: Dictionary = GameState.current_build.get(category,{})
-  if not installed.is_empty():
-   var installed_part := _make_part(installed)
+  var installed_value = GameState.current_build.get(category,{})
+  if installed_value is Dictionary and not installed_value.is_empty():
+   var installed_part := _make_part(installed_value)
    installed_part.reparent(case_root)
    installed_part.position = slots[category]
    installed_nodes[category] = installed_part
@@ -253,6 +253,7 @@ func _install_held() -> void:
  if not slots.has(category):
   toast.emit("Эта вещь пока не устанавливается в корпус")
   return
+ var candidate: Dictionary = GameState.current_build.duplicate(true)
  if category == "case":
   var installed_gpu: Dictionary = candidate.get("gpu",{})
   if not installed_gpu.is_empty() and int(installed_gpu.get("length",0)) > int(item.get("max_gpu",0)):
@@ -266,7 +267,6 @@ func _install_held() -> void:
   build_changed.emit()
   toast.emit("Корпус заменён: " + str(item.get("name","")))
   return
- var candidate: Dictionary = GameState.current_build.duplicate(true)
  candidate[category] = item
  if category == "cpu" and not candidate.motherboard.is_empty() and candidate.motherboard.socket != item.socket:
   toast.emit("Несовместимый сокет CPU и платы")
