@@ -13,6 +13,8 @@ var joystick_origin := Vector2.ZERO
 var held: StaticBody3D
 var parts: Array[StaticBody3D] = []
 var case_root: Node3D
+var furniture_count := 0
+var cable_node: MeshInstance3D
 var slots := {"cpu":Vector3(0,0.65,0),"motherboard":Vector3(0,0.35,0),"gpu":Vector3(0,-0.05,0.12),"ram":Vector3(0.34,0.3,0),"storage":Vector3(-0.3,0.3,0),"psu":Vector3(0,-0.55,0),"cooler":Vector3(0,0.85,0),"fan":Vector3(0.42,-0.45,0)}
 func _ready() -> void:
  if GameState.current_build.is_empty():
@@ -96,6 +98,7 @@ func _make_part(item: Dictionary) -> StaticBody3D:
   "case": size = Vector3(0.55,0.75,0.42)
   "ram": size = Vector3(0.12,0.28,0.08)
   "cpu": size = Vector3(0.2,0.07,0.2)
+  "furniture": size = Vector3(1.15,0.72,0.72) if str(item.get("id","")).begins_with("desk") else Vector3(0.58,0.95,0.58)
  var mesh := MeshInstance3D.new()
  var box := BoxMesh.new()
  box.size = size
@@ -210,6 +213,14 @@ func interact() -> void:
 func _install_held() -> void:
  var item: Dictionary = held.get_meta("item")
  var category := str(item.get("category",""))
+ if category == "furniture":
+  furniture_count += 1
+  held.reparent(self)
+  held.position = Vector3(-3.5 + float((furniture_count - 1) % 3) * 1.6,0.48,-0.5 - float((furniture_count - 1) / 3) * 1.6)
+  held.rotation = Vector3.ZERO
+  held = null
+  toast.emit("Мебель установлена в мастерской")
+  return
  if not slots.has(category):
   toast.emit("Эта вещь пока не устанавливается в корпус")
   return
@@ -238,5 +249,35 @@ func _install_held() -> void:
  held.position = slots.get(category,Vector3.ZERO)
  held.rotation = Vector3.ZERO
  held = null
+ _refresh_cables()
  build_changed.emit()
  toast.emit("Компонент установлен")
+
+func _refresh_cables() -> void:
+ if is_instance_valid(cable_node):
+  cable_node.queue_free()
+ cable_node = MeshInstance3D.new()
+ cable_node.name = "Power Cable Routing"
+ var mesh := ImmediateMesh.new()
+ var material := StandardMaterial3D.new()
+ material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+ material.albedo_color = Color(0.08,0.82,1.0)
+ material.emission_enabled = true
+ material.emission = Color(0.02,0.45,0.85)
+ material.emission_energy_multiplier = 1.2
+ var targets := ["motherboard","gpu","storage","cpu"]
+ mesh.surface_begin(Mesh.PRIMITIVE_LINES,material)
+ var start := slots.psu + Vector3(0.18,0.08,0.08)
+ for key in targets:
+  if GameState.current_build.get(key,{}).is_empty(): continue
+  var finish: Vector3 = slots.get(key,Vector3.ZERO)
+  var bend := Vector3(0.42,0.0,0.22)
+  mesh.surface_add_vertex(start)
+  mesh.surface_add_vertex(start + bend)
+  mesh.surface_add_vertex(start + bend)
+  mesh.surface_add_vertex(finish + bend)
+  mesh.surface_add_vertex(finish + bend)
+  mesh.surface_add_vertex(finish)
+ mesh.surface_end()
+ cable_node.mesh = mesh
+ case_root.add_child(cable_node)
