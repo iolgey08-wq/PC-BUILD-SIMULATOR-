@@ -147,6 +147,7 @@ func _color(category: String) -> Color:
   "storage": return Color(0.1,0.65,0.72)
   "psu": return Color(0.3,0.32,0.38)
   "case": return Color(0.12,0.14,0.2)
+  "cooler","fan": return _rgb_color()
   _: return Color(0.4,0.48,0.62)
 func _rgb_color() -> Color:
  var hue := float(SaveManager.data.settings.get("rgb_hue",0.52))
