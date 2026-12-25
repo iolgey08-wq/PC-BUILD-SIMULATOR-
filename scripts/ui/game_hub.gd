@@ -1,0 +1,221 @@
+extends Node
+var ui: CanvasLayer
+var bg: ColorRect
+var center: CenterContainer
+var panel: VBoxContainer
+var world: Node3D
+var overlay: Control
+
+func _ready() -> void:
+ ui = CanvasLayer.new()
+ add_child(ui)
+ bg = ColorRect.new()
+ bg.color = Color(0.018,0.027,0.05)
+ bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ ui.add_child(bg)
+ center = CenterContainer.new()
+ center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ ui.add_child(center)
+ panel = VBoxContainer.new()
+ panel.custom_minimum_size = Vector2(320,0)
+ panel.add_theme_constant_override("separation",8)
+ center.add_child(panel)
+ show_home()
+
+func clear_panel() -> void:
+ for child in panel.get_children(): child.queue_free()
+
+func header(title: String, subtitle: String) -> void:
+ clear_panel()
+ var h := Label.new()
+ h.text = title
+ h.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ h.add_theme_font_size_override("font_size",27)
+ h.add_theme_color_override("font_color",Color(0.3,0.88,1))
+ panel.add_child(h)
+ var s := Label.new()
+ s.text = subtitle
+ s.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ s.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ panel.add_child(s)
+
+func button(label: String, callback: Callable) -> void:
+ var b := Button.new()
+ b.text = label
+ b.custom_minimum_size = Vector2(310,44)
+ b.pressed.connect(callback)
+ panel.add_child(b)
+
+func show_home() -> void:
+ header("PC BUILD SIMULATOR","3D-мастерская • сборка • карьера")
+ button("КАРЬЕРА",show_career)
+ button("СВОБОДНАЯ СБОРКА",func(): start_workshop("free"))
+ button("ЗАКАЗЫ КЛИЕНТОВ",show_orders)
+ button("ТЕСТ ПРОИЗВОДИТЕЛЬНОСТИ",show_benchmark)
+ button("ПЕСОЧНИЦА — БЕЗ ЛИМИТА",func(): start_workshop("sandbox"))
+ button("МАГАЗИН КОМПЛЕКТУЮЩИХ",show_shop)
+ button("ИНВЕНТАРЬ",show_inventory)
+ button("НАСТРОЙКИ",show_settings)
+ var footer := Label.new()
+ footer.text = "Уровень %d  •  €%d" % [SaveManager.data.level,SaveManager.data.money]
+ footer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ panel.add_child(footer)
+
+func show_career() -> void:
+ SaveManager.data.career_started = true
+ SaveManager.save_game()
+ header("КАРЬЕРА","Развивай мастерскую и выполняй заказы.")
+ var info := Label.new()
+ info.text = "Уровень: %d\nОпыт: %d\nЗаказов выполнено: %d\nБаланс: €%d" % [SaveManager.data.level,SaveManager.data.experience,SaveManager.data.completed_orders,SaveManager.data.money]
+ info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ panel.add_child(info)
+ button("РАБОЧИЙ ДЕНЬ / ЗАКАЗЫ",show_orders)
+ button("МОЯ МАСТЕРСКАЯ",func(): start_workshop("career"))
+ button("НАЗАД",show_home)
+
+func show_orders() -> void:
+ var order := GameState.generate_order()
+ header("ЗАКАЗ КЛИЕНТА",str(order.client) + " • " + str(order.title))
+ var info := Label.new()
+ info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,", ".join(order.required)]
+ info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ panel.add_child(info)
+ button("ПРИНЯТЬ И СОБРАТЬ ПК",func(): start_workshop("orders"))
+ button("ДРУГОЙ ЗАКАЗ",show_orders)
+ button("НАЗАД",show_home)
+
+func show_benchmark() -> void:
+ var r := Benchmark.run_benchmark(GameState.current_build)
+ header("ТЕСТ ПРОИЗВОДИТЕЛЬНОСТИ","Расчёт текущей конфигурации")
+ var info := Label.new()
+ info.text = "Общий балл: %d (%s)\nИгры: %d\nРабота: %d\nОценка FPS 1080p: %d" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p]
+ info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ panel.add_child(info)
+ button("ОТКРЫТЬ МАСТЕРСКУЮ",func(): start_workshop("benchmark"))
+ button("НАЗАД",show_home)
+
+func show_shop() -> void:
+ header("МАГАЗИН","Баланс: €%d" % SaveManager.data.money)
+ var scroll := ScrollContainer.new()
+ scroll.custom_minimum_size = Vector2(320,330)
+ panel.add_child(scroll)
+ var list := VBoxContainer.new()
+ scroll.add_child(list)
+ for item in Catalog.all_items():
+  var b := Button.new()
+  b.text = "%s — €%d" % [item.name,item.price]
+  b.custom_minimum_size = Vector2(295,42)
+  b.pressed.connect(func(): buy_item(item))
+  list.add_child(b)
+ button("НАЗАД",show_home)
+
+func buy_item(item: Dictionary) -> void:
+ if not SaveManager.spend_money(int(item.price)):
+  header("НЕ ХВАТАЕТ ДЕНЕГ","Нужно €%d, есть €%d" % [item.price,SaveManager.data.money])
+  button("В МАГАЗИН",show_shop)
+  button("В МЕНЮ",show_home)
+  return
+ SaveManager.data.inventory.append(item.id)
+ SaveManager.save_game()
+ header("ПОКУПКА УСПЕШНА",str(item.name) + " добавлен в инвентарь.")
+ button("ПРОДОЛЖИТЬ",show_shop)
+ button("В МЕНЮ",show_home)
+
+func show_inventory() -> void:
+ header("ИНВЕНТАРЬ","Купленные комплектующие")
+ if SaveManager.data.inventory.is_empty():
+  var empty := Label.new()
+  empty.text = "Пока пусто. Открой магазин."
+  empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+  panel.add_child(empty)
+ else:
+  var scroll := ScrollContainer.new()
+  scroll.custom_minimum_size = Vector2(310,300)
+  panel.add_child(scroll)
+  var list := VBoxContainer.new()
+  scroll.add_child(list)
+  for id in SaveManager.data.inventory:
+   var label := Label.new()
+   label.text = str(Catalog.get_item(str(id)).get("name",id))
+   list.add_child(label)
+ button("В МЕНЮ",show_home)
+
+func show_settings() -> void:
+ header("НАСТРОЙКИ","Профиль графики")
+ for quality in ["low","medium","high","ultra"]:
+  button("ГРАФИКА: " + quality.to_upper(),func(): set_quality(quality))
+ button("НАЗАД",show_home)
+
+func set_quality(value: String) -> void:
+ SaveManager.data.settings.quality = value
+ SaveManager.save_game()
+ show_settings()
+
+func start_workshop(mode: String) -> void:
+ GameState.current_mode = mode
+ GameState.new_build()
+ if mode == "sandbox":
+  SaveManager.data.money = 999999999
+  SaveManager.save_game()
+ bg.visible = false
+ center.visible = false
+ world = Node3D.new()
+ world.set_script(load("res://scripts/workshop/workshop.gd"))
+ add_child(world)
+ overlay = Control.new()
+ overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ ui.add_child(overlay)
+ var top := VBoxContainer.new()
+ top.position = Vector2(18,18)
+ overlay.add_child(top)
+ var status := Label.new()
+ status.text = "МАСТЕРСКАЯ • " + mode.to_upper()
+ status.add_theme_color_override("font_color",Color(0.3,0.9,1))
+ top.add_child(status)
+ var message := Label.new()
+ message.text = "Слева — движение • справа — обзор"
+ message.add_theme_color_override("font_color",Color(0.9,0.95,1))
+ top.add_child(message)
+ var back := Button.new()
+ back.text = "В МЕНЮ"
+ back.position = Vector2(18,88)
+ back.custom_minimum_size = Vector2(120,44)
+ back.pressed.connect(leave_workshop)
+ overlay.add_child(back)
+ var action := Button.new()
+ action.text = "ВЗЯТЬ / УСТАНОВИТЬ"
+ action.custom_minimum_size = Vector2(190,54)
+ action.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+ action.position = Vector2(-210,-78)
+ action.pressed.connect(func(): world.interact())
+ overlay.add_child(action)
+ var report := Button.new()
+ report.text = "ПРОВЕРИТЬ СБОРКУ"
+ report.position = Vector2(18,142)
+ report.custom_minimum_size = Vector2(175,44)
+ report.pressed.connect(func(): report_build(message))
+ overlay.add_child(report)
+ world.toast.connect(func(msg: String): message.text = msg)
+ world.build_changed.connect(func(): status.text = "УСТАНОВЛЕНО: %d / 8" % installed_count())
+
+func installed_count() -> int:
+ var count := 0
+ for value in GameState.current_build.values():
+  if value is Dictionary and not value.is_empty(): count += 1
+ return count
+
+func report_build(message: Label) -> void:
+ var result := Compatibility.validate(GameState.current_build)
+ if result.compatible:
+  message.text = "СОВМЕСТИМО • €%d • ~%d Вт" % [GameState.build_cost(),result.recommended_watts]
+ else:
+  message.text = "ПРОВЕРКА: " + "; ".join(result.errors)
+
+func leave_workshop() -> void:
+ if is_instance_valid(world): world.queue_free()
+ world = null
+ if is_instance_valid(overlay): overlay.queue_free()
+ bg.visible = true
+ center.visible = true
+ show_home()
