@@ -250,6 +250,10 @@ func submit_order(message: Label) -> void:
  if not GameState.build_complete_for_order():
   message.text = "В заказе не хватает обязательных компонентов"
   return
+ var total_cost := GameState.build_cost()
+ if total_cost > int(GameState.active_order.get("budget",0)):
+  message.text = "Превышен бюджет заказа: €%d / €%d" % [total_cost,int(GameState.active_order.get("budget",0))]
+  return
  var compatibility := Compatibility.validate(GameState.current_build)
  if not compatibility.compatible:
   message.text = "Сборка несовместима: " + "; ".join(compatibility.errors)
