@@ -55,6 +55,7 @@ func show_home() -> void:
  button("ПЕСОЧНИЦА — БЕЗ ЛИМИТА",func(): start_workshop("sandbox"))
  button("МАГАЗИН КОМПЛЕКТУЮЩИХ",show_shop)
  button("ИНВЕНТАРЬ",show_inventory)
+ button("МОИ СОБРАННЫЕ ПК",show_saved_builds)
  button("НАСТРОЙКИ",show_settings)
  var footer := Label.new()
  footer.text = "Уровень %d  •  €%d" % [SaveManager.data.level,SaveManager.data.money]
@@ -266,3 +267,35 @@ func submit_order(message: Label) -> void:
 func save_current_build() -> void:
  SaveManager.data.builds.append(GameState.current_build.duplicate(true))
  SaveManager.save_game()
+
+func show_saved_builds() -> void:
+ header("МОИ СОБРАННЫЕ ПК","Сохранённых конфигураций: %d" % SaveManager.data.builds.size())
+ if SaveManager.data.builds.is_empty():
+  var empty := Label.new()
+  empty.text = "Сохрани сборку в мастерской, чтобы она появилась здесь."
+  empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  panel.add_child(empty)
+ else:
+  var scroll := ScrollContainer.new()
+  scroll.custom_minimum_size = Vector2(310,300)
+  panel.add_child(scroll)
+  var list := VBoxContainer.new()
+  scroll.add_child(list)
+  for index in range(SaveManager.data.builds.size()):
+   var build: Dictionary = SaveManager.data.builds[index]
+   var count := 0
+   for value in build.values():
+    if value is Dictionary and not value.is_empty(): count += 1
+   var b := Button.new()
+   b.text = "Сборка %d • компонентов: %d" % [index + 1,count]
+   b.custom_minimum_size = Vector2(290,44)
+   b.pressed.connect(func(): load_saved_build(index))
+   list.add_child(b)
+ button("НАЗАД",show_home)
+
+func load_saved_build(index: int) -> void:
+ if index < 0 or index >= SaveManager.data.builds.size():
+  show_saved_builds()
+  return
+ GameState.current_build = SaveManager.data.builds[index].duplicate(true)
+ show_benchmark()
