@@ -62,7 +62,7 @@ func _build_player() -> void:
  player.add_child(camera)
  camera.current = true
 func _spawn_parts() -> void:
- var ids := ["mb_b660_d4","cpu_i5_12400f","gpu_rtx4060","ram_16_ddr4","ssd_1tb","psu_650","case_4000d","cooler_pa120"]
+ var ids := ["mb_b660_d4","cpu_i5_12400f","gpu_rtx4060","ram_16_ddr4","ssd_1tb","psu_650","cooler_pa120"]
  var x := -1.8
  var z := -2.0
  for id in ids:
@@ -182,7 +182,7 @@ func interact() -> void:
   _install_held()
   return
  var query := PhysicsRayQueryParameters3D.create(camera.global_position,camera.global_position + -camera.global_transform.basis.z * 3.2)
- query.exclude = [player]
+ query.exclude = [player.get_rid()]
  var hit := get_world_3d().direct_space_state.intersect_ray(query)
  if hit.is_empty():
   toast.emit("Подойди ближе и посмотри на деталь")
