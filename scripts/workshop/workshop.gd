@@ -14,7 +14,7 @@ var held: StaticBody3D
 var parts: Array[StaticBody3D] = []
 var case_root: Node3D
 var furniture_count := 0
-var placed_equipment_count := 0
+var equipment_counts := {"monitor":0,"keyboard":0,"mouse":0}
 var look_sensitivity := 1.0
 var cable_node: MeshInstance3D
 var installed_nodes: Dictionary = {}
@@ -259,13 +259,15 @@ func _install_held() -> void:
  var item: Dictionary = held.get_meta("item")
  var category := str(item.get("category",""))
  if category in ["monitor","keyboard","mouse"]:
-  placed_equipment_count += 1
+  var equipment_index := int(equipment_counts.get(category,0))
+  equipment_counts[category] = equipment_index + 1
   held.reparent(self)
-  var equipment_position := Vector3(0,1.48,-2.62)
+  var equipment_x := -0.9 + float(equipment_index % 5) * 0.9
+  var equipment_position := Vector3(equipment_x,1.48,-2.62)
   if category == "keyboard":
-   equipment_position = Vector3(0,1.12,-1.92)
+   equipment_position = Vector3(equipment_x,1.12,-1.92)
   elif category == "mouse":
-   equipment_position = Vector3(0.82,1.12,-1.92)
+   equipment_position = Vector3(equipment_x,1.12,-1.55)
   held.position = equipment_position
   held.rotation = Vector3.ZERO
   _save_workshop_placement(item,equipment_position)
@@ -360,6 +362,9 @@ func _restore_workshop_placements() -> void:
   var placed := _make_part(item)
   placed.position = Vector3(float(saved_position[0]),float(saved_position[1]),float(saved_position[2]))
   placed.rotation = Vector3.ZERO
+  var category := str(item.get("category",""))
+  if equipment_counts.has(category):
+   equipment_counts[category] = int(equipment_counts[category]) + 1
 
 func _refresh_cables() -> void:
  if is_instance_valid(cable_node):
