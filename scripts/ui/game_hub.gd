@@ -3,7 +3,7 @@ var ui: CanvasLayer
 var bg: ColorRect
 var center: CenterContainer
 var panel: VBoxContainer
-var world: Node3D
+var world: Variant
 var overlay: Control
 
 func _ready() -> void:
