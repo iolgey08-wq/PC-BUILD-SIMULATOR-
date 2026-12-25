@@ -174,6 +174,7 @@ func show_settings() -> void:
   button("ГРАФИКА: " + quality.to_upper(),func(): set_quality(quality))
  button("ЧУВСТВИТЕЛЬНОСТЬ: %.1f" % float(SaveManager.data.settings.get("sensitivity",1.0)),cycle_sensitivity)
  button("СЧЁТЧИК FPS: " + ("ВКЛ" if bool(SaveManager.data.settings.get("show_fps",false)) else "ВЫКЛ"),toggle_fps)
+ button("ЦВЕТ RGB-ПОДСВЕТКИ",cycle_rgb)
  button("НАЗАД",show_home)
 
 func cycle_sensitivity() -> void:
@@ -185,6 +186,12 @@ func cycle_sensitivity() -> void:
 
 func toggle_fps() -> void:
  SaveManager.data.settings.show_fps = not bool(SaveManager.data.settings.get("show_fps",false))
+ SaveManager.save_game()
+ show_settings()
+
+func cycle_rgb() -> void:
+ var hue := float(SaveManager.data.settings.get("rgb_hue",0.52))
+ SaveManager.data.settings.rgb_hue = fposmod(hue + 0.14,1.0)
  SaveManager.save_game()
  show_settings()
 
