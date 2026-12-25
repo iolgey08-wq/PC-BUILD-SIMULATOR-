@@ -369,8 +369,7 @@ func _restore_workshop_placements() -> void:
 func _refresh_cables() -> void:
  if is_instance_valid(cable_node):
   cable_node.queue_free()
- cable_node = MeshInstance3D.new()
- cable_node.name = "Power Cable Routing"
+ cable_node = null
  var mesh := ImmediateMesh.new()
  var material := StandardMaterial3D.new()
  material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -388,6 +387,8 @@ func _refresh_cables() -> void:
    connected_targets.append(slots.get(key,Vector3.ZERO))
  if connected_targets.is_empty():
   return
+ cable_node = MeshInstance3D.new()
+ cable_node.name = "Power Cable Routing"
  mesh.surface_begin(Mesh.PRIMITIVE_LINES,material)
  var start := slots.psu + Vector3(0.18,0.08,0.08)
  for finish in connected_targets:
