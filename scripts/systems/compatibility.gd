@@ -1,0 +1,25 @@
+extends Node
+func validate(build: Dictionary) -> Dictionary:
+ var errors: Array[String] = []
+ var warnings: Array[String] = []
+ var cpu: Dictionary = build.get("cpu", {})
+ var board: Dictionary = build.get("motherboard", {})
+ var gpu: Dictionary = build.get("gpu", {})
+ var ram: Dictionary = build.get("ram", {})
+ var case_item: Dictionary = build.get("case", {})
+ var psu: Dictionary = build.get("psu", {})
+ if cpu.is_empty(): errors.append("Не установлен процессор")
+ if board.is_empty(): errors.append("Не установлена материнская плата")
+ if case_item.is_empty(): errors.append("Не выбран корпус")
+ if not cpu.is_empty() and not board.is_empty() and cpu.get("socket","") != board.get("socket",""):
+  errors.append("Сокет процессора не подходит к материнской плате")
+ if not ram.is_empty() and not board.is_empty() and ram.get("ram","") != board.get("ram",""):
+  errors.append("Тип памяти не поддерживается материнской платой")
+ if not gpu.is_empty() and not case_item.is_empty() and int(gpu.get("length",0)) > int(case_item.get("max_gpu",0)):
+  errors.append("Видеокарта не помещается в корпус")
+ var required_watts := int(cpu.get("tdp",65)) + int(gpu.get("tdp",0)) + 250
+ if not psu.is_empty() and int(psu.get("wattage",0)) < required_watts:
+  errors.append("Недостаточная мощность БП: нужно около %d Вт" % required_watts)
+ return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts}
+func estimate_power(build: Dictionary) -> int:
+ return 250 + int(build.get("cpu",{}).get("tdp",0)) + int(build.get("gpu",{}).get("tdp",0))
