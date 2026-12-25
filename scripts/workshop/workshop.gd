@@ -28,6 +28,7 @@ func _ready() -> void:
  _build_room()
  _build_player()
  _spawn_parts()
+ _restore_workshop_placements()
 func _build_room() -> void:
  var env_node := WorldEnvironment.new()
  var env := Environment.new()
@@ -267,16 +268,23 @@ func _install_held() -> void:
    equipment_position = Vector3(0.82,1.12,-1.92)
   held.position = equipment_position
   held.rotation = Vector3.ZERO
+  _save_workshop_placement(item,equipment_position)
   held = null
   toast.emit("Периферия установлена на рабочем столе")
   return
  if category == "furniture":
   furniture_count += 1
   held.reparent(self)
-  held.position = Vector3(-3.5 + float((furniture_count - 1) % 3) * 1.6,0.48,-0.5 - float((furniture_count - 1) / 3) * 1.6)
+  var room_extent := 9.0 + float(int(SaveManager.data.get("unlocked_workshop",1)) - 1) * 2.5
+  var furniture_position := player.global_position + (-player.global_transform.basis.z * 2.0)
+  furniture_position.x = clampf(furniture_position.x,-room_extent + 1.0,room_extent - 1.0)
+  furniture_position.z = clampf(furniture_position.z,-room_extent + 1.0,room_extent - 1.0)
+  furniture_position.y = 0.48
+  held.position = furniture_position
   held.rotation = Vector3.ZERO
+  _save_workshop_placement(item,furniture_position)
   held = null
-  toast.emit("Мебель установлена в мастерской")
+  toast.emit("Мебель размещена в мастерской")
   return
  if not slots.has(category):
   toast.emit("Эта вещь пока не устанавливается в корпус")
@@ -333,6 +341,25 @@ func _install_held() -> void:
  _refresh_cables()
  build_changed.emit()
  toast.emit("Компонент установлен")
+
+func _save_workshop_placement(item: Dictionary, world_position: Vector3) -> void:
+ var layout: Array = SaveManager.data.get("workshop_layout",[])
+ layout.append({"id":str(item.get("id","")),"position":[world_position.x,world_position.y,world_position.z]})
+ SaveManager.data.workshop_layout = layout
+ SaveManager.save_game()
+
+func _restore_workshop_placements() -> void:
+ var layout: Array = SaveManager.data.get("workshop_layout",[])
+ for entry in layout:
+  if not (entry is Dictionary):
+   continue
+  var item := Catalog.get_item(str(entry.get("id","")))
+  var saved_position = entry.get("position",[])
+  if item.is_empty() or not (saved_position is Array) or saved_position.size() < 3:
+   continue
+  var placed := _make_part(item)
+  placed.position = Vector3(float(saved_position[0]),float(saved_position[1]),float(saved_position[2]))
+  placed.rotation = Vector3.ZERO
 
 func _refresh_cables() -> void:
  if is_instance_valid(cable_node):
