@@ -5,6 +5,8 @@ var center: CenterContainer
 var panel: VBoxContainer
 var world: Variant
 var overlay: Control
+var fps_label: Label
+var fps_update_timer := 0.0
 
 func _ready() -> void:
  ui = CanvasLayer.new()
@@ -19,8 +21,19 @@ func _ready() -> void:
  panel = VBoxContainer.new()
  panel.custom_minimum_size = Vector2(320,0)
  panel.add_theme_constant_override("separation",8)
- center.add_child(panel)
+ var menu_scroll := ScrollContainer.new()
+ menu_scroll.custom_minimum_size = Vector2(340,660)
+ menu_scroll.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+ center.add_child(menu_scroll)
+ menu_scroll.add_child(panel)
  show_home()
+
+func _process(delta: float) -> void:
+ if is_instance_valid(fps_label):
+  fps_update_timer += delta
+  if fps_update_timer >= 0.25:
+   fps_update_timer = 0.0
+   fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
 
 func clear_panel() -> void:
  for child in panel.get_children(): child.queue_free()
@@ -98,7 +111,7 @@ func show_benchmark() -> void:
  button("НАЗАД",show_home)
 
 func show_shop(category: String = "all") -> void:
- header("МАГАЗИН","Баланс: €%d • 79 товаров" % SaveManager.data.money)
+ header("МАГАЗИН","Баланс: €%d • %d товаров" % [SaveManager.data.money,Catalog.all_items().size()])
  var filters := HFlowContainer.new()
  filters.add_theme_constant_override("h_separation",4)
  filters.add_theme_constant_override("v_separation",4)
@@ -156,10 +169,24 @@ func show_inventory() -> void:
  button("В МЕНЮ",show_home)
 
 func show_settings() -> void:
- header("НАСТРОЙКИ","Профиль графики")
+ header("НАСТРОЙКИ","Графика, управление и интерфейс")
  for quality in ["low","medium","high","ultra"]:
   button("ГРАФИКА: " + quality.to_upper(),func(): set_quality(quality))
+ button("ЧУВСТВИТЕЛЬНОСТЬ: %.1f" % float(SaveManager.data.settings.get("sensitivity",1.0)),cycle_sensitivity)
+ button("СЧЁТЧИК FPS: " + ("ВКЛ" if bool(SaveManager.data.settings.get("show_fps",false)) else "ВЫКЛ"),toggle_fps)
  button("НАЗАД",show_home)
+
+func cycle_sensitivity() -> void:
+ var current := float(SaveManager.data.settings.get("sensitivity",1.0))
+ var next_value := 0.5 if current >= 1.5 else current + 0.5
+ SaveManager.data.settings.sensitivity = next_value
+ SaveManager.save_game()
+ show_settings()
+
+func toggle_fps() -> void:
+ SaveManager.data.settings.show_fps = not bool(SaveManager.data.settings.get("show_fps",false))
+ SaveManager.save_game()
+ show_settings()
 
 func set_quality(value: String) -> void:
  SaveManager.data.settings.quality = value
@@ -170,9 +197,6 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  GameState.current_mode = mode
  if not preserve_build:
   GameState.new_build()
- if mode == "sandbox":
-  SaveManager.data.money = 999999999
-  SaveManager.save_game()
  bg.visible = false
  center.visible = false
  world = Node3D.new()
@@ -181,6 +205,12 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  overlay = Control.new()
  overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  ui.add_child(overlay)
+ if bool(SaveManager.data.settings.get("show_fps",false)):
+  fps_label = Label.new()
+  fps_label.position = Vector2(-110,18)
+  fps_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+  fps_label.add_theme_color_override("font_color",Color(0.3,0.9,1))
+  overlay.add_child(fps_label)
  var top := VBoxContainer.new()
  top.position = Vector2(18,18)
  overlay.add_child(top)
@@ -263,6 +293,7 @@ func leave_workshop() -> void:
  if is_instance_valid(world): world.queue_free()
  world = null
  if is_instance_valid(overlay): overlay.queue_free()
+ fps_label = null
  bg.visible = true
  center.visible = true
  show_home()
@@ -286,8 +317,10 @@ func submit_order(message: Label) -> void:
  SaveManager.add_money(int(GameState.active_order.get("reward",0)))
  SaveManager.add_experience(250)
  SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
+ var paid_reward := int(GameState.active_order.get("reward",0))
+ GameState.active_order = {}
  SaveManager.save_game()
- message.text = "ЗАКАЗ ВЫПОЛНЕН! Награда €%d" % int(GameState.active_order.get("reward",0))
+ message.text = "ЗАКАЗ ВЫПОЛНЕН! Награда €%d" % paid_reward
 
 func save_current_build() -> void:
  SaveManager.data.builds.append(GameState.current_build.duplicate(true))
