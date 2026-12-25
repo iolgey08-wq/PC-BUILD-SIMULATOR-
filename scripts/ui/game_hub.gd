@@ -72,6 +72,7 @@ func show_career() -> void:
  panel.add_child(info)
  button("РАБОЧИЙ ДЕНЬ / ЗАКАЗЫ",show_orders)
  button("МОЯ МАСТЕРСКАЯ",func(): start_workshop("career"))
+ button("УЛУЧШИТЬ МАСТЕРСКУЮ",upgrade_workshop)
  button("НАЗАД",show_home)
 
 func show_orders() -> void:
@@ -316,3 +317,21 @@ func load_saved_build(index: int) -> void:
   return
  GameState.current_build = SaveManager.data.builds[index].duplicate(true)
  start_workshop("free",true)
+
+func upgrade_workshop() -> void:
+ var level := int(SaveManager.data.get("unlocked_workshop",1))
+ if level >= 4:
+  header("МАКСИМАЛЬНЫЙ УРОВЕНЬ","Мастерская полностью расширена.")
+  button("НАЗАД",show_career)
+  return
+ var cost := level * 850
+ if not SaveManager.spend_money(cost):
+  header("НЕ ХВАТАЕТ ДЕНЕГ","Расширение стоит €%d. Баланс: €%d" % [cost,SaveManager.data.money])
+  button("В МАГАЗИН",show_shop)
+  button("НАЗАД",show_career)
+  return
+ SaveManager.data.unlocked_workshop = level + 1
+ SaveManager.save_game()
+ header("МАСТЕРСКАЯ РАСШИРЕНА","Новый уровень: %d. Площадь увеличена." % (level + 1))
+ button("ОТКРЫТЬ МАСТЕРСКУЮ",func(): start_workshop("career"))
+ button("НАЗАД",show_career)
