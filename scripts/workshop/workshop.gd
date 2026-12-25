@@ -158,7 +158,14 @@ func _mesh_box(parent: Node3D,size: Vector3,color: Color,emissive: bool) -> void
  mesh.material_override = mat
  parent.add_child(mesh)
 func _physics_process(delta: float) -> void:
- var direction := player.global_transform.basis * Vector3(move_axis.x,0,move_axis.y)
+ var axis := move_axis
+ if axis.length() < 0.05:
+  axis = Vector2.ZERO
+  if Input.is_key_pressed(KEY_A): axis.x -= 1.0
+  if Input.is_key_pressed(KEY_D): axis.x += 1.0
+  if Input.is_key_pressed(KEY_W): axis.y -= 1.0
+  if Input.is_key_pressed(KEY_S): axis.y += 1.0
+ var direction := player.global_transform.basis * Vector3(axis.x,0,axis.y)
  direction.y = 0
  if direction.length() > 1.0: direction = direction.normalized()
  player.velocity.x = direction.x * SPEED
@@ -167,7 +174,11 @@ func _physics_process(delta: float) -> void:
  else: player.velocity.y = 0
  player.move_and_slide()
 func _input(event: InputEvent) -> void:
- if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+ if event is InputEventMouseButton and event.pressed:
+  Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+ elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+  Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+ elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
   _rotate_view(event.relative)
  elif event is InputEventScreenTouch:
   if event.pressed:
@@ -282,3 +293,7 @@ func _refresh_cables() -> void:
  mesh.surface_end()
  cable_node.mesh = mesh
  case_root.add_child(cable_node)
+
+func jump() -> void:
+ if player.is_on_floor():
+  player.velocity.y = 5.5
