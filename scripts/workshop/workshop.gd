@@ -51,7 +51,7 @@ func _build_room() -> void:
  _box(Vector3(-extent,2.4,0),Vector3(0.25,4.8,extent * 2),Color(0.04,0.06,0.11),true)
  _box(Vector3(0,1.0,-2.1),Vector3(4.8,0.18,1.7),Color(0.17,0.2,0.29),false)
  _box(Vector3(0,0.48,-2.1),Vector3(4.5,0.9,1.4),Color(0.06,0.08,0.13),false)
- _box(Vector3(0,2.1,-2.9),Vector3(4.5,0.035,0.035),Color(0.02,0.7,1.0),false,true)
+ _box(Vector3(0,2.1,-2.9),Vector3(4.5,0.035,0.035),_rgb_color(),false,true)
  case_root = Node3D.new()
  case_root.name = "PC Case"
  case_root.position = Vector3(3,1.15,-3)
@@ -148,6 +148,10 @@ func _color(category: String) -> Color:
   "psu": return Color(0.3,0.32,0.38)
   "case": return Color(0.12,0.14,0.2)
   _: return Color(0.4,0.48,0.62)
+func _rgb_color() -> Color:
+ var hue := float(SaveManager.data.settings.get("rgb_hue",0.52))
+ return Color.from_hsv(hue,0.88,1.0)
+
 func _box(pos: Vector3,size: Vector3,color: Color,collide: bool,emissive := false) -> void:
  var parent: Node3D = StaticBody3D.new() if collide else Node3D.new()
  parent.position = pos
@@ -384,10 +388,10 @@ func _add_component_details(parent: Node3D, category: String) -> void:
    _detail_box(parent,Vector3(0.08,0.075,0),Vector3(0.05,0.01,0.06),Color(0.16,0.75,0.82))
   "cooler":
    _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.12,0.15,0.2))
-   _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,Color(0.2,0.78,0.95))
+   _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,_rgb_color())
   "fan":
    _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.08,0.1,0.16))
-   _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,Color(0.12,0.72,0.92))
+   _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,_rgb_color())
   "psu":
    _detail_cylinder(parent,Vector3(0,0.065,0),0.13,0.02,Color(0.07,0.09,0.13))
    _detail_cylinder(parent,Vector3(0,0.078,0),0.045,0.01,Color(0.3,0.35,0.42))
