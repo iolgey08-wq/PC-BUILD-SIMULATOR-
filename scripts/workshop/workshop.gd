@@ -86,6 +86,10 @@ func _spawn_parts() -> void:
  for purchased_id in SaveManager.data.inventory:
   if not ids.has(purchased_id):
    ids.append(purchased_id)
+ if GameState.current_mode == "sandbox":
+  for catalog_item in Catalog.all_items():
+   if not ids.has(catalog_item.id):
+    ids.append(catalog_item.id)
  var x := -1.8
  var z := -2.0
  for id in ids:
@@ -396,6 +400,17 @@ func _add_component_details(parent: Node3D, category: String) -> void:
   "psu":
    _detail_cylinder(parent,Vector3(0,0.065,0),0.13,0.02,Color(0.07,0.09,0.13))
    _detail_cylinder(parent,Vector3(0,0.078,0),0.045,0.01,Color(0.3,0.35,0.42))
+  "monitor":
+   _detail_box(parent,Vector3(0,0,0.046),Vector3(0.62,0.37,0.012),Color(0.025,0.12,0.2))
+   _detail_box(parent,Vector3(0,-0.27,0),Vector3(0.07,0.16,0.07),Color(0.24,0.28,0.34))
+   _detail_box(parent,Vector3(0,-0.36,0),Vector3(0.28,0.025,0.16),Color(0.18,0.22,0.29))
+  "keyboard":
+   for row in range(4):
+    for col in range(12):
+     _detail_box(parent,Vector3(-0.22 + float(col) * 0.04,0.03,-0.07 + float(row) * 0.045),Vector3(0.027,0.018,0.027),Color(0.18,0.22,0.29))
+  "mouse":
+   _detail_box(parent,Vector3(0,0.03,0.035),Vector3(0.012,0.008,0.07),Color(0.08,0.1,0.14))
+   _detail_cylinder(parent,Vector3(0,0.033,0.005),0.014,0.012,_rgb_color())
 
 func _detail_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
  var detail := MeshInstance3D.new()
