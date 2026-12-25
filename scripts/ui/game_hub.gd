@@ -93,7 +93,7 @@ func show_benchmark() -> void:
  info.text = "Общий балл: %d (%s)\nИгры: %d\nРабота: %d\nОценка FPS 1080p: %d" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  panel.add_child(info)
- button("ОТКРЫТЬ МАСТЕРСКУЮ",func(): start_workshop("benchmark"))
+ button("ОТКРЫТЬ МАСТЕРСКУЮ",func(): start_workshop("benchmark",true))
  button("НАЗАД",show_home)
 
 func show_shop() -> void:
@@ -153,9 +153,10 @@ func set_quality(value: String) -> void:
  SaveManager.save_game()
  show_settings()
 
-func start_workshop(mode: String) -> void:
+func start_workshop(mode: String, preserve_build := false) -> void:
  GameState.current_mode = mode
- GameState.new_build()
+ if not preserve_build:
+  GameState.new_build()
  if mode == "sandbox":
   SaveManager.data.money = 999999999
   SaveManager.save_game()
@@ -302,4 +303,4 @@ func load_saved_build(index: int) -> void:
   show_saved_builds()
   return
  GameState.current_build = SaveManager.data.builds[index].duplicate(true)
- show_benchmark()
+ start_workshop("free",true)
