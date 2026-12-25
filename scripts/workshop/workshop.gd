@@ -287,12 +287,20 @@ func _install_held() -> void:
   toast.emit("Корпус заменён: " + str(item.get("name","")))
   return
  candidate[category] = item
- if category == "cpu" and not candidate.motherboard.is_empty() and candidate.motherboard.socket != item.socket:
-  toast.emit("Несовместимый сокет CPU и платы")
-  return
- if category == "motherboard" and not candidate.cpu.is_empty() and candidate.cpu.socket != item.socket:
-  toast.emit("Несовместимый сокет CPU и платы")
-  return
+ if category == "cpu" and not candidate.motherboard.is_empty():
+  if candidate.motherboard.socket != item.socket:
+   toast.emit("Несовместимый сокет CPU и платы")
+   return
+  if item.get("ram","") != "" and candidate.motherboard.get("ram","") != item.get("ram"):
+   toast.emit("Контроллер памяти CPU не поддерживает RAM платы")
+   return
+ if category == "motherboard" and not candidate.cpu.is_empty():
+  if candidate.cpu.socket != item.socket:
+   toast.emit("Несовместимый сокет CPU и платы")
+   return
+  if candidate.cpu.get("ram","") != "" and candidate.cpu.get("ram") != item.get("ram"):
+   toast.emit("Эта плата не поддерживает память данного CPU")
+   return
  if category == "ram" and not candidate.motherboard.is_empty() and candidate.motherboard.ram != item.ram:
   toast.emit("Не подходит тип оперативной памяти")
   return
