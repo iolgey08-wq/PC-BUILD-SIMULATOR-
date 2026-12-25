@@ -20,7 +20,7 @@ Open the project in Godot 4.4.1. The Android workflow runs:
 4. Android debug APK export.
 5. APK artifact upload.
 
-A successful workflow run is required before an APK can be called ready. Check the Actions tab for the latest run and its artifact.
+A successful workflow run is required before an APK can be called ready. The CI pipeline provisions the matching Godot templates, Java 17 and Android API 34. Check the Actions tab for the latest run and its artifact.
 
 ## Current development limits
 This is an early playable foundation, not a finished game. The catalogue currently contains a small curated starter set, not 10,000 entries. The 3D parts are procedural placeholder meshes rather than detailed brand-accurate models. Detailed cable routing, socket-level assembly animations, expanded real product data, full furniture placement, polished career progression, graphics-quality implementation and broad device testing remain to be built.
