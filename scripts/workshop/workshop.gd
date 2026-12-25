@@ -90,16 +90,16 @@ func _spawn_parts() -> void:
   for catalog_item in Catalog.all_items():
    if not ids.has(catalog_item.id):
     ids.append(catalog_item.id)
- var x := -1.8
- var z := -2.0
+ var x := -7.0
+ var z := -5.5
  for id in ids:
   var item: Dictionary = Catalog.get_item(id)
   var part := _make_part(item)
   part.position = Vector3(x,1.22,z)
-  x += 0.55
-  if x > 2.0:
-   x = -1.8
-   z = -3.4
+  x += 0.78
+  if x > -1.5:
+   x = -7.0
+   z += 0.82
   parts.append(part)
  for category in slots:
   var installed_value = GameState.current_build.get(category,{})
