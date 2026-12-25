@@ -262,7 +262,7 @@ func _install_held() -> void:
   var equipment_index := int(equipment_counts.get(category,0))
   equipment_counts[category] = equipment_index + 1
   held.reparent(self)
-  var equipment_x := -0.9 + float(equipment_index % 5) * 0.9
+  var equipment_x := -0.9 + float(equipment_index % 4) * 0.9
   var equipment_position := Vector3(equipment_x,1.48,-2.62)
   if category == "keyboard":
    equipment_position = Vector3(equipment_x,1.12,-1.92)
