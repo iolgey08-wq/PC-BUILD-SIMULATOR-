@@ -7,6 +7,8 @@ func _initialize() -> void:
  assert(compatibility.validate(build).compatible,"Expected compatible starter PC")
  var score = benchmark.run_benchmark(build)
  assert(score.overall > 5500,"Expected starter PC benchmark to pass entry gaming order")
+ assert(score.estimated_fps_1440p > 0 and score.estimated_fps_4k > 0,"Expected resolution FPS estimates")
+ assert(score.estimated_power_watts > 0 and score.estimated_gpu_temp > 0,"Expected power and thermal estimates")
  build.motherboard = catalog.get_item("mb_b650")
  assert(not compatibility.validate(build).compatible,"Expected CPU socket mismatch")
  build.motherboard = catalog.get_item("mb_b660_d4")
