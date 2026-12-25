@@ -17,9 +17,13 @@ func _initialize() -> void:
  build.cpu = catalog.get_item("cpu_i5_12400f")
  build.ram = catalog.get_item("ram_32_ddr5")
  assert(not compatibility.validate(build).compatible,"Expected RAM generation mismatch")
+ build.cpu = catalog.get_item("cpu_r5_5600")
+ build.motherboard = catalog.get_item("mb_b550")
  build.ram = catalog.get_item("ram_16_ddr4")
  build.case = {"form":"mATX","max_gpu":500}
  assert(not compatibility.validate(build).compatible,"Expected ATX board not to fit mATX case")
+ build.cpu = catalog.get_item("cpu_i5_12400f")
+ build.motherboard = catalog.get_item("mb_b660_d4")
  build.case = catalog.get_item("case_4000d")
  build.gpu = {"length":400,"tdp":115,"performance":7600}
  assert(not compatibility.validate(build).compatible,"Expected GPU clearance mismatch")
