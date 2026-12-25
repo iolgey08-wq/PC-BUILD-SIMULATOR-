@@ -19,7 +19,7 @@ func load_game() -> void:
  for key in defaults():
   if not data.has(key): data[key] = defaults()[key]
  var default_settings: Dictionary = defaults().settings
- if not data.settings is Dictionary:
+ if not (data.settings is Dictionary):
   data.settings = default_settings.duplicate(true)
  else:
   for setting in default_settings:
