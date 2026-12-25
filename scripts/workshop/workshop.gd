@@ -14,10 +14,13 @@ var held: StaticBody3D
 var parts: Array[StaticBody3D] = []
 var case_root: Node3D
 var furniture_count := 0
+var placed_equipment_count := 0
+var look_sensitivity := 1.0
 var cable_node: MeshInstance3D
 var installed_nodes: Dictionary = {}
 var slots := {"cpu":Vector3(0,0.65,0),"motherboard":Vector3(0,0.35,0),"gpu":Vector3(0,-0.05,0.12),"ram":Vector3(0.34,0.3,0),"storage":Vector3(-0.3,0.3,0),"psu":Vector3(0,-0.55,0),"cooler":Vector3(0,0.85,0),"fan":Vector3(0.42,-0.45,0)}
 func _ready() -> void:
+ look_sensitivity = float(SaveManager.data.settings.get("sensitivity",1.0))
  if GameState.current_build.is_empty():
   GameState.new_build()
  if GameState.current_build.case.is_empty():
@@ -114,6 +117,9 @@ func _make_part(item: Dictionary) -> StaticBody3D:
   "case": size = Vector3(0.55,0.75,0.42)
   "ram": size = Vector3(0.12,0.28,0.08)
   "cpu": size = Vector3(0.2,0.07,0.2)
+  "monitor": size = Vector3(0.68,0.43,0.08)
+  "keyboard": size = Vector3(0.52,0.045,0.19)
+  "mouse": size = Vector3(0.12,0.055,0.19)
   "furniture": size = Vector3(1.15,0.72,0.72) if str(item.get("id","")).begins_with("desk") else Vector3(0.58,0.95,0.58)
  var mesh := MeshInstance3D.new()
  var box := BoxMesh.new()
@@ -216,8 +222,8 @@ func _input(event: InputEvent) -> void:
   elif event.index == look_id:
    _rotate_view(event.relative)
 func _rotate_view(relative: Vector2) -> void:
- player.rotate_y(-relative.x * LOOK)
- pitch = clampf(pitch - relative.y * LOOK,-1.2,1.2)
+ player.rotate_y(-relative.x * LOOK * look_sensitivity)
+ pitch = clampf(pitch - relative.y * LOOK * look_sensitivity,-1.2,1.2)
  camera.rotation.x = pitch
 func interact() -> void:
  if held != null:
@@ -242,6 +248,19 @@ func interact() -> void:
 func _install_held() -> void:
  var item: Dictionary = held.get_meta("item")
  var category := str(item.get("category",""))
+ if category in ["monitor","keyboard","mouse"]:
+  placed_equipment_count += 1
+  held.reparent(self)
+  var equipment_position := Vector3(0,1.48,-2.62)
+  if category == "keyboard":
+   equipment_position = Vector3(0,1.12,-1.92)
+  elif category == "mouse":
+   equipment_position = Vector3(0.82,1.12,-1.92)
+  held.position = equipment_position
+  held.rotation = Vector3.ZERO
+  held = null
+  toast.emit("Периферия установлена на рабочем столе")
+  return
  if category == "furniture":
   furniture_count += 1
   held.reparent(self)
