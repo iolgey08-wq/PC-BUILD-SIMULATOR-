@@ -125,6 +125,7 @@ func _make_part(item: Dictionary) -> StaticBody3D:
  mat.roughness = 0.3
  mesh.material_override = mat
  body.add_child(mesh)
+ _add_component_details(body,str(item.get("category","")))
  var collision := CollisionShape3D.new()
  var shape := BoxShape3D.new()
  shape.size = size
@@ -329,3 +330,65 @@ func _refresh_cables() -> void:
 func jump() -> void:
  if player.is_on_floor():
   player.velocity.y = 5.5
+
+func _add_component_details(parent: Node3D, category: String) -> void:
+ match category:
+  "motherboard":
+   _detail_box(parent,Vector3(-0.08,0.045,0),Vector3(0.16,0.025,0.16),Color(0.55,0.58,0.62))
+   _detail_box(parent,Vector3(0.19,0.045,-0.12),Vector3(0.025,0.025,0.25),Color(0.72,0.55,0.18))
+   _detail_box(parent,Vector3(0.19,0.045,0.13),Vector3(0.025,0.025,0.22),Color(0.72,0.55,0.18))
+   _detail_box(parent,Vector3(-0.2,0.045,-0.14),Vector3(0.12,0.025,0.18),Color(0.18,0.2,0.24))
+   _detail_box(parent,Vector3(-0.2,0.045,0.14),Vector3(0.12,0.025,0.18),Color(0.18,0.2,0.24))
+   _detail_box(parent,Vector3(0,0.045,0.19),Vector3(0.4,0.018,0.025),Color(0.78,0.62,0.22))
+  "gpu":
+   _detail_cylinder(parent,Vector3(-0.16,0.085,0),0.075,0.025,Color(0.08,0.1,0.14))
+   _detail_cylinder(parent,Vector3(0.16,0.085,0),0.075,0.025,Color(0.08,0.1,0.14))
+   _detail_cylinder(parent,Vector3(-0.16,0.101,0),0.025,0.008,Color(0.18,0.72,0.92))
+   _detail_cylinder(parent,Vector3(0.16,0.101,0),0.025,0.008,Color(0.18,0.72,0.92))
+   _detail_box(parent,Vector3(0,0.08,0),Vector3(0.18,0.025,0.19),Color(0.13,0.16,0.22))
+  "cpu":
+   _detail_box(parent,Vector3(0,0.04,0),Vector3(0.15,0.018,0.15),Color(0.72,0.76,0.82))
+   _detail_box(parent,Vector3(0,0.051,0),Vector3(0.08,0.004,0.08),Color(0.18,0.22,0.29))
+  "ram":
+   _detail_box(parent,Vector3(0,0.145,0),Vector3(0.1,0.015,0.07),Color(0.1,0.12,0.18))
+   _detail_box(parent,Vector3(0,-0.145,0),Vector3(0.1,0.018,0.075),Color(0.78,0.62,0.22))
+  "storage":
+   _detail_box(parent,Vector3(0,0.065,0),Vector3(0.16,0.012,0.13),Color(0.08,0.1,0.15))
+   _detail_box(parent,Vector3(0.08,0.075,0),Vector3(0.05,0.01,0.06),Color(0.16,0.75,0.82))
+  "cooler":
+   _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.12,0.15,0.2))
+   _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,Color(0.2,0.78,0.95))
+  "fan":
+   _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.08,0.1,0.16))
+   _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,Color(0.12,0.72,0.92))
+  "psu":
+   _detail_cylinder(parent,Vector3(0,0.065,0),0.13,0.02,Color(0.07,0.09,0.13))
+   _detail_cylinder(parent,Vector3(0,0.078,0),0.045,0.01,Color(0.3,0.35,0.42))
+
+func _detail_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
+ var detail := MeshInstance3D.new()
+ var box := BoxMesh.new()
+ box.size = size
+ detail.mesh = box
+ detail.position = pos
+ var material := StandardMaterial3D.new()
+ material.albedo_color = color
+ material.metallic = 0.45
+ material.roughness = 0.32
+ detail.material_override = material
+ parent.add_child(detail)
+
+func _detail_cylinder(parent: Node3D, pos: Vector3, radius: float, height: float, color: Color) -> void:
+ var detail := MeshInstance3D.new()
+ var cylinder := CylinderMesh.new()
+ cylinder.top_radius = radius
+ cylinder.bottom_radius = radius
+ cylinder.height = height
+ detail.mesh = cylinder
+ detail.position = pos
+ var material := StandardMaterial3D.new()
+ material.albedo_color = color
+ material.metallic = 0.35
+ material.roughness = 0.35
+ detail.material_override = material
+ parent.add_child(detail)
