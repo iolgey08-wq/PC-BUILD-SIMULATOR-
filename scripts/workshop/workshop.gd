@@ -67,9 +67,10 @@ func _build_player() -> void:
  player.add_child(camera)
  camera.current = true
 func _spawn_parts() -> void:
- var ids: Array = SaveManager.data.inventory.duplicate()
- if ids.is_empty():
-  ids = ["mb_b660_d4","cpu_i5_12400f","gpu_rtx4060","ram_16_ddr4","ssd_1tb","psu_650","cooler_pa120"]
+ var ids: Array = ["mb_b660_d4","cpu_i5_12400f","gpu_rtx4060","ram_16_ddr4","ssd_1tb","psu_650","cooler_pa120"]
+ for purchased_id in SaveManager.data.inventory:
+  if not ids.has(purchased_id):
+   ids.append(purchased_id)
  var x := -1.8
  var z := -2.0
  for id in ids:
