@@ -30,6 +30,18 @@ func _initialize() -> void:
  build.gpu = catalog.get_item("gpu_rtx4090")
  build.psu = catalog.get_item("psu_650")
  assert(not compatibility.validate(build).compatible,"Expected insufficient PSU wattage")
+ var seen_ids := {}
+ for product in catalog.all_items():
+  assert(not seen_ids.has(product.id),"Duplicate catalogue id: " + str(product.id))
+  assert(int(product.get("price",0)) > 0,"Every catalogue item needs a price")
+  seen_ids[product.id] = true
  assert(catalog.all_items().size() >= 75,"Expected expanded catalogue")
+ var game_state = load("res://scripts/systems/game_state.gd").new()
+ game_state.new_build()
+ game_state.active_order = {"required":["cpu","motherboard"]}
+ assert(not game_state.build_complete_for_order(),"Empty build must not pass an order")
+ game_state.current_build.cpu = catalog.get_item("cpu_i5_12400f")
+ game_state.current_build.motherboard = catalog.get_item("mb_b660_d4")
+ assert(game_state.build_complete_for_order(),"Required installed components should pass the order slot check")
  print("PC Build Simulator smoke tests passed")
  quit()
