@@ -43,6 +43,14 @@ func _build_world() -> void:
 	add_child(sun)
 
 	_box("Workshop floor", Vector3(0, -0.15, 0), Vector3(18, 0.3, 18), Color(0.10, 0.13, 0.19))
+	var floor_body := StaticBody3D.new()
+	floor_body.position = Vector3(0, -0.15, 0)
+	var floor_collision := CollisionShape3D.new()
+	var floor_shape := BoxShape3D.new()
+	floor_shape.size = Vector3(18, 0.3, 18)
+	floor_collision.shape = floor_shape
+	floor_body.add_child(floor_collision)
+	add_child(floor_body)
 	_box("Back wall", Vector3(0, 2.4, -8.8), Vector3(18, 4.8, 0.25), Color(0.055, 0.07, 0.12))
 	_box("Left wall", Vector3(-8.8, 2.4, 0), Vector3(0.25, 4.8, 18), Color(0.055, 0.07, 0.12))
 	_box("Workbench", Vector3(0, 1.0, -2.0), Vector3(4.8, 0.18, 1.6), Color(0.16, 0.19, 0.27))
