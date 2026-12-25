@@ -15,6 +15,7 @@ var parts: Array[StaticBody3D] = []
 var case_root: Node3D
 var furniture_count := 0
 var cable_node: MeshInstance3D
+var installed_nodes: Dictionary = {}
 var slots := {"cpu":Vector3(0,0.65,0),"motherboard":Vector3(0,0.35,0),"gpu":Vector3(0,-0.05,0.12),"ram":Vector3(0.34,0.3,0),"storage":Vector3(-0.3,0.3,0),"psu":Vector3(0,-0.55,0),"cooler":Vector3(0,0.85,0),"fan":Vector3(0.42,-0.45,0)}
 func _ready() -> void:
  if GameState.current_build.is_empty():
@@ -93,6 +94,14 @@ func _spawn_parts() -> void:
    x = -1.8
    z = -3.4
   parts.append(part)
+ for category in slots:
+  var installed: Dictionary = GameState.current_build.get(category,{})
+  if not installed.is_empty():
+   var installed_part := _make_part(installed)
+   installed_part.reparent(case_root)
+   installed_part.position = slots[category]
+   installed_nodes[category] = installed_part
+ _refresh_cables()
 func _make_part(item: Dictionary) -> StaticBody3D:
  var body := StaticBody3D.new()
  body.name = str(item.get("id","part"))
@@ -273,10 +282,16 @@ func _install_held() -> void:
  if category == "psu" and int(item.get("wattage",0)) < Compatibility.estimate_power(candidate):
   toast.emit("Блок питания слишком слабый")
   return
+ if installed_nodes.has(category) and is_instance_valid(installed_nodes[category]):
+  var previous: StaticBody3D = installed_nodes[category]
+  previous.reparent(self)
+  previous.position = Vector3(-3.2 + float(parts.size() % 5) * 0.65,1.2,-4.2)
+  parts.append(previous)
  GameState.current_build[category] = item
  held.reparent(case_root)
  held.position = slots.get(category,Vector3.ZERO)
  held.rotation = Vector3.ZERO
+ installed_nodes[category] = held
  held = null
  _refresh_cables()
  build_changed.emit()
