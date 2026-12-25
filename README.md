@@ -5,26 +5,24 @@ Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 ## Implemented in the current prototype
 - First-person 3D neon workshop with touch movement and camera look.
 - Mobile on-screen movement, look, jump and interaction controls; desktop WASD/mouse support.
-- Visible PSU cable routing, workshop furniture placement and purchasable room expansion.
+- Visible PSU cable routing, workshop furniture placement, monitor/keyboard/mouse placement and purchasable room expansion.
 - Procedurally generated workshop, workbench, chassis and component placeholders.
 - Data-driven starter catalogue with 79 example products across CPUs, motherboards, GPUs, RAM, SSDs, PSUs, cases, coolers, fans, monitors, keyboard, mouse and furniture.
-- Compatibility checks for CPU socket, memory generation, GPU clearance and PSU wattage, with automated smoke tests.
+- Compatibility checks for CPU socket and memory controller, RAM generation, GPU clearance, motherboard/case form factor and PSU wattage, with automated smoke tests.
 - Career hub, free build, client order flow, sandbox, shop, inventory and benchmark screens.
-- Local JSON save data for money, XP, level, purchased inventory, settings and saved PC builds.
-- GitHub Actions workflow for headless validation and Android debug APK export.
+- Local JSON save data for money, XP, level, purchased inventory, settings and saved PC builds. Camera sensitivity and optional FPS counter are configurable.
+- GitHub Actions workflow currently runs headless project and compatibility validation; APK export is intentionally deferred until the game is feature-complete.
 
 ## Build and test
-Open the project in Godot 4.4.1. The Android workflow runs:
+Open the project in Godot 4.4.1. During development, GitHub Actions runs:
 1. Godot project import.
 2. Headless game startup smoke test.
-3. Compatibility test.
-4. Android debug APK export.
-5. APK artifact upload.
+3. Compatibility test suite.
 
-A successful workflow run is required before an APK can be called ready. The CI pipeline provisions the matching Godot templates, Java 17 and Android API 34. Check the Actions tab for the latest run and its artifact.
+The Android export stage will be enabled only after gameplay, content and validation are complete. The CI environment provisions Godot 4.4.1, Java 17 and Android API 34.
 
 ## Current development limits
-This is an early playable foundation, not a finished game. The catalogue currently contains a small curated starter set, not 10,000 entries. The 3D parts are procedural placeholder meshes rather than detailed brand-accurate models. The current cable paths and furniture placement are first-pass gameplay systems; detailed cable-by-cable hand assembly, socket animations, accurate per-product 3D meshes, a much larger verified catalogue, advanced workshop decoration and broad Android device testing remain to be built.
+This is an early playable foundation, not a finished game. The catalogue currently contains a small curated starter set, not 10,000 entries. The 3D parts are still procedural models rather than individually authored, brand-accurate assets. Cable paths, peripheral placement and furniture placement are first-pass gameplay systems; detailed cable-by-cable hand assembly, socket animations, per-product 3D models, expanded catalogue coverage, advanced workshop decoration and broad Android device testing remain to be built.
 
 ## Run
 Open project.godot in Godot and run the main scene.
