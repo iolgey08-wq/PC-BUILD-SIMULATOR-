@@ -205,6 +205,13 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  action.position = Vector2(-210,-78)
  action.pressed.connect(func(): world.interact())
  overlay.add_child(action)
+ var jump_button := Button.new()
+ jump_button.text = "ПРЫЖОК"
+ jump_button.custom_minimum_size = Vector2(110,48)
+ jump_button.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+ jump_button.position = Vector2(-125,-145)
+ jump_button.pressed.connect(func(): world.jump())
+ overlay.add_child(jump_button)
  var save_build := Button.new()
  save_build.text = "СОХРАНИТЬ СБОРКУ"
  save_build.position = Vector2(18,250)
