@@ -16,6 +16,7 @@ var case_root: Node3D
 var slots := {"cpu":Vector3(0,0.65,0),"motherboard":Vector3(0,0.35,0),"gpu":Vector3(0,-0.05,0.12),"ram":Vector3(0.34,0.3,0),"storage":Vector3(-0.3,0.3,0),"psu":Vector3(0,-0.55,0),"cooler":Vector3(0,0.85,0)}
 func _ready() -> void:
  GameState.new_build()
+ GameState.current_build.case = Catalog.get_item("case_4000d")
  _build_room()
  _build_player()
  _spawn_parts()
