@@ -1,4 +1,5 @@
 name: Android APK
+
 on:
   workflow_dispatch:
   push:
@@ -10,6 +11,7 @@ on:
       - "project.godot"
       - "export_presets.cfg"
       - ".github/workflows/android.yml"
+
 jobs:
   export-android:
     runs-on: ubuntu-latest
@@ -18,14 +20,55 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare export directory
-        run: mkdir -p build
+
+      - name: Install Java and Android SDK
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends openjdk-17-jdk-headless curl unzip
+          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=${ANDROID_HOME:-/opt/android-sdk}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/android-sdk}}" >> "$GITHUB_ENV"
+          java -version
+
+      - name: Install Godot 4.4.1 export templates
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          curl -L --fail -o /tmp/godot-templates.tpz https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/godot-templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. "$HOME/.local/share/godot/export_templates/4.4.1.stable/"
+
+      - name: Configure Android debug signing
+        run: |
+          mkdir -p "$HOME/.android" "$HOME/.config/godot"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "${ANDROID_HOME:-/opt/android-sdk}"
+          export/android/debug_keystore = "$HOME/.android/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+
+      - name: Prepare Android SDK packages
+        run: |
+          SDKMANAGER="$(find "${ANDROID_HOME:-/opt/android-sdk}" -name sdkmanager -type f | head -n 1)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses || true
+            "$SDKMANAGER" "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          fi
+
       - name: Import project resources
         run: godot --headless --editor --path . --quit
+
       - name: Run compatibility smoke test
         run: godot --headless --path . --script tests/compatibility_smoke.gd
+
       - name: Export Android debug APK
-        run: godot --headless --path . --export-debug "Android" build/PC-Build-Simulator.apk
+        run: mkdir -p build && godot --headless --path . --export-debug "Android" build/PC-Build-Simulator.apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
