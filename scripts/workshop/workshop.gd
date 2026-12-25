@@ -378,12 +378,19 @@ func _refresh_cables() -> void:
  material.emission_enabled = true
  material.emission = Color(0.02,0.45,0.85)
  material.emission_energy_multiplier = 1.2
- var targets := ["motherboard","gpu","storage","cpu"]
+ var installed_psu = GameState.current_build.get("psu",{})
+ if not (installed_psu is Dictionary) or installed_psu.is_empty():
+  return
+ var connected_targets: Array[Vector3] = []
+ for key in ["motherboard","gpu","storage","cpu"]:
+  var component = GameState.current_build.get(key,{})
+  if component is Dictionary and not component.is_empty():
+   connected_targets.append(slots.get(key,Vector3.ZERO))
+ if connected_targets.is_empty():
+  return
  mesh.surface_begin(Mesh.PRIMITIVE_LINES,material)
  var start := slots.psu + Vector3(0.18,0.08,0.08)
- for key in targets:
-  if GameState.current_build.get(key,{}).is_empty(): continue
-  var finish: Vector3 = slots.get(key,Vector3.ZERO)
+ for finish in connected_targets:
   var bend := Vector3(0.42,0.0,0.22)
   mesh.surface_add_vertex(start)
   mesh.surface_add_vertex(start + bend)
