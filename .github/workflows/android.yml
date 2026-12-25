@@ -63,6 +63,9 @@ jobs:
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
+      - name: Launch game scene smoke test
+        run: godot --headless --path . --quit-after 3
+
       - name: Run compatibility smoke test
         run: godot --headless --path . --script tests/compatibility_smoke.gd
 
