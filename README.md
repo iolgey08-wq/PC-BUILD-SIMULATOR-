@@ -4,10 +4,11 @@ Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 
 ## Implemented in the current prototype
 - First-person 3D neon workshop with touch movement and camera look.
-- Mobile on-screen interaction controls and a component pickup/place loop.
+- Mobile on-screen movement, look, jump and interaction controls; desktop WASD/mouse support.
+- Visible PSU cable routing, workshop furniture placement and purchasable room expansion.
 - Procedurally generated workshop, workbench, chassis and component placeholders.
-- Data-driven starter catalogue with 24 example products across CPUs, motherboards, GPUs, RAM, SSDs, PSUs, cases, coolers, fans, monitors, keyboard, mouse and furniture.
-- Compatibility checks for CPU socket, memory generation, GPU clearance and PSU wattage.
+- Data-driven starter catalogue with 50+ example products across CPUs, motherboards, GPUs, RAM, SSDs, PSUs, cases, coolers, fans, monitors, keyboard, mouse and furniture.
+- Compatibility checks for CPU socket, memory generation, GPU clearance and PSU wattage, with automated smoke tests.
 - Career hub, free build, client order flow, sandbox, shop, inventory and benchmark screens.
 - Local JSON save data for money, XP, level, purchased inventory, settings and saved PC builds.
 - GitHub Actions workflow for headless validation and Android debug APK export.
