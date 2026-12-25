@@ -1,2 +1,29 @@
-# PC-BUILD-SIMULATOR-
-3D PC Building Simulator for Android
+# PC Build Simulator
+
+Android-first 3D PC building simulator foundation built with Godot 4.4.1.
+
+## Implemented in the current prototype
+- First-person 3D neon workshop with touch movement and camera look.
+- Mobile on-screen interaction controls and a component pickup/place loop.
+- Procedurally generated workshop, workbench, chassis and component placeholders.
+- Data-driven starter catalogue with 24 example products across CPUs, motherboards, GPUs, RAM, SSDs, PSUs, cases, coolers, fans, monitors, keyboard, mouse and furniture.
+- Compatibility checks for CPU socket, memory generation, GPU clearance and PSU wattage.
+- Career hub, free build, client order flow, sandbox, shop, inventory and benchmark screens.
+- Local JSON save data for money, XP, level, purchased inventory, settings and saved PC builds.
+- GitHub Actions workflow for headless validation and Android debug APK export.
+
+## Build and test
+Open the project in Godot 4.4.1. The Android workflow runs:
+1. Godot project import.
+2. Headless game startup smoke test.
+3. Compatibility test.
+4. Android debug APK export.
+5. APK artifact upload.
+
+A successful workflow run is required before an APK can be called ready. Check the Actions tab for the latest run and its artifact.
+
+## Current development limits
+This is an early playable foundation, not a finished game. The catalogue currently contains a small curated starter set, not 10,000 entries. The 3D parts are procedural placeholder meshes rather than detailed brand-accurate models. Detailed cable routing, socket-level assembly animations, expanded real product data, full furniture placement, polished career progression, graphics-quality implementation and broad device testing remain to be built.
+
+## Run
+Open project.godot in Godot and run the main scene.
