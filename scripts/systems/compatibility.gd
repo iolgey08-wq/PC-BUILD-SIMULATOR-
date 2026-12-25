@@ -14,12 +14,20 @@ func validate(build: Dictionary) -> Dictionary:
  if ram.is_empty(): errors.append("Не установлена оперативная память")
  if psu.is_empty(): errors.append("Не установлен блок питания")
  if build.get("storage",{}).is_empty(): errors.append("Не установлен накопитель")
- if not cpu.is_empty() and not board.is_empty() and cpu.get("socket","") != board.get("socket",""):
-  errors.append("Сокет процессора не подходит к материнской плате")
+ if not cpu.is_empty() and not board.is_empty():
+  if cpu.get("socket","") != board.get("socket",""):
+   errors.append("Сокет процессора не подходит к материнской плате")
+  if cpu.get("ram","") != "" and board.get("ram","") != "" and cpu.get("ram") != board.get("ram"):
+   errors.append("Контроллер памяти процессора не поддерживает тип RAM платы")
  if not ram.is_empty() and not board.is_empty() and ram.get("ram","") != board.get("ram",""):
   errors.append("Тип памяти не поддерживается материнской платой")
  if not gpu.is_empty() and not case_item.is_empty() and int(gpu.get("length",0)) > int(case_item.get("max_gpu",0)):
   errors.append("Видеокарта не помещается в корпус")
+ if not board.is_empty() and not case_item.is_empty():
+  var board_form := str(board.get("form","ATX"))
+  var case_form := str(case_item.get("form","ATX"))
+  if case_form == "mATX" and board_form == "ATX":
+   errors.append("Материнская плата ATX не помещается в корпус mATX")
  var required_watts := int(cpu.get("tdp",65)) + int(gpu.get("tdp",0)) + 250
  if not psu.is_empty() and int(psu.get("wattage",0)) < required_watts:
   errors.append("Недостаточная мощность БП: нужно около %d Вт" % required_watts)
