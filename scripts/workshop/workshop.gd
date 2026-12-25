@@ -1,0 +1,231 @@
+extends Node3D
+signal build_changed
+signal toast(message: String)
+const SPEED := 4.0
+const LOOK := 0.0035
+var player: CharacterBody3D
+var camera: Camera3D
+var pitch := 0.0
+var move_axis := Vector2.ZERO
+var joystick_id := -1
+var look_id := -1
+var joystick_origin := Vector2.ZERO
+var held: StaticBody3D
+var parts: Array[StaticBody3D] = []
+var case_root: Node3D
+var slots := {"cpu":Vector3(0,0.65,0),"motherboard":Vector3(0,0.35,0),"gpu":Vector3(0,-0.05,0.12),"ram":Vector3(0.34,0.3,0),"storage":Vector3(-0.3,0.3,0),"psu":Vector3(0,-0.55,0),"cooler":Vector3(0,0.85,0)}
+func _ready() -> void:
+ GameState.new_build()
+ _build_room()
+ _build_player()
+ _spawn_parts()
+func _build_room() -> void:
+ var env_node := WorldEnvironment.new()
+ var env := Environment.new()
+ env.background_mode = Environment.BG_COLOR
+ env.background_color = Color(0.025,0.035,0.06)
+ env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+ env.ambient_light_color = Color(0.55,0.65,0.85)
+ env.ambient_light_energy = 0.8
+ env_node.environment = env
+ add_child(env_node)
+ var light := DirectionalLight3D.new()
+ light.rotation_degrees = Vector3(-55,-25,0)
+ light.light_energy = 1.2
+ add_child(light)
+ _box(Vector3(0,-0.15,0),Vector3(18,0.3,18),Color(0.09,0.12,0.18),true)
+ _box(Vector3(0,2.4,-8.8),Vector3(18,4.8,0.25),Color(0.04,0.06,0.11),true)
+ _box(Vector3(-8.8,2.4,0),Vector3(0.25,4.8,18),Color(0.04,0.06,0.11),true)
+ _box(Vector3(0,1.0,-2.1),Vector3(4.8,0.18,1.7),Color(0.17,0.2,0.29),false)
+ _box(Vector3(0,0.48,-2.1),Vector3(4.5,0.9,1.4),Color(0.06,0.08,0.13),false)
+ _box(Vector3(0,2.1,-2.9),Vector3(4.5,0.035,0.035),Color(0.02,0.7,1.0),false,true)
+ case_root = Node3D.new()
+ case_root.name = "PC Case"
+ case_root.position = Vector3(3,1.15,-3)
+ add_child(case_root)
+ _local_box(case_root,Vector3.ZERO,Vector3(1.05,1.8,0.85),Color(0.08,0.11,0.17))
+ _local_box(case_root,Vector3(0,0,0.44),Vector3(0.88,1.55,0.025),Color(0.08,0.28,0.36),true)
+func _build_player() -> void:
+ player = CharacterBody3D.new()
+ player.position = Vector3(0,0.1,3.8)
+ add_child(player)
+ var collision := CollisionShape3D.new()
+ var capsule := CapsuleShape3D.new()
+ capsule.radius = 0.3
+ capsule.height = 1.7
+ collision.shape = capsule
+ collision.position.y = 0.85
+ player.add_child(collision)
+ camera = Camera3D.new()
+ camera.position.y = 1.55
+ player.add_child(camera)
+ camera.current = true
+func _spawn_parts() -> void:
+ var ids := ["mb_b660_d4","cpu_i5_12400f","gpu_rtx4060","ram_16_ddr4","ssd_1tb","psu_650","case_4000d","cooler_pa120"]
+ var x := -1.8
+ var z := -2.0
+ for id in ids:
+  var item: Dictionary = Catalog.get_item(id)
+  var part := _make_part(item)
+  part.position = Vector3(x,1.22,z)
+  x += 0.55
+  if x > 2.0:
+   x = -1.8
+   z = -3.4
+  parts.append(part)
+func _make_part(item: Dictionary) -> StaticBody3D:
+ var body := StaticBody3D.new()
+ body.name = str(item.get("id","part"))
+ body.set_meta("item",item)
+ add_child(body)
+ var size := Vector3(0.42,0.12,0.35)
+ match item.get("category",""):
+  "gpu": size = Vector3(0.68,0.14,0.22)
+  "motherboard": size = Vector3(0.55,0.06,0.48)
+  "case": size = Vector3(0.55,0.75,0.42)
+  "ram": size = Vector3(0.12,0.28,0.08)
+  "cpu": size = Vector3(0.2,0.07,0.2)
+ var mesh := MeshInstance3D.new()
+ var box := BoxMesh.new()
+ box.size = size
+ mesh.mesh = box
+ var mat := StandardMaterial3D.new()
+ mat.albedo_color = _color(str(item.get("category","")))
+ mat.metallic = 0.35
+ mat.roughness = 0.3
+ mesh.material_override = mat
+ body.add_child(mesh)
+ var collision := CollisionShape3D.new()
+ var shape := BoxShape3D.new()
+ shape.size = size
+ collision.shape = shape
+ body.add_child(collision)
+ return body
+func _color(category: String) -> Color:
+ match category:
+  "cpu": return Color(0.72,0.75,0.82)
+  "gpu": return Color(0.12,0.38,0.78)
+  "motherboard": return Color(0.08,0.48,0.32)
+  "ram": return Color(0.55,0.18,0.8)
+  "storage": return Color(0.1,0.65,0.72)
+  "psu": return Color(0.3,0.32,0.38)
+  "case": return Color(0.12,0.14,0.2)
+  _: return Color(0.4,0.48,0.62)
+func _box(pos: Vector3,size: Vector3,color: Color,collide: bool,emissive := false) -> void:
+ var parent: Node3D = StaticBody3D.new() if collide else Node3D.new()
+ parent.position = pos
+ add_child(parent)
+ _mesh_box(parent,size,color,emissive)
+ if collide:
+  var collision := CollisionShape3D.new()
+  var shape := BoxShape3D.new()
+  shape.size = size
+  collision.shape = shape
+  parent.add_child(collision)
+func _local_box(parent: Node3D,pos: Vector3,size: Vector3,color: Color,emissive := false) -> void:
+ var node := Node3D.new()
+ node.position = pos
+ parent.add_child(node)
+ _mesh_box(node,size,color,emissive)
+func _mesh_box(parent: Node3D,size: Vector3,color: Color,emissive: bool) -> void:
+ var mesh := MeshInstance3D.new()
+ var box := BoxMesh.new()
+ box.size = size
+ mesh.mesh = box
+ var mat := StandardMaterial3D.new()
+ mat.albedo_color = color
+ mat.metallic = 0.25
+ mat.roughness = 0.45
+ if emissive:
+  mat.emission_enabled = true
+  mat.emission = color
+  mat.emission_energy_multiplier = 1.8
+ mesh.material_override = mat
+ parent.add_child(mesh)
+func _physics_process(delta: float) -> void:
+ var direction := player.global_transform.basis * Vector3(move_axis.x,0,move_axis.y)
+ direction.y = 0
+ if direction.length() > 1.0: direction = direction.normalized()
+ player.velocity.x = direction.x * SPEED
+ player.velocity.z = direction.z * SPEED
+ if not player.is_on_floor(): player.velocity.y -= 18.0 * delta
+ else: player.velocity.y = 0
+ player.move_and_slide()
+func _input(event: InputEvent) -> void:
+ if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+  _rotate_view(event.relative)
+ elif event is InputEventScreenTouch:
+  if event.pressed:
+   var width := get_viewport().get_visible_rect().size.x
+   if event.position.x < width * 0.45:
+    joystick_id = event.index
+    joystick_origin = event.position
+   else:
+    look_id = event.index
+  else:
+   if event.index == joystick_id:
+    joystick_id = -1
+    move_axis = Vector2.ZERO
+   if event.index == look_id: look_id = -1
+ elif event is InputEventScreenDrag:
+  if event.index == joystick_id:
+   move_axis = ((event.position - joystick_origin) / 70.0).limit_length(1.0)
+  elif event.index == look_id:
+   _rotate_view(event.relative)
+func _rotate_view(relative: Vector2) -> void:
+ player.rotate_y(-relative.x * LOOK)
+ pitch = clampf(pitch - relative.y * LOOK,-1.2,1.2)
+ camera.rotation.x = pitch
+func interact() -> void:
+ if held != null:
+  _install_held()
+  return
+ var query := PhysicsRayQueryParameters3D.create(camera.global_position,camera.global_position + -camera.global_transform.basis.z * 3.2)
+ query.exclude = [player]
+ var hit := get_world_3d().direct_space_state.intersect_ray(query)
+ if hit.is_empty():
+  toast.emit("Подойди ближе и посмотри на деталь")
+  return
+ var collider = hit.collider
+ if collider is StaticBody3D and collider.has_meta("item"):
+  held = collider
+  held.get_parent().remove_child(held)
+  camera.add_child(held)
+  held.position = Vector3(0.35,-0.25,-0.9)
+  held.rotation = Vector3(0.15,0.25,0)
+  toast.emit("Взято: " + str(held.get_meta("item").name))
+ else:
+  toast.emit("Это нельзя взять")
+func _install_held() -> void:
+ var item: Dictionary = held.get_meta("item")
+ var category := str(item.get("category",""))
+ if not slots.has(category):
+  toast.emit("Эта вещь пока не устанавливается в корпус")
+  return
+ if category == "case":
+  toast.emit("Корпус уже подготовлен на рабочем месте")
+  return
+ var candidate: Dictionary = GameState.current_build.duplicate(true)
+ candidate[category] = item
+ if category == "cpu" and not candidate.motherboard.is_empty() and candidate.motherboard.socket != item.socket:
+  toast.emit("Несовместимый сокет CPU и платы")
+  return
+ if category == "motherboard" and not candidate.cpu.is_empty() and candidate.cpu.socket != item.socket:
+  toast.emit("Несовместимый сокет CPU и платы")
+  return
+ if category == "ram" and not candidate.motherboard.is_empty() and candidate.motherboard.ram != item.ram:
+  toast.emit("Не подходит тип оперативной памяти")
+  return
+ if category == "gpu" and not candidate.case.is_empty() and int(item.get("length",0)) > int(candidate.case.get("max_gpu",0)):
+  toast.emit("Видеокарта не помещается в корпус")
+  return
+ if category == "psu" and int(item.get("wattage",0)) < Compatibility.estimate_power(candidate):
+  toast.emit("Блок питания слишком слабый")
+  return
+ GameState.current_build[category] = item
+ held.reparent(case_root)
+ held.position = slots.get(category,Vector3.ZERO)
+ held.rotation = Vector3.ZERO
+ held = null
+ build_changed.emit()
+ toast.emit("Компонент установлен")
