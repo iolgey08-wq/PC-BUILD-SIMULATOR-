@@ -196,6 +196,25 @@ func start_workshop(mode: String) -> void:
  report.custom_minimum_size = Vector2(175,44)
  report.pressed.connect(func(): report_build(message))
  overlay.add_child(report)
+ if mode == "orders":
+  var submit := Button.new()
+  submit.text = "СДАТЬ ЗАКАЗ"
+  submit.position = Vector2(18,196)
+  submit.custom_minimum_size = Vector2(175,44)
+  submit.pressed.connect(func(): submit_order(message))
+  overlay.add_child(submit)
+ var joystick_outer := ColorRect.new()
+ joystick_outer.color = Color(0.2,0.65,0.9,0.22)
+ joystick_outer.size = Vector2(116,116)
+ joystick_outer.position = Vector2(28,-144)
+ joystick_outer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+ overlay.add_child(joystick_outer)
+ var joystick_inner := ColorRect.new()
+ joystick_inner.color = Color(0.4,0.82,1,0.32)
+ joystick_inner.size = Vector2(48,48)
+ joystick_inner.position = Vector2(62,-110)
+ joystick_inner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+ overlay.add_child(joystick_inner)
  world.toast.connect(func(msg: String): message.text = msg)
  world.build_changed.connect(func(): status.text = "УСТАНОВЛЕНО: %d / 8" % installed_count())
 
@@ -219,3 +238,21 @@ func leave_workshop() -> void:
  bg.visible = true
  center.visible = true
  show_home()
+
+func submit_order(message: Label) -> void:
+ if not GameState.build_complete_for_order():
+  message.text = "В заказе не хватает обязательных компонентов"
+  return
+ var compatibility := Compatibility.validate(GameState.current_build)
+ if not compatibility.compatible:
+  message.text = "Сборка несовместима: " + "; ".join(compatibility.errors)
+  return
+ var result := Benchmark.run_benchmark(GameState.current_build)
+ if int(result.overall) < int(GameState.active_order.get("minimum_score",0)):
+  message.text = "Мало производительности: %d / %d" % [result.overall,GameState.active_order.minimum_score]
+  return
+ SaveManager.add_money(int(GameState.active_order.get("reward",0)))
+ SaveManager.add_experience(250)
+ SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
+ SaveManager.save_game()
+ message.text = "ЗАКАЗ ВЫПОЛНЕН! Награда €%d" % int(GameState.active_order.get("reward",0))
