@@ -22,6 +22,6 @@ func _initialize() -> void:
  build.gpu = catalog.get_item("gpu_rtx4090")
  build.psu = catalog.get_item("psu_650")
  assert(not compatibility.validate(build).compatible,"Expected insufficient PSU wattage")
- assert(catalog.all_items().size() >= 50,"Expected expanded catalogue")
+ assert(catalog.all_items().size() >= 75,"Expected expanded catalogue")
  print("PC Build Simulator smoke tests passed")
  quit()
