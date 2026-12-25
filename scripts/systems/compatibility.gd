@@ -11,6 +11,9 @@ func validate(build: Dictionary) -> Dictionary:
  if cpu.is_empty(): errors.append("Не установлен процессор")
  if board.is_empty(): errors.append("Не установлена материнская плата")
  if case_item.is_empty(): errors.append("Не выбран корпус")
+ if ram.is_empty(): errors.append("Не установлена оперативная память")
+ if psu.is_empty(): errors.append("Не установлен блок питания")
+ if build.get("storage",{}).is_empty(): errors.append("Не установлен накопитель")
  if not cpu.is_empty() and not board.is_empty() and cpu.get("socket","") != board.get("socket",""):
   errors.append("Сокет процессора не подходит к материнской плате")
  if not ram.is_empty() and not board.is_empty() and ram.get("ram","") != board.get("ram",""):
