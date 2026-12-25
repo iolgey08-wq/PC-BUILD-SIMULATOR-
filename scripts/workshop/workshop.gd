@@ -56,7 +56,8 @@ func _build_room() -> void:
 
 func _build_case_visual() -> void:
  for child in case_root.get_children():
-  child.queue_free()
+  if child.name.begins_with("CaseVisual"):
+   child.queue_free()
  _local_box(case_root,Vector3.ZERO,Vector3(1.05,1.8,0.85),Color(0.08,0.11,0.17))
  _local_box(case_root,Vector3(0,0,0.44),Vector3(0.88,1.55,0.025),Color(0.08,0.28,0.36),true)
 func _build_player() -> void:
@@ -144,6 +145,7 @@ func _box(pos: Vector3,size: Vector3,color: Color,collide: bool,emissive := fals
   parent.add_child(collision)
 func _local_box(parent: Node3D,pos: Vector3,size: Vector3,color: Color,emissive := false) -> void:
  var node := Node3D.new()
+ node.name = "CaseVisual"
  node.position = pos
  parent.add_child(node)
  _mesh_box(node,size,color,emissive)
