@@ -4,7 +4,7 @@ var data: Dictionary = {}
 func _ready() -> void:
  load_game()
 func defaults() -> Dictionary:
- return {"money":2500,"level":1,"experience":0,"inventory":[],"unlocked_workshop":1,"completed_orders":0,"builds":[],"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false},"career_started":false}
+ return {"money":2500,"level":1,"experience":0,"inventory":[],"unlocked_workshop":1,"completed_orders":0,"builds":[],"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false}
 func load_game() -> void:
  if not FileAccess.file_exists(SAVE_PATH):
   data = defaults()
@@ -18,6 +18,13 @@ func load_game() -> void:
  data = parsed if parsed is Dictionary else defaults()
  for key in defaults():
   if not data.has(key): data[key] = defaults()[key]
+ var default_settings: Dictionary = defaults().settings
+ if not data.settings is Dictionary:
+  data.settings = default_settings.duplicate(true)
+ else:
+  for setting in default_settings:
+   if not data.settings.has(setting):
+    data.settings[setting] = default_settings[setting]
 func save_game() -> void:
  var file := FileAccess.open(SAVE_PATH,FileAccess.WRITE)
  if file: file.store_string(JSON.stringify(data,"\t"))
