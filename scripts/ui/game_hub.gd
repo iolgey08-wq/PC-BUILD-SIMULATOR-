@@ -91,7 +91,7 @@ func show_benchmark() -> void:
  var r := Benchmark.run_benchmark(GameState.current_build)
  header("ТЕСТ ПРОИЗВОДИТЕЛЬНОСТИ","Расчёт текущей конфигурации")
  var info := Label.new()
- info.text = "Общий балл: %d (%s)\nИгры: %d\nРабота: %d\nОценка FPS 1080p: %d" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p]
+ info.text = "Общий балл: %d (%s)\nИгры: %d\nРабота: %d\nFPS: %d / %d / %d (1080p / 1440p / 4K)\nПотребление: ~%d Вт\nТемпературы: CPU %d°C • GPU %d°C\n*Расчётная игровая оценка" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p,r.estimated_fps_1440p,r.estimated_fps_4k,r.estimated_power_watts,r.estimated_cpu_temp,r.estimated_gpu_temp]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  panel.add_child(info)
  button("ОТКРЫТЬ МАСТЕРСКУЮ",func(): start_workshop("benchmark",true))
