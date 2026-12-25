@@ -98,7 +98,7 @@ func show_benchmark() -> void:
  button("НАЗАД",show_home)
 
 func show_shop(category: String = "all") -> void:
- header("МАГАЗИН","Баланс: €%d • 50+ товаров" % SaveManager.data.money)
+ header("МАГАЗИН","Баланс: €%d • 79 товаров" % SaveManager.data.money)
  var filters := HFlowContainer.new()
  filters.add_theme_constant_override("h_separation",4)
  filters.add_theme_constant_override("v_separation",4)
