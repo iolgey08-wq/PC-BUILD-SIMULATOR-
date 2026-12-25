@@ -1,0 +1,34 @@
+name: Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "**.gd"
+      - "**.tscn"
+      - "**.tres"
+      - "project.godot"
+      - "export_presets.cfg"
+      - ".github/workflows/android.yml"
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Prepare export directory
+        run: mkdir -p build
+      - name: Import project resources
+        run: godot --headless --editor --path . --quit
+      - name: Run compatibility smoke test
+        run: godot --headless --path . --script tests/compatibility_smoke.gd
+      - name: Export Android debug APK
+        run: godot --headless --path . --export-debug "Android" build/PC-Build-Simulator.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PC-Build-Simulator-Android
+          path: build/PC-Build-Simulator.apk
+          if-no-files-found: error
