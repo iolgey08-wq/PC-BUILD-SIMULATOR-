@@ -52,6 +52,11 @@ func _build_room() -> void:
  case_root.name = "PC Case"
  case_root.position = Vector3(3,1.15,-3)
  add_child(case_root)
+ _build_case_visual()
+
+func _build_case_visual() -> void:
+ for child in case_root.get_children():
+  child.queue_free()
  _local_box(case_root,Vector3.ZERO,Vector3(1.05,1.8,0.85),Color(0.08,0.11,0.17))
  _local_box(case_root,Vector3(0,0,0.44),Vector3(0.88,1.55,0.025),Color(0.08,0.28,0.36),true)
 func _build_player() -> void:
@@ -237,7 +242,17 @@ func _install_held() -> void:
   toast.emit("Эта вещь пока не устанавливается в корпус")
   return
  if category == "case":
-  toast.emit("Корпус уже подготовлен на рабочем месте")
+  var installed_gpu: Dictionary = candidate.get("gpu",{})
+  if not installed_gpu.is_empty() and int(installed_gpu.get("length",0)) > int(item.get("max_gpu",0)):
+   toast.emit("Видеокарта не помещается в новый корпус")
+   return
+  GameState.current_build.case = item
+  held.queue_free()
+  held = null
+  _build_case_visual()
+  _refresh_cables()
+  build_changed.emit()
+  toast.emit("Корпус заменён: " + str(item.get("name","")))
   return
  var candidate: Dictionary = GameState.current_build.duplicate(true)
  candidate[category] = item
