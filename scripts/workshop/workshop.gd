@@ -33,6 +33,9 @@ func _build_room() -> void:
  var light := DirectionalLight3D.new()
  light.rotation_degrees = Vector3(-55,-25,0)
  light.light_energy = 1.2
+ var quality := str(SaveManager.data.settings.get("quality","medium"))
+ light.shadow_enabled = quality in ["high","ultra"]
+ light.directional_shadow_max_distance = 40.0 if quality == "ultra" else 22.0
  add_child(light)
  _box(Vector3(0,-0.15,0),Vector3(18,0.3,18),Color(0.09,0.12,0.18),true)
  _box(Vector3(0,2.4,-8.8),Vector3(18,4.8,0.25),Color(0.04,0.06,0.11),true)
@@ -59,6 +62,8 @@ func _build_player() -> void:
  player.add_child(collision)
  camera = Camera3D.new()
  camera.position.y = 1.55
+ var quality := str(SaveManager.data.settings.get("quality","medium"))
+ camera.far = 60.0 if quality == "low" else 100.0 if quality == "medium" else 180.0 if quality == "high" else 260.0
  player.add_child(camera)
  camera.current = true
 func _spawn_parts() -> void:
