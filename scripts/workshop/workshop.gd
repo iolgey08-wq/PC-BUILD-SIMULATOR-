@@ -41,9 +41,10 @@ func _build_room() -> void:
  light.shadow_enabled = quality in ["high","ultra"]
  light.directional_shadow_max_distance = 40.0 if quality == "ultra" else 22.0
  add_child(light)
- _box(Vector3(0,-0.15,0),Vector3(18,0.3,18),Color(0.09,0.12,0.18),true)
- _box(Vector3(0,2.4,-8.8),Vector3(18,4.8,0.25),Color(0.04,0.06,0.11),true)
- _box(Vector3(-8.8,2.4,0),Vector3(0.25,4.8,18),Color(0.04,0.06,0.11),true)
+ var extent := 9.0 + float(int(SaveManager.data.get("unlocked_workshop",1)) - 1) * 2.5
+ _box(Vector3(0,-0.15,0),Vector3(extent * 2,0.3,extent * 2),Color(0.09,0.12,0.18),true)
+ _box(Vector3(0,2.4,-extent),Vector3(extent * 2,4.8,0.25),Color(0.04,0.06,0.11),true)
+ _box(Vector3(-extent,2.4,0),Vector3(0.25,4.8,extent * 2),Color(0.04,0.06,0.11),true)
  _box(Vector3(0,1.0,-2.1),Vector3(4.8,0.18,1.7),Color(0.17,0.2,0.29),false)
  _box(Vector3(0,0.48,-2.1),Vector3(4.5,0.9,1.4),Color(0.06,0.08,0.13),false)
  _box(Vector3(0,2.1,-2.9),Vector3(4.5,0.035,0.035),Color(0.02,0.7,1.0),false,true)
