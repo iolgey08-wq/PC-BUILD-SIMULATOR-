@@ -17,6 +17,8 @@ func _initialize() -> void:
  assert(not compatibility.validate(build).compatible,"Expected GPU clearance mismatch")
  build.gpu = catalog.get_item("gpu_rtx4060")
  build.cpu = catalog.get_item("cpu_r9_7950x")
+ build.motherboard = catalog.get_item("mb_b650")
+ build.ram = catalog.get_item("ram_32_ddr5")
  build.gpu = catalog.get_item("gpu_rtx4090")
  build.psu = catalog.get_item("psu_650")
  assert(not compatibility.validate(build).compatible,"Expected insufficient PSU wattage")
