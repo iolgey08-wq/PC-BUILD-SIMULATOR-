@@ -190,6 +190,12 @@ func start_workshop(mode: String) -> void:
  action.position = Vector2(-210,-78)
  action.pressed.connect(func(): world.interact())
  overlay.add_child(action)
+ var save_build := Button.new()
+ save_build.text = "СОХРАНИТЬ СБОРКУ"
+ save_build.position = Vector2(18,250)
+ save_build.custom_minimum_size = Vector2(175,44)
+ save_build.pressed.connect(save_current_build)
+ overlay.add_child(save_build)
  var report := Button.new()
  report.text = "ПРОВЕРИТЬ СБОРКУ"
  report.position = Vector2(18,142)
@@ -256,3 +262,7 @@ func submit_order(message: Label) -> void:
  SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
  SaveManager.save_game()
  message.text = "ЗАКАЗ ВЫПОЛНЕН! Награда €%d" % int(GameState.active_order.get("reward",0))
+
+func save_current_build() -> void:
+ SaveManager.data.builds.append(GameState.current_build.duplicate(true))
+ SaveManager.save_game()
