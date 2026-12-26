@@ -12,6 +12,7 @@ var joystick_id := -1
 var look_id := -1
 var joystick_origin := Vector2.ZERO
 var held: StaticBody3D
+var held_rotation_offset := 0.0
 var parts: Array[StaticBody3D] = []
 var case_root: Node3D
 var furniture_count := 0
@@ -307,6 +308,19 @@ func _rotate_view(relative: Vector2) -> void:
  player.rotate_y(-relative.x * LOOK * look_sensitivity)
  pitch = clampf(pitch - relative.y * LOOK * look_sensitivity,-1.2,1.2)
  camera.rotation.x = pitch
+func rotate_held() -> void:
+ if held == null or not is_instance_valid(held):
+  toast.emit("Сначала возьми предмет")
+  return
+ var item: Dictionary = held.get_meta("item",{})
+ var category := str(item.get("category",""))
+ if category not in ["furniture","monitor","keyboard","mouse"]:
+  toast.emit("Поворачивать можно мебель и периферию")
+  return
+ held_rotation_offset = fposmod(held_rotation_offset + PI / 2.0,TAU)
+ held.rotation.y += PI / 2.0
+ toast.emit("Поворот предмета: %d°" % int(round(rad_to_deg(held_rotation_offset))))
+
 func interact() -> void:
  if held != null:
   _install_held()
@@ -322,6 +336,7 @@ func interact() -> void:
   return
  if collider is StaticBody3D and collider.has_meta("item"):
   held = collider
+  held_rotation_offset = 0.0
   held.get_parent().remove_child(held)
   camera.add_child(held)
   held.position = Vector3(0.35,-0.25,-0.9)
@@ -383,7 +398,7 @@ func _install_held() -> void:
   elif category == "mouse":
    equipment_position = Vector3(equipment_x,1.12,-1.55)
   held.position = equipment_position
-  held.rotation = Vector3(0.0,player.rotation.y,0.0)
+  held.rotation = Vector3(0.0,player.rotation.y + held_rotation_offset,0.0)
   _save_workshop_placement(item,equipment_position,held.rotation.y,held)
   held = null
   toast.emit("Периферия установлена на рабочем столе")
@@ -397,7 +412,7 @@ func _install_held() -> void:
   furniture_position.z = clampf(furniture_position.z,-room_extent + 1.0,room_extent - 1.0)
   furniture_position.y = 0.48
   held.position = furniture_position
-  held.rotation = Vector3(0.0,player.rotation.y,0.0)
+  held.rotation = Vector3(0.0,player.rotation.y + held_rotation_offset,0.0)
   _save_workshop_placement(item,furniture_position,held.rotation.y,held)
   held = null
   toast.emit("Мебель размещена в мастерской")
