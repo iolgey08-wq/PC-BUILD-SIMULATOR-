@@ -39,6 +39,23 @@ func prepare_maintenance_build() -> void:
   "maintenance":{"dust":58.0,"paste_quality":0.25,"health":{"cpu":58.0,"gpu":64.0,"storage":72.0}}
  }
 
+func maintenance_task_status(task: String, build: Dictionary) -> String:
+ var maintenance: Dictionary = build.get("maintenance",{})
+ match task:
+  "clean_dust":
+   return "Пыль: %d%% / цель 0%%" % int(round(float(maintenance.get("dust",0.0))))
+  "replace_paste":
+   return "Термопаста: %d%% / цель 100%%" % int(round(float(maintenance.get("paste_quality",1.0)) * 100.0))
+  "repair_cpu","repair_gpu","repair_storage":
+   var category := task.trim_prefix("repair_")
+   var installed = build.get(category,{})
+   var present := (installed is Dictionary and not installed.is_empty()) or (installed is Array and not installed.is_empty())
+   if not present:
+    return "Компонент %s отсутствует" % category.to_upper()
+   var health: Dictionary = maintenance.get("health",{})
+   return "%s: %d%% / цель 100%%" % [category.to_upper(),int(round(float(health.get(category,100.0))))]
+ return "Неизвестная задача"
+
 func maintenance_task_complete(task: String, build: Dictionary) -> bool:
  var maintenance: Dictionary = build.get("maintenance",{})
  match task:
