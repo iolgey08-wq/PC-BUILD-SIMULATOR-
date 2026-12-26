@@ -1,10 +1,14 @@
 extends Node
 
-func run_benchmark(build: Dictionary) -> Dictionary:
+func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionary:
  var cpu: Dictionary = build.get("cpu",{})
  var gpu: Dictionary = build.get("gpu",{})
  var ram_value = build.get("ram",{})
  var storage_value = build.get("storage",{})
+ var profile_key := profile if profile in ["balanced","gaming","render","stress"] else "balanced"
+ var profile_names := {"balanced":"Сбалансированный","gaming":"Игровой","render":"Рендеринг","stress":"Стресс-тест"}
+ var cpu_load_factor: float = 1.18 if profile_key == "stress" else 1.12 if profile_key == "render" else 0.95 if profile_key == "gaming" else 1.0
+ var gpu_load_factor: float = 1.18 if profile_key == "stress" else 0.88 if profile_key == "render" else 1.0
  var maintenance: Dictionary = build.get("maintenance",{})
  var health: Dictionary = maintenance.get("health",{})
  var cpu_health: float = clampf(float(health.get("cpu",100.0)),0.0,100.0)
@@ -38,12 +42,21 @@ func run_benchmark(build: Dictionary) -> Dictionary:
    for index in range(drive_scores.size() - 1):
     storage_score += int(float(drive_scores[index]) * 0.25)
  storage_score = int(float(storage_score) * (0.55 + storage_health * 0.0045))
- var gaming := int(gpu_score * 0.72 + cpu_score * 0.28)
- var productivity := int(cpu_score * 0.62 + ram_score * 0.22 + storage_score * 0.16)
+ var gaming: int
+ var productivity: int
+ if profile_key == "gaming":
+  gaming = int(gpu_score * 0.78 + cpu_score * 0.22)
+  productivity = int(cpu_score * 0.62 + ram_score * 0.22 + storage_score * 0.16)
+ elif profile_key == "render":
+  gaming = int(gpu_score * 0.50 + cpu_score * 0.50)
+  productivity = int(cpu_score * 0.72 + ram_score * 0.18 + storage_score * 0.10)
+ else:
+  gaming = int(gpu_score * 0.72 + cpu_score * 0.28)
+  productivity = int(cpu_score * 0.62 + ram_score * 0.22 + storage_score * 0.16)
  var overall := int(gaming * 0.65 + productivity * 0.35)
  var fps := int(gaming / 75.0)
- var cpu_watts := int(round(float(cpu.get("tdp",0)) * (1.0 + cpu_overclock * 0.018)))
- var gpu_watts := int(round(float(gpu.get("tdp",0)) * (1.0 + gpu_overclock * 0.020)))
+ var cpu_watts := int(round(float(cpu.get("tdp",0)) * (1.0 + cpu_overclock * 0.018) * cpu_load_factor))
+ var gpu_watts := int(round(float(gpu.get("tdp",0)) * (1.0 + gpu_overclock * 0.020) * gpu_load_factor))
  var estimated_power := cpu_watts + gpu_watts + 250
  var psu: Dictionary = build.get("psu",{})
  var psu_capacity: int = int(psu.get("wattage",0))
@@ -111,6 +124,10 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   fault_details.append("Thermal throttling: производительность снижена — устрани перегрев CPU/GPU и проверь воздушный поток")
  return {
   "gaming":gaming,
+  "profile":profile_key,
+  "profile_name":profile_names[profile_key],
+  "cpu_load_percent":int(round(cpu_load_factor * 100.0)),
+  "gpu_load_percent":int(round(gpu_load_factor * 100.0)),
   "productivity":productivity,
   "overall":overall,
   "estimated_fps_1080p":fps,

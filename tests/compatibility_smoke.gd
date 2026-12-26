@@ -41,7 +41,7 @@ func _initialize() -> void:
   if not _check(int(item.get("price",0)) > 0 and not str(item.get("name","")).is_empty() and not str(item.get("category","")).is_empty(),"Every catalogue product must define a name, category and positive price"):
    quit(1)
    return
- if not _check(catalog.all_items().size() == 139 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300,"Expanded catalogue should include the new flagship hardware specifications"):
+ if not _check(catalog.all_items().size() == 201 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300,"Expanded catalogue should include the new flagship hardware specifications"):
   quit(1)
   return
  var next_gen_build := {"cpu":catalog.get_item("cpu_r7_9700x"),"motherboard":catalog.get_item("mb_b850"),"gpu":catalog.get_item("gpu_rtx5070ti"),"ram":[catalog.get_item("ram_48_ddr5")],"storage":[catalog.get_item("ssd_sata_2tb")],"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_850"),"cooler":catalog.get_item("aio_240"),"fan":[catalog.get_item("fan_t30")]}
@@ -79,6 +79,19 @@ func _initialize() -> void:
   quit(1)
   return
  save_manager.free()
+ var game_profile := benchmark.run_benchmark(build,"gaming")
+ var render_profile := benchmark.run_benchmark(build,"render")
+ var stress_profile := benchmark.run_benchmark(build,"stress")
+ if not _check(game_profile.profile == "gaming" and game_profile.gaming > render_profile.gaming,"Gaming profile should prioritize graphics performance"):
+  quit(1)
+  return
+ if not _check(render_profile.profile_name == "Рендеринг" and render_profile.productivity > game_profile.productivity,"Rendering profile should prioritize productivity workload"):
+  quit(1)
+  return
+ var balanced_profile := benchmark.run_benchmark(build,"balanced")
+ if not _check(stress_profile.estimated_power_watts > balanced_profile.estimated_power_watts and stress_profile.estimated_cpu_temp > balanced_profile.estimated_cpu_temp and stress_profile.estimated_gpu_temp > balanced_profile.estimated_gpu_temp,"Stress profile should increase system load, power draw and component temperatures"):
+  quit(1)
+  return
  var score = benchmark.run_benchmark(build)
  var tuned_build: Dictionary = build.duplicate(true)
  tuned_build.overclock = {"cpu":5.0,"gpu":8.0}
