@@ -418,6 +418,25 @@ func _initialize() -> void:
   quit(1)
   return
  workshop_guard.case_root.free()
+ var rotatable_fixture := StaticBody3D.new()
+ rotatable_fixture.set_meta("item",{"category":"furniture","name":"Desk"})
+ workshop_guard.held = rotatable_fixture
+ workshop_guard.rotate_held()
+ if not _check(is_equal_approx(rotatable_fixture.rotation.y,PI / 2.0),"Held furniture should rotate by 90 degrees"):
+  quit(1)
+  return
+ workshop_guard.rotate_held()
+ if not _check(is_equal_approx(rotatable_fixture.rotation.y,PI),"Held furniture should support repeated quarter-turns"):
+  quit(1)
+  return
+ var protected_rotation := rotatable_fixture.rotation.y
+ rotatable_fixture.set_meta("item",{"category":"cpu","name":"CPU"})
+ workshop_guard.rotate_held()
+ if not _check(is_equal_approx(rotatable_fixture.rotation.y,protected_rotation),"Internal PC components should not use furniture rotation controls"):
+  quit(1)
+  return
+ rotatable_fixture.free()
+ workshop_guard.held = null
  var visual_parent := Node3D.new()
  workshop_guard._add_component_details(visual_parent,"gpu")
  if not _check(visual_parent.get_child_count() >= 20,"GPU visual should include a triple-fan cooler with detailed blades"):
