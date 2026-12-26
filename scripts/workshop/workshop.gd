@@ -21,8 +21,14 @@ var look_sensitivity := 1.0
 var cable_node: MeshInstance3D
 var installed_nodes: Dictionary = {}
 var slots := {"cpu":Vector3(0,0.65,0),"motherboard":Vector3(0,0.35,0),"gpu":Vector3(0,-0.05,0.12),"ram":Vector3(0.34,0.3,0),"storage":Vector3(-0.3,0.3,0),"psu":Vector3(0,-0.55,0),"cooler":Vector3(0,0.85,0),"fan":Vector3(0.42,-0.45,0)}
+func _setting(key: String, fallback: Variant) -> Variant:
+ var save_data: Dictionary = SaveManager.data if SaveManager.data is Dictionary else {}
+ var settings: Variant = save_data.get("settings",{})
+ if settings is Dictionary:
+  return settings.get(key,fallback)
+ return fallback
 func _ready() -> void:
- look_sensitivity = float(SaveManager.data.settings.get("sensitivity",1.0))
+ look_sensitivity = float(_setting("sensitivity",1.0))
  if GameState.current_build.is_empty():
   GameState.new_build()
  if GameState.current_build.case.is_empty():
@@ -44,7 +50,7 @@ func _build_room() -> void:
  var light := DirectionalLight3D.new()
  light.rotation_degrees = Vector3(-55,-25,0)
  light.light_energy = 1.2
- var quality := str(SaveManager.data.settings.get("quality","medium"))
+ var quality := str(_setting("quality","medium"))
  light.shadow_enabled = quality in ["high","ultra"]
  light.directional_shadow_max_distance = 40.0 if quality == "ultra" else 22.0
  add_child(light)
@@ -228,7 +234,7 @@ func _color(category: String) -> Color:
   "cooler","fan": return _rgb_color()
   _: return Color(0.4,0.48,0.62)
 func _rgb_color() -> Color:
- var hue := float(SaveManager.data.settings.get("rgb_hue",0.52))
+ var hue := float(_setting("rgb_hue",0.52))
  return Color.from_hsv(hue,0.88,1.0)
 
 func _box(pos: Vector3,size: Vector3,color: Color,collide: bool,emissive := false) -> void:
