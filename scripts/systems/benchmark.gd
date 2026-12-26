@@ -42,8 +42,13 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var cooler_capacity: int = int(cooler.get("max_tdp",65)) if not cooler.is_empty() else 65
  var cooler_bonus: float = minf(14.0,5.0 + float(cooler_capacity) * 0.035) if not cooler.is_empty() else 0.0
  var cpu_thermal_overload: int = maxi(0,cpu_watts - cooler_capacity)
- var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35
- var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65
+ var maintenance: Dictionary = build.get("maintenance",{})
+ var dust_level: float = clampf(float(maintenance.get("dust",0.0)),0.0,100.0)
+ var paste_quality: float = clampf(float(maintenance.get("paste_quality",1.0)),0.0,1.0)
+ var dust_penalty: float = dust_level * 0.12
+ var paste_penalty: float = (1.0 - paste_quality) * 15.0
+ var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35 + dust_penalty + paste_penalty
+ var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65 + dust_penalty
  return {
   "gaming":gaming,
   "productivity":productivity,
@@ -54,6 +59,8 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "estimated_power_watts":estimated_power,
   "estimated_cpu_temp":clampi(int(round(estimated_cpu_temp)),35,105),
   "estimated_gpu_temp":clampi(int(round(estimated_gpu_temp)),35,100),
+  "dust_level":dust_level,
+  "paste_quality":paste_quality,
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
 
