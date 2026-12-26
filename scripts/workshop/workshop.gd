@@ -338,6 +338,10 @@ func _install_held() -> void:
   if candidate.cpu.get("ram","") != "" and candidate.cpu.get("ram") != item.get("ram"):
    toast.emit("Эта плата не поддерживает память данного CPU")
    return
+  for installed_ram in _component_array(GameState.current_build.get("ram",{})):
+   if installed_ram is Dictionary and installed_ram.get("ram","") != item.get("ram",""):
+    toast.emit("Новая плата не поддерживает установленную память")
+    return
  if category == "ram" and not candidate.motherboard.is_empty() and candidate.motherboard.ram != item.ram:
   toast.emit("Не подходит тип оперативной памяти")
   return
