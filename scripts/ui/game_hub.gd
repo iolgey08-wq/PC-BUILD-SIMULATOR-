@@ -361,6 +361,8 @@ func report_build(message: Label) -> void:
    message.text += " • ПЫЛЬ %d%%" % int(thermal.dust_level)
   if float(thermal.paste_quality) < 0.99:
    message.text += " • ТЕРМОПАСТА %d%%" % int(float(thermal.paste_quality) * 100.0)
+  if int(thermal.thermal_throttle_percent) > 0:
+   message.text += " • ТРОТТЛИНГ %d%%" % int(thermal.thermal_throttle_percent)
   if not result.warnings.is_empty():
    message.text += " • " + "; ".join(result.warnings)
  else:
