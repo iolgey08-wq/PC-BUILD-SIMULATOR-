@@ -60,6 +60,19 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  productivity = int(float(productivity) * (1.0 - cpu_throttle))
  overall = int(float(gaming) * 0.65 + float(productivity) * 0.35)
  fps = int(gaming / 75.0)
+ var fault_details: Array[String] = []
+ if not cpu.is_empty() and cpu_health < 70.0:
+  fault_details.append("CPU: деградация вычислительного ресурса")
+ if not gpu.is_empty() and gpu_health < 70.0:
+  fault_details.append("GPU: износ графического ядра, возможны артефакты")
+ if not _component_array_for_diagnostics(storage_value).is_empty() and storage_health < 70.0:
+  fault_details.append("Накопитель: износ памяти, риск ошибок чтения")
+ if dust_level >= 35.0:
+  fault_details.append("Охлаждение: требуется очистка от пыли")
+ if paste_quality <= 0.5 and not cpu.is_empty():
+  fault_details.append("CPU: низкая эффективность термопасты")
+ if maxf(cpu_throttle,gpu_throttle) > 0.0:
+  fault_details.append("Тепловой троттлинг: проверь кулер и воздушный поток")
  return {
   "gaming":gaming,
   "productivity":productivity,
@@ -75,10 +88,18 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "gpu_health":gpu_health,
   "storage_health":storage_health,
   "damaged_components":_damaged_components(health,build),
+  "fault_details":fault_details,
   "paste_quality":paste_quality,
   "thermal_throttle_percent":int(round(maxf(cpu_throttle,gpu_throttle) * 100.0)),
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
+
+func _component_array_for_diagnostics(value: Variant) -> Array:
+ if value is Array:
+  return value
+ if value is Dictionary and not value.is_empty():
+  return [value]
+ return []
 
 func _damaged_components(health: Dictionary, build: Dictionary) -> Array[String]:
  var damaged: Array[String] = []
