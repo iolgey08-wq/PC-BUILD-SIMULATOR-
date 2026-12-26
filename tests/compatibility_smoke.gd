@@ -890,7 +890,11 @@ func _initialize() -> void:
  if not _check(shell_count == 1,"Case rebuild must not create duplicate chassis shells"):
   quit(1)
   return
- if not _check(animated_case_fans == 3 and first_case_rotor != null,"Case shell must contain exactly three rotating intake fans"):
+ print("CASE_REBUILD_DEBUG shell_count=",shell_count," fan_count=",animated_case_fans," first_rotor_valid=",first_case_rotor != null," rotating_array=",workshop_guard.rotating_fans.size())
+ if not _check(animated_case_fans == 3,"Case shell must contain exactly three rotating intake fans"):
+  quit(1)
+  return
+ if not _check(first_case_rotor != null,"Case fan rotor node must be present for animation"):
   quit(1)
   return
  if not _check(not is_equal_approx(first_case_rotor.rotation.x,initial_case_rotation),"Case intake fan rotors must animate when the workshop processes a frame"):
