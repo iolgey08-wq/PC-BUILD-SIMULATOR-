@@ -263,6 +263,9 @@ func _initialize() -> void:
  if not _check(game_state.build_performance() > one_drive_build_score,"Build performance should include additional storage drives"):
   quit(1)
   return
+ if not _check(game_state.build_cost() >= single_ram_cost * 2 + int(catalog.get_item("ssd_1tb").price) + int(catalog.get_item("ssd_2tb").price),"Build cost should include all storage drives"):
+  quit(1)
+  return
  game_state.prepare_maintenance_build()
  if not _check(not game_state.maintenance_task_complete("clean_dust",game_state.current_build),"Dust maintenance order should fail while the case is dusty"):
   quit(1)
@@ -291,9 +294,6 @@ func _initialize() -> void:
   quit(1)
   return
  if not _check(not game_state.maintenance_task_complete("repair_storage",{"maintenance":{"health":{"storage":100.0}}}),"Repair order must not pass when target hardware is absent"):
-  quit(1)
-  return
- if not _check(game_state.build_cost() >= single_ram_cost * 2 + int(catalog.get_item("ssd_1tb").price) + int(catalog.get_item("ssd_2tb").price),"Build cost should include all storage drives"):
   quit(1)
   return
  print("PC Build Simulator smoke tests passed")
