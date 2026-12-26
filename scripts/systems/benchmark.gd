@@ -119,7 +119,7 @@ func _damaged_components(health: Dictionary, build: Dictionary) -> Array[String]
  var damaged: Array[String] = []
  for category in ["cpu","gpu","storage"]:
   var installed = build.get(category,{})
-  var has_component := not installed.is_empty()
+  var has_component: bool =  not installed.is_empty()
   if has_component and float(health.get(category,100.0)) < 70.0:
    damaged.append(category)
  return damaged
