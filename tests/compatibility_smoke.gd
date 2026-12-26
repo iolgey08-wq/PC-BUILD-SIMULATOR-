@@ -30,6 +30,11 @@ func _initialize() -> void:
  if not _check(save_manager_fixture.data.get("active_build",{}) is Dictionary and save_manager_fixture.data.get("active_order",{}) is Dictionary and str(save_manager_fixture.data.get("active_mode","")) == "free","Older save files should migrate to active-workshop progress defaults"):
   quit(1)
   return
+ save_manager_fixture.data.active_mode = "career"
+ save_manager_fixture._merge_defaults()
+ if not _check(str(save_manager_fixture.data.active_mode) == "career","Career workshop sessions should remain resumable after a save migration"):
+  quit(1)
+  return
  var compatibility = load("res://scripts/systems/compatibility.gd").new()
  var catalog = load("res://scripts/data/catalog.gd").new()
  var benchmark = load("res://scripts/systems/benchmark.gd").new()
