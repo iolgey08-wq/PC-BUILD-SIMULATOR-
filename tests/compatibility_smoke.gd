@@ -67,6 +67,16 @@ func _initialize() -> void:
  if not _check(compatibility.validate(build).compatible,"Expected two NVMe drives and one SATA drive to pass"):
   quit(1)
   return
+ var limited_board := catalog.get_item("mb_b660_d4").duplicate(true)
+ limited_board.m2_slots = 1
+ if not _check(not compatibility.storage_slot_errors(limited_board,build.storage).is_empty(),"Expected installation to reject a full M.2 slot layout"):
+  quit(1)
+  return
+ limited_board.m2_slots = 2
+ limited_board.sata_ports = 0
+ if not _check(not compatibility.storage_slot_errors(limited_board,build.storage).is_empty(),"Expected installation to reject a missing SATA port"):
+  quit(1)
+  return
  build.storage = catalog.get_item("ssd_1tb")
  var one_drive_score = benchmark.run_benchmark(build).productivity
  build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb")]
