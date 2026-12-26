@@ -303,6 +303,49 @@ func installed_component_count(build: Dictionary) -> int:
    count += value.size()
  return count
 
+func _post_component_present(value: Variant) -> bool:
+ if value is Dictionary:
+  return not value.is_empty()
+ if value is Array:
+  for item in value:
+   if item is Dictionary and not item.is_empty():
+    return true
+ return false
+
+func post_diagnostics(build: Dictionary) -> Dictionary:
+ var checks: Array[Dictionary] = []
+ var required_slots := [
+  {"slot":"cpu","name":"Процессор"},
+  {"slot":"motherboard","name":"Материнская плата"},
+  {"slot":"ram","name":"Оперативная память"},
+  {"slot":"gpu","name":"Видеокарта"},
+  {"slot":"psu","name":"Блок питания"},
+  {"slot":"cooler","name":"Охлаждение процессора"}
+ ]
+ for requirement in required_slots:
+  var slot := str(requirement.slot)
+  var present := _post_component_present(build.get(slot,{}))
+  checks.append({"name":str(requirement.name),"passed":present,"blocking":true,"detail":"Обнаружено" if present else "Компонент не установлен"})
+ var storage_present := _post_component_present(build.get("storage",[]))
+ checks.append({"name":"Накопитель","passed":storage_present,"blocking":false,"detail":"Устройство найдено" if storage_present else "Нет загрузочного устройства — BIOS доступен, ОС не загрузится"})
+ var compatibility_result: Dictionary = Compatibility.validate(build)
+ checks.append({"name":"Совместимость","passed":bool(compatibility_result.get("compatible",false)),"blocking":true,"detail":"Все аппаратные проверки пройдены" if bool(compatibility_result.get("compatible",false)) else "; ".join(compatibility_result.get("errors",[]))})
+ var benchmark_result: Dictionary = Benchmark.run_benchmark(build)
+ var psu_value: Variant = build.get("psu",{})
+ var psu_wattage := int(psu_value.get("wattage",0)) if psu_value is Dictionary else 0
+ var required_wattage := int(ceil(float(benchmark_result.get("estimated_power_watts",0)) * 1.15))
+ var power_headroom_ok := psu_wattage >= required_wattage and psu_wattage > 0
+ checks.append({"name":"Резерв мощности БП","passed":power_headroom_ok,"blocking":false,"detail":"БП %d Вт • желательно не менее %d Вт" % [psu_wattage,required_wattage]})
+ var can_boot := true
+ var warning_count := 0
+ for check in checks:
+  if not bool(check.get("passed",false)):
+   if bool(check.get("blocking",false)):
+    can_boot = false
+   else:
+    warning_count += 1
+ return {"checks":checks,"can_boot":can_boot,"warning_count":warning_count,"compatibility":compatibility_result,"benchmark":benchmark_result}
+
 func build_cost() -> int:
  var total := 0
  for value in current_build.values():

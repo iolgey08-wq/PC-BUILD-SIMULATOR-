@@ -497,6 +497,11 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  repair_button.custom_minimum_size = Vector2(210,42)
  repair_button.pressed.connect(func(): _show_repair_menu(message))
  action_list.add_child(repair_button)
+ var bios_button := Button.new()
+ bios_button.text = "BIOS / POST ДИАГНОСТИКА"
+ bios_button.custom_minimum_size = Vector2(210,42)
+ bios_button.pressed.connect(_show_bios_popup)
+ action_list.add_child(bios_button)
  var cable_button := Button.new()
  cable_button.text = "КАБЕЛЬ-МЕНЕДЖМЕНТ"
  cable_button.custom_minimum_size = Vector2(210,42)
@@ -665,6 +670,46 @@ func _show_repair_menu(message: Label) -> void:
  close.pressed.connect(func(): popup.queue_free())
  content.add_child(close)
  popup.popup_centered(Vector2i(340,280))
+
+func _show_bios_popup() -> void:
+ var result: Dictionary = GameState.post_diagnostics(GameState.current_build)
+ var popup := PopupPanel.new()
+ popup.name = "BiosPostDiagnostics"
+ overlay.add_child(popup)
+ var content := VBoxContainer.new()
+ content.custom_minimum_size = Vector2(360,390)
+ content.add_theme_constant_override("separation",7)
+ popup.add_child(content)
+ var title := Label.new()
+ title.text = "BIOS / POWER-ON SELF TEST"
+ title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ content.add_child(title)
+ var summary := Label.new()
+ summary.text = "POST УСПЕШЕН — система готова к запуску" if bool(result.can_boot) else "POST НЕ ПРОЙДЕН — проверь обязательные компоненты"
+ summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ summary.add_theme_color_override("font_color",Color(0.35,0.95,0.65) if bool(result.can_boot) else Color(1.0,0.38,0.35))
+ content.add_child(summary)
+ var scroll := ScrollContainer.new()
+ scroll.custom_minimum_size = Vector2(350,285)
+ scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+ content.add_child(scroll)
+ var rows := VBoxContainer.new()
+ rows.add_theme_constant_override("separation",5)
+ scroll.add_child(rows)
+ for check in result.get("checks",[]):
+  var row := Label.new()
+  var passed := bool(check.get("passed",false))
+  var blocking := bool(check.get("blocking",false))
+  var symbol := "✓" if passed else "✕" if blocking else "⚠"
+  row.text = "%s %s\n%s" % [symbol,str(check.get("name","")),str(check.get("detail",""))]
+  row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  row.add_theme_color_override("font_color",Color(0.4,0.95,0.65) if passed else Color(1.0,0.48,0.38) if blocking else Color(1.0,0.78,0.35))
+  rows.add_child(row)
+ var close := Button.new()
+ close.text = "ЗАКРЫТЬ"
+ close.pressed.connect(func(): popup.queue_free())
+ content.add_child(close)
+ popup.popup_centered(Vector2i(400,470))
 
 func _repair_selected_component(category: String,popup: PopupPanel,message: Label) -> void:
  world.repair_component(category)
