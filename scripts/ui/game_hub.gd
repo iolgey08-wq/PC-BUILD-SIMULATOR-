@@ -287,8 +287,13 @@ func show_shop(category: String = "all") -> void:
   b.tooltip_text = Catalog.item_summary(item)
   b.custom_minimum_size = Vector2(295,42)
   b.disabled = locked
-  b.pressed.connect(func(): buy_item(item))
+  b.pressed.connect(func(): show_item_details(item,category))
   list.add_child(b)
+ if shop_items.is_empty():
+  var empty_label := Label.new()
+  empty_label.text = "Ничего не найдено. Измени запрос или сбрось фильтр."
+  empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  list.add_child(empty_label)
  button("НАЗАД",show_home)
 
 func cycle_shop_sort(category: String) -> void:
@@ -296,6 +301,30 @@ func cycle_shop_sort(category: String) -> void:
  var current_index := modes.find(shop_sort_mode)
  shop_sort_mode = modes[(current_index + 1) % modes.size()] if current_index >= 0 else "default"
  show_shop(category)
+
+func show_item_details(item: Dictionary, category: String) -> void:
+ header("ПРЕДПРОСМОТР КОМПЛЕКТУЮЩЕЙ",str(item.get("name","Неизвестный товар")))
+ var details := Label.new()
+ details.text = "Категория: %s\n%s\nЦена: €%d\nТребуемый уровень: %d" % [str(item.get("category","")),Catalog.item_summary(item),int(item.get("price",0)),Catalog.required_level(item)]
+ details.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ panel.add_child(details)
+ var preview: Dictionary = Compatibility.preview_item(GameState.current_build,item)
+ var compatibility_label := Label.new()
+ compatibility_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ if bool(preview.get("applicable",false)):
+  compatibility_label.text = "ПРОВЕРКА ТЕКУЩЕЙ СБОРКИ: " + ("СОВМЕСТИМО" if bool(preview.get("compatible",false)) else "ЕСТЬ КОНФЛИКТЫ")
+  var preview_errors: Array = preview.get("errors",[])
+  var preview_warnings: Array = preview.get("warnings",[])
+  for error_text in preview_errors.slice(0,5):
+   compatibility_label.text += "\n• " + str(error_text)
+  for warning_text in preview_warnings.slice(0,3):
+   compatibility_label.text += "\n⚠ " + str(warning_text)
+ else:
+  compatibility_label.text = "Периферия или мебель: проверка совместимости с комплектующими ПК не требуется."
+ panel.add_child(compatibility_label)
+ var purchase_label := "ПОЛУЧИТЬ В ПЕСОЧНИЦЕ" if GameState.current_mode == "sandbox" else "КУПИТЬ • €%d" % int(item.get("price",0))
+ button(purchase_label,func(): buy_item(item))
+ button("НАЗАД В МАГАЗИН",func(): show_shop(category))
 
 func buy_item(item: Dictionary) -> void:
  var required_level: int = Catalog.required_level(item)

@@ -112,6 +112,22 @@ func validate(build: Dictionary) -> Dictionary:
  elif psu_capacity > 0 and psu_load_percent > 85.0:
   warnings.append("БП загружен на %.0f%% — рекомендуется запас мощности для пиковых нагрузок" % psu_load_percent)
  return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts,"psu_capacity_watts":psu_capacity,"psu_load_percent":psu_load_percent,"psu_headroom_watts":psu_headroom,"memory_capacity_gb":installed_memory_gb,"memory_speed_mhz":installed_memory_speed_mhz,"gpu_power_8pin_required":int(gpu.get("power_8pin",0)),"gpu_power_12vhpwr":bool(gpu.get("power_12vhpwr",false)),"psu_pcie_8pin_count":int(psu.get("pcie_8pin_count",0)),"psu_native_12vhpwr":bool(psu.get("native_12vhpwr",false)),"cpu_eps_8pin_required":int(cpu.get("cpu_eps_8pin_required",0)),"board_cpu_eps_8pin_slots":int(board.get("cpu_eps_8pin_slots",0)),"psu_cpu_eps_8pin_count":int(psu.get("cpu_eps_8pin_count",0))}
+func preview_item(build: Dictionary, item: Dictionary) -> Dictionary:
+ var category := str(item.get("category",""))
+ var supported_categories := ["cpu","motherboard","gpu","ram","storage","psu","case","cooler","fan"]
+ if not supported_categories.has(category):
+  return {"applicable":false,"compatible":true,"errors":[],"warnings":[]}
+ var candidate := build.duplicate(true)
+ if category in ["ram","storage","fan"]:
+  var installed_parts := _as_component_array(candidate.get(category,{}))
+  installed_parts.append(item.duplicate(true))
+  candidate[category] = installed_parts
+ else:
+  candidate[category] = item.duplicate(true)
+ var result: Dictionary = validate(candidate)
+ result["applicable"] = true
+ return result
+
 func storage_slot_summary(board: Dictionary, storage_value: Variant) -> String:
  var nvme_count := 0
  var sata_count := 0

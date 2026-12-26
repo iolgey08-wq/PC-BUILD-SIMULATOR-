@@ -139,6 +139,22 @@ func _initialize() -> void:
  if not _check(compatibility.validate(expanded_am5_build).compatible,"New Ryzen 7000, B650E, DDR5, RTX 4070 and NVMe parts should form a compatible AM5 build"):
   quit(1)
   return
+ var ram_purchase_preview: Dictionary = compatibility.preview_item(expanded_am5_build,catalog.get_item("ram_64_ddr5_6400"))
+ if not _check(bool(ram_purchase_preview.get("applicable",false)) and bool(ram_purchase_preview.get("compatible",false)) and int(ram_purchase_preview.get("memory_capacity_gb",0)) == 96,"Shop compatibility preview should simulate adding a second RAM kit to the current build"):
+  quit(1)
+  return
+ var wrong_socket_preview: Dictionary = compatibility.preview_item(expanded_am5_build,catalog.get_item("cpu_i7_14700k"))
+ if not _check(bool(wrong_socket_preview.get("applicable",false)) and not bool(wrong_socket_preview.get("compatible",true)) and not wrong_socket_preview.get("errors",[]).is_empty(),"Shop compatibility preview should flag a CPU with the wrong socket before purchase"):
+  quit(1)
+  return
+ var storage_purchase_preview: Dictionary = compatibility.preview_item(expanded_am5_build,catalog.get_item("ssd_sn850x_1tb"))
+ if not _check(bool(storage_purchase_preview.get("compatible",false)),"Shop compatibility preview should allow an additional NVMe drive while M.2 slots remain available"):
+  quit(1)
+  return
+ var peripheral_preview: Dictionary = compatibility.preview_item(expanded_am5_build,catalog.get_item("monitor_lg_27gs95qe"))
+ if not _check(not bool(peripheral_preview.get("applicable",true)) and bool(peripheral_preview.get("compatible",false)),"Peripheral purchases should bypass internal PC component compatibility checks"):
+  quit(1)
+  return
  var expanded_intel_build: Dictionary = {"cpu":catalog.get_item("cpu_i7_14700k"),"motherboard":catalog.get_item("mb_z790_strix"),"gpu":catalog.get_item("gpu_rx7900gre"),"ram":[catalog.get_item("ram_64_ddr5_6400")],"storage":[catalog.get_item("ssd_sn850x_1tb")],"case":catalog.get_item("case_fractal_north_xl"),"psu":catalog.get_item("psu_rm850e"),"cooler":catalog.get_item("aio_arctic_360"),"fan":[catalog.get_item("fan_noctua_a12x25")]}
  if not _check(compatibility.validate(expanded_intel_build).compatible,"New Intel 14th-gen, Z790, Radeon RX 7900 GRE and 360mm AIO parts should form a compatible build"):
   quit(1)
