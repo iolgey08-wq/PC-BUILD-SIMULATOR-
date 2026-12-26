@@ -10,6 +10,7 @@ Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 - Maintenance gameplay: simulate long-term wear, clean dust and replace thermal paste; dust and paste condition affect CPU/GPU temperature estimates and appear in the build report.
 - Component condition: CPU, GPU and drives degrade with simulated use; diagnostics flag worn parts, benchmark performance reflects their condition, and paid repairs restore component health.
 - The repair station lists CPU, GPU and storage health separately; each damaged component can be repaired individually for a cost based on its wear, without charging for healthy parts.
+- Career contracts now include customer-PC maintenance jobs: dust cleaning, thermal-paste replacement, CPU repair, GPU repair and storage recovery. Each contract loads a prebuilt damaged customer PC and pays only after its specific maintenance objective is met.
 - Procedurally generated workshop, workbench, chassis and component placeholders.
 - Data-driven starter catalogue with 79 example products across CPUs, motherboards, GPUs, RAM, SSDs, PSUs, cases, coolers, fans, monitors, keyboard, mouse and furniture.
 - Compatibility checks for CPU socket and memory controller, RAM generation, GPU clearance, motherboard/case form factor and PSU wattage, with automated smoke tests.
