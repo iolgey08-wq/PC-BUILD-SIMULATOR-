@@ -93,3 +93,74 @@ func get_item(item_id: String) -> Dictionary:
  return {}
 func categories() -> Array[String]:
  return ["cpu","motherboard","gpu","ram","storage","psu","case","cooler","fan","monitor","keyboard","mouse","furniture"]
+
+func required_level(item: Dictionary) -> int:
+ var category := str(item.get("category",""))
+ var price := int(item.get("price",0))
+ var performance := int(item.get("performance",0))
+ match category:
+  "cpu":
+   if performance >= 18000: return 6
+   if performance >= 14000: return 4
+   if performance >= 11000: return 3
+   if performance >= 9000: return 2
+  "gpu":
+   if performance >= 25000: return 6
+   if performance >= 20000: return 5
+   if performance >= 16000: return 4
+   if performance >= 12000: return 3
+   if performance >= 9000: return 2
+  "motherboard":
+   if price >= 500: return 5
+   if price >= 250: return 3
+   if price >= 180: return 2
+  "ram":
+   if price >= 200: return 4
+   if price >= 140: return 3
+   if price >= 100: return 2
+  "storage":
+   if price >= 300: return 4
+   if price >= 180: return 3
+   if price >= 120: return 2
+  "psu":
+   var wattage := int(item.get("wattage",0))
+   if wattage >= 1200: return 5
+   if wattage >= 1000: return 3
+   if wattage >= 850: return 2
+  "case":
+   if price >= 180: return 3
+   if price >= 140: return 2
+  "cooler":
+   var capacity := int(item.get("max_tdp",0))
+   if capacity >= 300: return 4
+   if capacity >= 250: return 2
+  "fan":
+   if price >= 25: return 2
+  "monitor":
+   if price >= 600: return 4
+   if price >= 350: return 3
+  "keyboard":
+   if price >= 200: return 3
+   if price >= 150: return 2
+  "mouse":
+   if price >= 150: return 3
+   if price >= 120: return 2
+  "furniture":
+   if price >= 300: return 3
+   if price >= 250: return 2
+ return 1
+
+func unlocked_item_count(level: int) -> int:
+ var count := 0
+ for item in ITEMS:
+  if required_level(item) <= level:
+   count += 1
+ return count
+
+func next_unlock_level(level: int) -> int:
+ var next_level := 0
+ for item in ITEMS:
+  var needed := required_level(item)
+  if needed > level and (next_level == 0 or needed < next_level):
+   next_level = needed
+ return next_level

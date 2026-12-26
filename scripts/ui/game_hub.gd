@@ -85,7 +85,11 @@ func show_career() -> void:
  var info := Label.new()
  var review_count: int = int(SaveManager.data.get("customer_rating_count",0))
  var average_rating: String = "%.1f / 5" % (float(SaveManager.data.get("customer_rating_total",0)) / float(review_count)) if review_count > 0 else "Пока нет"
- info.text = "Уровень: %d\nОпыт: %d\nЗаказов выполнено: %d\nРепутация мастерской: %d ★\nОценка клиентов: %s (%d отзывов)\nПятизвёздочных заказов: %d\nБаланс: €%d" % [SaveManager.data.level,SaveManager.data.experience,SaveManager.data.completed_orders,int(SaveManager.data.get("reputation",0)),average_rating,review_count,int(SaveManager.data.get("five_star_orders",0)),SaveManager.data.money]
+ var current_level: int = int(SaveManager.data.level)
+ var xp_required: int = current_level * 500
+ var next_unlock: int = Catalog.next_unlock_level(current_level)
+ var unlock_text: String = "Весь ассортимент открыт" if next_unlock == 0 else "Следующие товары откроются на уровне %d" % next_unlock
+ info.text = "Уровень: %d\nОпыт: %d / %d\nЗаказов выполнено: %d\nРепутация мастерской: %d ★\nОценка клиентов: %s (%d отзывов)\nПятизвёздочных заказов: %d\nОткрыто товаров: %d / %d\nНаграды за уровни: €%d\n%s\nБаланс: €%d" % [current_level,int(SaveManager.data.experience),xp_required,SaveManager.data.completed_orders,int(SaveManager.data.get("reputation",0)),average_rating,review_count,int(SaveManager.data.get("five_star_orders",0)),Catalog.unlocked_item_count(current_level),Catalog.all_items().size(),int(SaveManager.data.get("career_rewards_earned",0)),unlock_text,SaveManager.data.money]
  if review_count > 0:
   info.text += "\nПоследний отзыв (%d/5): %s" % [int(SaveManager.data.get("last_customer_rating",0)),str(SaveManager.data.get("last_customer_review",""))]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -151,13 +155,22 @@ func show_shop(category: String = "all") -> void:
  for item in Catalog.all_items():
   if category != "all" and str(item.category) != category: continue
   var b := Button.new()
-  b.text = "%s — €%d" % [item.name,item.price]
+  var required_level: int = Catalog.required_level(item)
+  var locked: bool = int(SaveManager.data.get("level",1)) < required_level
+  b.text = ("%s — 🔒 УРОВЕНЬ %d" % [item.name,required_level]) if locked else "%s — €%d" % [item.name,item.price]
   b.custom_minimum_size = Vector2(295,42)
+  b.disabled = locked
   b.pressed.connect(func(): buy_item(item))
   list.add_child(b)
  button("НАЗАД",show_home)
 
 func buy_item(item: Dictionary) -> void:
+ var required_level: int = Catalog.required_level(item)
+ if int(SaveManager.data.get("level",1)) < required_level:
+  header("КОМПЛЕКТУЮЩАЯ ЗАБЛОКИРОВАНА","Для покупки нужен уровень %d. Выполняй заказы, чтобы получить опыт." % required_level)
+  button("НАЗАД В МАГАЗИН",show_shop)
+  button("В МЕНЮ",show_home)
+  return
  if GameState.current_mode != "sandbox" and not SaveManager.spend_money(int(item.price)):
   header("НЕ ХВАТАЕТ ДЕНЕГ","Нужно €%d, есть €%d" % [item.price,SaveManager.data.money])
   button("В МАГАЗИН",show_shop)

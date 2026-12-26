@@ -8,7 +8,7 @@ func _ready() -> void:
  load_game()
 
 func defaults() -> Dictionary:
- return {"money":2500,"level":1,"experience":0,"inventory":[],"workshop_layout":[],"unlocked_workshop":1,"completed_orders":0,"reputation":0,"customer_rating_total":0,"customer_rating_count":0,"last_customer_rating":0,"last_customer_review":"","five_star_orders":0,"builds":[],"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false,"tutorial_completed":false}
+ return {"money":2500,"level":1,"experience":0,"inventory":[],"workshop_layout":[],"unlocked_workshop":1,"completed_orders":0,"reputation":0,"customer_rating_total":0,"customer_rating_count":0,"last_customer_rating":0,"last_customer_review":"","five_star_orders":0,"career_rewards_earned":0,"builds":[],"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false,"tutorial_completed":false}
 
 func _read_save(path: String) -> Variant:
  if not FileAccess.file_exists(path):
@@ -102,9 +102,15 @@ func spend_money(amount: int) -> bool:
  save_game()
  return true
 
+func level_up_reward(new_level: int) -> int:
+ return 200 + maxi(1,new_level) * 150
+
 func add_experience(amount: int) -> void:
- data.experience = int(data.get("experience",0)) + amount
+ data.experience = maxi(0,int(data.get("experience",0)) + amount)
  while int(data.experience) >= int(data.level) * 500:
   data.experience = int(data.experience) - int(data.level) * 500
   data.level = int(data.level) + 1
+  var milestone_reward := level_up_reward(int(data.level))
+  data.money = int(data.get("money",0)) + milestone_reward
+  data.career_rewards_earned = int(data.get("career_rewards_earned",0)) + milestone_reward
  save_game()

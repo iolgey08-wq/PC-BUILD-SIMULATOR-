@@ -19,6 +19,24 @@ func _initialize() -> void:
  if not _check(compatibility.validate(build).compatible,"Expected compatible starter PC"):
    quit(1)
    return
+ if not _check(catalog.required_level(catalog.get_item("cpu_i5_12400f")) == 1 and catalog.required_level(catalog.get_item("cpu_r9_7950x")) == 6,"Entry CPUs should be available immediately while flagship CPUs require high career levels"):
+  quit(1)
+  return
+ if not _check(catalog.required_level(catalog.get_item("gpu_rtx4090")) == 6 and catalog.required_level(catalog.get_item("gpu_rtx4060")) == 1,"GPU unlock tiers should distinguish starter and flagship graphics cards"):
+  quit(1)
+  return
+ if not _check(catalog.unlocked_item_count(1) < catalog.all_items().size() and catalog.unlocked_item_count(6) == catalog.all_items().size(),"Career progression should gradually unlock the complete component catalogue"):
+  quit(1)
+  return
+ if not _check(catalog.next_unlock_level(1) == 2 and catalog.next_unlock_level(6) == 0,"Career dashboard should identify the next available catalogue milestone"):
+  quit(1)
+  return
+ var save_manager_script = load("res://scripts/systems/save_manager.gd")
+ var save_manager = save_manager_script.new()
+ if not _check(save_manager.level_up_reward(2) == 500 and save_manager.level_up_reward(5) == 950,"Career level milestones should award increasing cash bonuses"):
+  quit(1)
+  return
+ save_manager.free()
  var score = benchmark.run_benchmark(build)
  if not _check(score.overall > 5500,"Expected starter PC benchmark to pass entry gaming order"):
    quit(1)

@@ -43,3 +43,6 @@ Open project.godot in Godot and run the main scene.
 - Career profile stores customer review history and quality-based contract payouts; ratings reward clean, compatible and high-performing builds.
 
 Customer review scoring: build contracts compare achieved benchmark performance with the requested minimum, then adjust the rating for temperatures, compatibility warnings and budget efficiency. Maintenance contracts are reviewed using post-service thermals, throttling and remaining component faults. Four-star and five-star work grants +5% and +10% payout respectively; reviews are kept in the save file.
+
+- Career progression now gates premium catalogue items behind player levels, with explicit lock indicators in the shop and purchase-side validation. Flagship CPUs/GPUs, premium boards, storage, cooling, peripherals and workshop furniture unlock progressively through level six.
+- Career level-ups now award increasing cash milestone bonuses; the career screen displays XP progress, unlocked catalogue count, next unlock level and total milestone earnings. Existing saves receive safe defaults for the new career statistic.
