@@ -96,7 +96,7 @@ func show_orders() -> void:
  header("ЗАКАЗ КЛИЕНТА",str(order.client) + " • " + str(order.title))
  var info := Label.new()
  if str(order.get("type","build")) == "maintenance":
-  info.text = "%s\n\nСложность: %s\nКонфигурация: %s\nНаграда: €%d\nТип: обслуживание готового компьютера\n\nТребование: %s" % [str(order.get("description","")),str(order.get("severity_label","СТАНДАРТНАЯ")),str(order.get("hardware_profile_label","Intel • DDR4")),int(order.get("reward",0)),str(order.get("task","")).to_upper()]
+  info.text = "%s\n\nЖалоба клиента: «%s»\n\nСложность: %s\nКонфигурация: %s\nНаграда: €%d\nТип: обслуживание готового компьютера\n\nТребование: %s" % [str(order.get("description","")),str(order.get("customer_symptom","")),str(order.get("severity_label","СТАНДАРТНАЯ")),str(order.get("hardware_profile_label","Intel • DDR4")),int(order.get("reward",0)),str(order.get("task","")).to_upper()]
  else:
   info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,", ".join(order.required)]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -248,7 +248,7 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  var order_progress: Label
  if mode == "orders" and str(GameState.active_order.get("type","build")) == "maintenance":
   order_progress = Label.new()
-  order_progress.text = str(GameState.active_order.get("description","")) + "\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
+  order_progress.text = "Клиент: «" + str(GameState.active_order.get("customer_symptom","")) + "»\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
   order_progress.add_theme_color_override("font_color",Color(0.45,0.9,1))
   order_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   order_progress.custom_minimum_size = Vector2(280,44)
@@ -341,7 +341,7 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  world.build_changed.connect(func():
   status.text = "УСТАНОВЛЕНО: %d деталей" % installed_count()
   if is_instance_valid(order_progress) and str(GameState.active_order.get("type","build")) == "maintenance":
-   order_progress.text = str(GameState.active_order.get("description","")) + "\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
+   order_progress.text = "Клиент: «" + str(GameState.active_order.get("customer_symptom","")) + "»\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
  )
 
 
