@@ -9,11 +9,52 @@ const ORDER_TEMPLATES := [
 ]
 func new_build() -> void:
  current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[],"maintenance":{"dust":0.0,"paste_quality":1.0}}
+const MAINTENANCE_ORDERS := [
+ {"title":"Срочная очистка игрового ПК","task":"clean_dust","description":"Клиент жалуется на перегрев из-за пыли. Очисти систему охлаждения.","reward":140},
+ {"title":"Обслуживание системы охлаждения","task":"replace_paste","description":"Температуры процессора выросли. Замени термопасту.","reward":165},
+ {"title":"Восстановление процессора","task":"repair_cpu","description":"Процессор работает нестабильно. Восстанови его ресурс до 100%.","reward":210},
+ {"title":"Ремонт видеокарты","task":"repair_gpu","description":"Видеокарта теряет производительность. Проведи ремонт до 100%.","reward":240},
+ {"title":"Восстановление накопителя","task":"repair_storage","description":"Накопитель показывает признаки износа. Восстанови его ресурс.","reward":180}
+]
 func generate_order() -> Dictionary:
- active_order = ORDER_TEMPLATES.pick_random().duplicate(true)
+ if randf() < 0.35:
+  active_order = MAINTENANCE_ORDERS.pick_random().duplicate(true)
+  active_order.type = "maintenance"
+ else:
+  active_order = ORDER_TEMPLATES.pick_random().duplicate(true)
+  active_order.type = "build"
+  active_order.reward = int(active_order.budget * 0.18)
  active_order.client = ["Алексей","Мария","Дмитрий","Ирина","Максим"].pick_random()
- active_order.reward = int(active_order.budget * 0.18)
  return active_order
+
+func prepare_maintenance_build() -> void:
+ var cpu: Dictionary = Catalog.get_item("cpu_i5_12400f")
+ var gpu: Dictionary = Catalog.get_item("gpu_rtx4060")
+ current_build = {
+  "cpu":cpu,"motherboard":Catalog.get_item("mb_b660_d4"),"gpu":gpu,
+  "ram":[Catalog.get_item("ram_16_ddr4"),Catalog.get_item("ram_16_ddr4")],
+  "storage":[Catalog.get_item("ssd_1tb")],"psu":Catalog.get_item("psu_650"),
+  "case":Catalog.get_item("case_4000d"),"cooler":Catalog.get_item("cooler_pa120"),
+  "fan":[Catalog.get_item("fan_af120"),Catalog.get_item("fan_af120")],
+  "maintenance":{"dust":58.0,"paste_quality":0.25,"health":{"cpu":58.0,"gpu":64.0,"storage":72.0}}
+ }
+
+func maintenance_task_complete(task: String, build: Dictionary) -> bool:
+ var maintenance: Dictionary = build.get("maintenance",{})
+ match task:
+  "clean_dust":
+   return float(maintenance.get("dust",0.0)) <= 0.1
+  "replace_paste":
+   return float(maintenance.get("paste_quality",1.0)) >= 0.999
+  "repair_cpu","repair_gpu","repair_storage":
+   var category := task.trim_prefix("repair_")
+   var installed = build.get(category,{})
+   var present := not installed.is_empty()
+   if not present:
+    return false
+   var health: Dictionary = maintenance.get("health",{})
+   return float(health.get(category,100.0)) >= 99.99
+ return false
 func build_cost() -> int:
  var total := 0
  for value in current_build.values():
