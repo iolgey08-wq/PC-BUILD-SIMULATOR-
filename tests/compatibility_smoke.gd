@@ -836,10 +836,15 @@ func _initialize() -> void:
    shell_count += 1
  var animated_case_fans := 0
  var case_shell: Node3D = workshop_guard.case_root.get_node("CaseShell")
+ var first_case_rotor: Node3D
  for shell_child in case_shell.get_children():
   if shell_child.name == "RotatingCaseFan":
    animated_case_fans += 1
- if not _check(workshop_guard.case_root.has_node("installed_fixture") and shell_count == 1 and animated_case_fans == 3,"Case rebuild must preserve installed parts, avoid duplicate shells and create three animated intake fans"):
+   if first_case_rotor == null:
+    first_case_rotor = shell_child
+ var initial_case_rotation := first_case_rotor.rotation.x if first_case_rotor != null else 0.0
+ workshop_guard._process(0.1)
+ if not _check(workshop_guard.case_root.has_node("installed_fixture") and shell_count == 1 and animated_case_fans == 3 and first_case_rotor != null and not is_equal_approx(first_case_rotor.rotation.x,initial_case_rotation),"Case rebuild must preserve installed parts, avoid duplicate shells and animate all three intake fans"):
   quit(1)
   return
  workshop_guard.case_root.free()
@@ -941,7 +946,14 @@ func _initialize() -> void:
  for gpu_visual_child in visual_parent.get_children():
   if gpu_visual_child.name == "AnimatedGPUFanRotor":
    triple_gpu_rotors += 1
- if not _check(triple_fan_visual_count >= 20 and triple_gpu_rotors == 3,"GPU visual should include three individually animated fan rotors with detailed blades"):
+ var first_gpu_rotor: Node3D
+ for gpu_visual_child in visual_parent.get_children():
+  if gpu_visual_child.name == "AnimatedGPUFanRotor":
+   first_gpu_rotor = gpu_visual_child
+   break
+ var initial_gpu_rotation := first_gpu_rotor.rotation.y if first_gpu_rotor != null else 0.0
+ workshop_guard._process(0.1)
+ if not _check(triple_fan_visual_count >= 20 and triple_gpu_rotors == 3 and first_gpu_rotor != null and not is_equal_approx(first_gpu_rotor.rotation.y,initial_gpu_rotation),"GPU visual should include three individually animated fan rotors with detailed blades"):
   quit(1)
   return
  visual_parent.free()
