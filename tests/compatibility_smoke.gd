@@ -354,9 +354,10 @@ func _initialize() -> void:
  if not _check(compatibility.validate(game_state.current_build).compatible,"Customer PC profiles must preserve hardware compatibility"):
   quit(1)
   return
- var severe_order: Dictionary = {"reward":200}
- var severe_multiplier: float = float(game_state.MAINTENANCE_PROFILES.severe.reward_multiplier)
- if not _check(int(round(float(severe_order.reward) * severe_multiplier)) == 320,"Severe contract reward multiplier should pay more for harder work"):
+ if not _check(not game_state.maintenance_profile_options(1).has("severe") and game_state.maintenance_profile_options(4).has("severe"),"Severe maintenance contracts should unlock at career level four"):
+  quit(1)
+  return
+ if not _check(game_state.maintenance_order_reward(200,"light") == 200 and game_state.maintenance_order_reward(200,"severe") == 320,"Maintenance rewards should scale with contract difficulty"):
   quit(1)
   return
  print("PC Build Simulator smoke tests passed")
