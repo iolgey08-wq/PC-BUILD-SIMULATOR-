@@ -56,6 +56,17 @@ func validate(build: Dictionary) -> Dictionary:
    errors.append("Видеокарта требует неподдерживаемый интерфейс PCIe")
   if int(board.get("pcie_x16_slots",1)) < 1:
    errors.append("На материнской плате нет свободного слота PCIe x16 для видеокарты")
+ if not gpu.is_empty() and not psu.is_empty():
+  var gpu_power_8pin := int(gpu.get("power_8pin",1 if int(gpu.get("tdp",0)) <= 180 else 2 if int(gpu.get("tdp",0)) <= 300 else 3))
+  var gpu_needs_12vhpwr := bool(gpu.get("power_12vhpwr",false))
+  var psu_8pin_count := int(psu.get("pcie_8pin_count",2 if int(psu.get("wattage",0)) < 750 else 4 if int(psu.get("wattage",0)) < 1000 else 6))
+  var psu_native_12vhpwr := bool(psu.get("native_12vhpwr",false))
+  if gpu_needs_12vhpwr and psu_native_12vhpwr:
+   pass
+  elif psu_8pin_count < gpu_power_8pin:
+   errors.append("Недостаточно PCIe-разъёмов питания GPU: требуется %d, доступно %d" % [gpu_power_8pin,psu_8pin_count])
+  elif gpu_needs_12vhpwr:
+   warnings.append("Видеокарта с 12VHPWR подключается через переходник от %d PCIe 8-pin кабелей" % gpu_power_8pin)
  if not gpu.is_empty() and not case_item.is_empty() and int(gpu.get("length",0)) > int(case_item.get("max_gpu",0)):
   errors.append("Видеокарта не помещается в корпус")
  if not board.is_empty() and not case_item.is_empty():
@@ -77,7 +88,7 @@ func validate(build: Dictionary) -> Dictionary:
   errors.append("Недостаточная мощность БП: нужно около %d Вт" % required_watts)
  elif psu_capacity > 0 and psu_load_percent > 85.0:
   warnings.append("БП загружен на %.0f%% — рекомендуется запас мощности для пиковых нагрузок" % psu_load_percent)
- return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts,"psu_capacity_watts":psu_capacity,"psu_load_percent":psu_load_percent,"psu_headroom_watts":psu_headroom,"memory_capacity_gb":installed_memory_gb,"memory_speed_mhz":installed_memory_speed_mhz}
+ return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts,"psu_capacity_watts":psu_capacity,"psu_load_percent":psu_load_percent,"psu_headroom_watts":psu_headroom,"memory_capacity_gb":installed_memory_gb,"memory_speed_mhz":installed_memory_speed_mhz,"gpu_power_8pin_required":int(gpu.get("power_8pin",0)),"gpu_power_12vhpwr":bool(gpu.get("power_12vhpwr",false)),"psu_pcie_8pin_count":int(psu.get("pcie_8pin_count",0)),"psu_native_12vhpwr":bool(psu.get("native_12vhpwr",false))}
 func storage_slot_summary(board: Dictionary, storage_value: Variant) -> String:
  var nvme_count := 0
  var sata_count := 0
