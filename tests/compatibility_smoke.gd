@@ -273,11 +273,17 @@ func _initialize() -> void:
  if not _check(not game_state.maintenance_task_complete("clean_dust",game_state.current_build),"Dust maintenance order should fail while the case is dusty"):
   quit(1)
   return
+ if not _check(game_state.maintenance_task_status("clean_dust",game_state.current_build).contains("58%"),"Maintenance status should show current dust percentage"):
+  quit(1)
+  return
  game_state.current_build.maintenance.dust = 0.0
  if not _check(game_state.maintenance_task_complete("clean_dust",game_state.current_build),"Dust maintenance order should pass after cleaning"):
   quit(1)
   return
  game_state.current_build.maintenance.paste_quality = 1.0
+ if not _check(game_state.maintenance_task_status("replace_paste",game_state.current_build).contains("100%"),"Thermal paste progress should show 100 percent after replacement"):
+  quit(1)
+  return
  if not _check(game_state.maintenance_task_complete("replace_paste",game_state.current_build),"Thermal paste order should pass after replacement"):
   quit(1)
   return
