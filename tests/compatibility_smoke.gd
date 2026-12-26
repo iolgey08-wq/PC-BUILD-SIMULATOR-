@@ -155,20 +155,21 @@ func _initialize() -> void:
  if not _check(compatibility.validate(expanded_am5_build).compatible,"New Ryzen 7000, B650E, DDR5, RTX 4070 and NVMe parts should form a compatible AM5 build"):
   quit(1)
   return
- var post_result: Dictionary = game_state.post_diagnostics(expanded_am5_build)
+ var post_game_state = load("res://scripts/systems/game_state.gd").new()
+ var post_result: Dictionary = post_game_state.post_diagnostics(expanded_am5_build)
  if not _check(bool(post_result.get("can_boot",false)) and post_result.get("checks",[]).size() >= 9,"A fully compatible AM5 build with adequate PSU headroom should pass BIOS POST"):
   quit(1)
   return
  var missing_ram_post_build: Dictionary = expanded_am5_build.duplicate(true)
  missing_ram_post_build["ram"] = []
- var missing_ram_post: Dictionary = game_state.post_diagnostics(missing_ram_post_build)
+ var missing_ram_post: Dictionary = post_game_state.post_diagnostics(missing_ram_post_build)
  if not _check(not bool(missing_ram_post.get("can_boot",true)),"BIOS POST must block startup when no RAM is installed"):
   quit(1)
   return
  var low_power_post_build: Dictionary = expanded_am5_build.duplicate(true)
  low_power_post_build["psu"] = low_power_post_build["psu"].duplicate(true)
  low_power_post_build["psu"]["wattage"] = 300
- var low_power_post: Dictionary = game_state.post_diagnostics(low_power_post_build)
+ var low_power_post: Dictionary = post_game_state.post_diagnostics(low_power_post_build)
  if not _check(not bool(low_power_post.get("can_boot",true)),"BIOS POST must block startup when the PSU cannot support the hardware"):
   quit(1)
   return
