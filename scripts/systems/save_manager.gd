@@ -27,9 +27,9 @@ func _merge_defaults() -> void:
    var fallback = default_data[key]
    data[key] = fallback.duplicate(true) if fallback is Dictionary or fallback is Array else fallback
  for key in ["inventory","workshop_layout","builds"]:
-  if not data.get(key) is Array:
+  if not (data.get(key) is Array):
    data[key] = default_data[key].duplicate(true)
- if not data.get("settings") is Dictionary:
+ if not (data.get("settings") is Dictionary):
   data.settings = default_data.settings.duplicate(true)
  else:
   for setting in default_data.settings:
