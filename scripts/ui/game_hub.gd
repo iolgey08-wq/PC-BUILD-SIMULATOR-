@@ -438,14 +438,14 @@ func start_workshop(mode: String, preserve_build := false) -> void:
   top.add_child(order_progress)
  var back := Button.new()
  back.text = "В МЕНЮ"
- back.position = Vector2(18,82)
+ back.position = Vector2(18,112)
  back.custom_minimum_size = Vector2(120,42)
  back.pressed.connect(leave_workshop)
  overlay.add_child(back)
  var action_scroll := ScrollContainer.new()
- action_scroll.position = Vector2(18,132)
- action_scroll.size = Vector2(225,180)
- action_scroll.custom_minimum_size = Vector2(225,180)
+ action_scroll.position = Vector2(18,160)
+ action_scroll.size = Vector2(225,152)
+ action_scroll.custom_minimum_size = Vector2(225,152)
  overlay.add_child(action_scroll)
  var action_list := VBoxContainer.new()
  action_list.add_theme_constant_override("separation",5)
@@ -550,7 +550,7 @@ func show_cable_management() -> void:
  var route_labels := {"24pin":"ПИТАНИЕ МАТЕРИНСКОЙ ПЛАТЫ","eps":"ПИТАНИЕ CPU / EPS","pcie":"ПИТАНИЕ ВИДЕОКАРТЫ","sata":"ПИТАНИЕ SATA"}
  var mode_labels := {"direct":"КОРОТКИЙ","clean":"АККУРАТНЫЙ","hidden":"ЗА ПОДДОН"}
  for route_key in ["24pin","eps","pcie","sata"]:
-  var route_key_copy := route_key
+  var route_key_copy: String = str(route_key)
   var route_button := Button.new()
   route_button.custom_minimum_size = Vector2(270,40)
   var update_route_button := func() -> void:
