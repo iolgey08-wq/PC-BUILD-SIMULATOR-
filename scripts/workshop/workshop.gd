@@ -174,16 +174,18 @@ func _build_player() -> void:
  camera.far = 60.0 if quality == "low" else 100.0 if quality == "medium" else 180.0 if quality == "high" else 260.0
  player.add_child(camera)
  camera.current = true
+func _workbench_item_ids() -> Array[String]:
+ var ids: Array[String] = ["mb_b660_d4","cpu_i5_12400f","gpu_rtx4060","ram_16_ddr4","ssd_1tb","psu_650","cooler_pa120"]
+ var inventory: Variant = SaveManager.data.get("inventory",[])
+ if inventory is Array:
+  for purchased_id in inventory:
+   var item_id := str(purchased_id)
+   if not Catalog.get_item(item_id).is_empty():
+    ids.append(item_id)
+ return ids
+
 func _spawn_parts() -> void:
- var ids: Array = ["mb_b660_d4","cpu_i5_12400f","gpu_rtx4060","ram_16_ddr4","ssd_1tb","psu_650","cooler_pa120"]
- for purchased_id in SaveManager.data.inventory:
-  var purchased_item: Dictionary = Catalog.get_item(str(purchased_id))
-  if not purchased_item.is_empty():
-   ids.append(str(purchased_id))
- if GameState.current_mode == "sandbox":
-  for catalog_item in Catalog.all_items():
-   if not ids.has(catalog_item.id):
-    ids.append(catalog_item.id)
+ var ids: Array[String] = _workbench_item_ids()
  var x := -7.0
  var z := -5.5
  for id in ids:

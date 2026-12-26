@@ -622,6 +622,17 @@ func _initialize() -> void:
  if not _check(workshop_guard._quality_msaa_mode("low") == Viewport.MSAA_DISABLED and workshop_guard._quality_msaa_mode("medium") == Viewport.MSAA_2X and workshop_guard._quality_msaa_mode("high") == Viewport.MSAA_4X and workshop_guard._quality_msaa_mode("ultra") == Viewport.MSAA_8X,"Graphics presets should map to progressively stronger 3D anti-aliasing modes"):
   quit(1)
   return
+ var original_workbench_inventory: Array = SaveManager.data.inventory.duplicate(true)
+ SaveManager.data.inventory = ["gpu_rtx4090","gpu_rtx4090","invalid_catalogue_id"]
+ var sandbox_workbench_ids: Array[String] = workshop_guard._workbench_item_ids()
+ var duplicate_gpu_count := 0
+ for workbench_item_id in sandbox_workbench_ids:
+  if workbench_item_id == "gpu_rtx4090":
+   duplicate_gpu_count += 1
+ SaveManager.data.inventory = original_workbench_inventory
+ if not _check(sandbox_workbench_ids.size() == 9 and duplicate_gpu_count == 2 and sandbox_workbench_ids.size() < catalog.all_items().size(),"Sandbox should keep the workbench lightweight and spawn only starter plus purchased items while preserving duplicate purchases"):
+  quit(1)
+  return
  if not _check(not workshop_guard._has_installed_component("invalid") and not workshop_guard._has_installed_component(42),"Repair helpers must reject malformed component slots"):
   quit(1)
   return
