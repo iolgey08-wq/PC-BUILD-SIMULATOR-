@@ -96,7 +96,7 @@ func show_orders() -> void:
  header("ЗАКАЗ КЛИЕНТА",str(order.client) + " • " + str(order.title))
  var info := Label.new()
  if str(order.get("type","build")) == "maintenance":
-  info.text = "%s\n\nСложность: %s\nНаграда: €%d\nТип: обслуживание готового компьютера\n\nТребование: %s" % [str(order.get("description","")),str(order.get("severity_label","СТАНДАРТНАЯ")),int(order.get("reward",0)),str(order.get("task","")).to_upper()]
+  info.text = "%s\n\nСложность: %s\nКонфигурация: %s\nНаграда: €%d\nТип: обслуживание готового компьютера\n\nТребование: %s" % [str(order.get("description","")),str(order.get("severity_label","СТАНДАРТНАЯ")),str(order.get("hardware_profile_label","Intel • DDR4")),int(order.get("reward",0)),str(order.get("task","")).to_upper()]
  else:
   info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,", ".join(order.required)]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
