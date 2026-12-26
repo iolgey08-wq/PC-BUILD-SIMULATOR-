@@ -575,7 +575,7 @@ func _can_place_furniture_at(item: Dictionary, position: Vector3, rotation_y: fl
  var candidate_half := _furniture_half_extents(item,rotation_y)
  var margin := 0.12
  for child in get_children():
-  if child == ignore_node or not (child is StaticBody3D) or not child.has_meta("item"):
+  if child == ignore_node or not (child is StaticBody3D) or not child.has_meta("item") or not child.has_meta("placement_id"):
    continue
   var other_item: Dictionary = child.get_meta("item",{})
   if str(other_item.get("category","")) != "furniture":
