@@ -114,7 +114,7 @@ func _spawn_parts() -> void:
     if multi_item is Dictionary and not multi_item.is_empty():
      var multi_part := _make_part(multi_item)
      multi_part.reparent(case_root)
-     multi_part.position = _multi_slot_position(category,item_index)
+     multi_part.position = _multi_slot_position(category,item_index,multi_item)
      multi_nodes.append(multi_part)
    if not multi_nodes.is_empty():
     installed_nodes[category] = multi_nodes
@@ -345,9 +345,22 @@ func _install_held() -> void:
    if installed_ram is Dictionary and installed_ram.get("ram","") != item.get("ram",""):
     toast.emit("Новая плата не поддерживает установленную память")
     return
- if category == "ram" and not candidate.motherboard.is_empty() and candidate.motherboard.ram != item.ram:
-  toast.emit("Не подходит тип оперативной памяти")
-  return
+  var installed_ram_count := _component_array(GameState.current_build.get("ram",[])).size()
+  if installed_ram_count > int(item.get("ram_slots",4)):
+   toast.emit("На новой плате недостаточно слотов RAM")
+   return
+  var storage_errors := Compatibility.storage_slot_errors(item,_component_array(GameState.current_build.get("storage",[])))
+  if not storage_errors.is_empty():
+   toast.emit(storage_errors[0])
+   return
+ if category == "ram" and not candidate.motherboard.is_empty():
+  if candidate.motherboard.ram != item.ram:
+   toast.emit("Не подходит тип оперативной памяти")
+   return
+  var installed_ram_count := _component_array(GameState.current_build.get("ram",[])).size()
+  if installed_ram_count >= int(candidate.motherboard.get("ram_slots",4)):
+   toast.emit("На материнской плате закончились слоты RAM")
+   return
  if category == "gpu" and not candidate.case.is_empty() and int(item.get("length",0)) > int(candidate.case.get("max_gpu",0)):
   toast.emit("Видеокарта не помещается в корпус")
   return
@@ -369,6 +382,13 @@ func _install_held() -> void:
  if category in ["ram","fan","storage"]:
   var multi_items: Array = _component_array(GameState.current_build.get(category,[]))
   var maximum_slots := 4 if category in ["ram","storage"] else 6
+  if category == "storage":
+   multi_items.append(item)
+   var storage_errors := Compatibility.storage_slot_errors(candidate.get("motherboard",{}),multi_items)
+   multi_items.pop_back()
+   if not storage_errors.is_empty():
+    toast.emit(storage_errors[0])
+    return
   if multi_items.size() >= maximum_slots:
    var slot_label := "RAM" if category == "ram" else "накопителей" if category == "storage" else "вентиляторов"
    toast.emit("Все слоты %s уже заняты" % slot_label)
@@ -376,7 +396,7 @@ func _install_held() -> void:
   multi_items.append(item)
   GameState.current_build[category] = multi_items
   held.reparent(case_root)
-  held.position = _multi_slot_position(category,multi_items.size() - 1)
+  held.position = _multi_slot_position(category,multi_items.size() - 1,item)
   held.rotation = Vector3.ZERO
   var multi_nodes: Array = installed_nodes.get(category,[])
   multi_nodes.append(held)
@@ -452,17 +472,22 @@ func _component_array(value: Variant) -> Array:
   return [value]
  return []
 
-func _multi_slot_position(category: String, index: int) -> Vector3:
+func _multi_slot_position(category: String, index: int, item: Dictionary = {}) -> Vector3:
  if category == "ram":
   return Vector3(0.23,0.3,-0.15 + float(index % 4) * 0.1)
  if category == "storage":
-  var drive_positions := [
-   Vector3(-0.3,0.08,-0.28),
-   Vector3(-0.3,-0.08,-0.28),
-   Vector3(-0.3,0.08,0.28),
-   Vector3(-0.3,-0.08,0.28)
+  var drive_interface := str(item.get("interface",""))
+  if drive_interface.is_empty():
+   drive_interface = "SATA" if str(item.get("id","")).begins_with("hdd") else "NVMe"
+  if drive_interface == "NVMe":
+   return Vector3(0.05,0.405,-0.2 + float(index % 2) * 0.22)
+  var sata_positions := [
+   Vector3(-0.3,-0.42,-0.28),
+   Vector3(-0.3,-0.52,-0.28),
+   Vector3(-0.3,-0.42,0.28),
+   Vector3(-0.3,-0.52,0.28)
   ]
-  return drive_positions[index % drive_positions.size()]
+  return sata_positions[index % sata_positions.size()]
  var fan_positions := [
   Vector3(-0.4,0.72,0.2),
   Vector3(0.4,0.72,0.2),
