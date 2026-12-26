@@ -9,7 +9,7 @@ func _initialize() -> void:
  var compatibility = load("res://scripts/systems/compatibility.gd").new()
  var catalog = load("res://scripts/data/catalog.gd").new()
  var benchmark = load("res://scripts/systems/benchmark.gd").new()
- var build := {"cpu":catalog.get_item("cpu_i5_12400f"),"motherboard":catalog.get_item("mb_b660_d4"),"gpu":catalog.get_item("gpu_rtx4060"),"ram":catalog.get_item("ram_16_ddr4"),"storage":catalog.get_item("ssd_1tb"),"case":catalog.get_item("case_4000d"),"psu":catalog.get_item("psu_650")}
+ var build := {"cpu":catalog.get_item("cpu_i5_12400f"),"motherboard":catalog.get_item("mb_b660_d4"),"gpu":catalog.get_item("gpu_rtx4060"),"ram":catalog.get_item("ram_16_ddr4"),"storage":catalog.get_item("ssd_1tb"),"case":catalog.get_item("case_4000d"),"psu":catalog.get_item("psu_650"),"cooler":catalog.get_item("cooler_pa120")}
  if not _check(compatibility.validate(build).compatible,"Expected compatible starter PC"):
    quit(1)
    return
@@ -202,6 +202,13 @@ func _initialize() -> void:
  if not _check(weak_cooling.estimated_cpu_temp > adequate_cooling.estimated_cpu_temp,"Insufficient cooler capacity should increase estimated CPU temperature"):
   quit(1)
   return
+ if not _check(weak_cooling.fault_details.any(func(detail): return detail.contains("кулер слабее")),"Weak cooler diagnosis should recommend a higher-capacity cooler"):
+  quit(1)
+  return
+ var missing_cooler_result = benchmark.run_benchmark({"cpu":thermal_build.cpu,"gpu":thermal_build.gpu,"fan":[]})
+ if not _check(missing_cooler_result.fault_details.any(func(detail): return detail.contains("кулер не установлен")),"Missing cooler diagnosis should explain the required action"):
+  quit(1)
+  return
  thermal_build.cooler = catalog.get_item("cooler_darkrock4")
  var no_fan_result = benchmark.run_benchmark(thermal_build)
  thermal_build.fan = [catalog.get_item("fan_af120"),catalog.get_item("fan_af120"),catalog.get_item("fan_af120")]
@@ -210,6 +217,12 @@ func _initialize() -> void:
   quit(1)
   return
  if not _check(fan_result.estimated_gpu_temp < no_fan_result.estimated_gpu_temp,"Case fan should improve GPU airflow temperature estimate"):
+  quit(1)
+  return
+ if not _check(no_fan_result.fault_details.any(func(detail): return detail.contains("вентиляторы не установлены")),"Missing case airflow diagnosis should recommend intake and exhaust fans"):
+  quit(1)
+  return
+ if not _check(fan_result.case_fan_count == 3 and fan_result.cooler_capacity_watts == 170,"Benchmark should expose cooling hardware details for diagnostics"):
   quit(1)
   return
  var single_fan_result = benchmark.run_benchmark({"cpu":thermal_build.cpu,"gpu":thermal_build.gpu,"cooler":thermal_build.cooler,"fan":[catalog.get_item("fan_af120")]})
