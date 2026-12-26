@@ -334,13 +334,14 @@ func _install_held() -> void:
   if item.get("ram","") != "" and candidate.motherboard.get("ram","") != item.get("ram"):
    toast.emit("Контроллер памяти CPU не поддерживает RAM платы")
    return
- if category == "motherboard" and not candidate.cpu.is_empty():
-  if candidate.cpu.socket != item.socket:
-   toast.emit("Несовместимый сокет CPU и платы")
-   return
-  if candidate.cpu.get("ram","") != "" and candidate.cpu.get("ram") != item.get("ram"):
-   toast.emit("Эта плата не поддерживает память данного CPU")
-   return
+ if category == "motherboard":
+  if not candidate.cpu.is_empty():
+   if candidate.cpu.socket != item.socket:
+    toast.emit("Несовместимый сокет CPU и платы")
+    return
+   if candidate.cpu.get("ram","") != "" and candidate.cpu.get("ram") != item.get("ram"):
+    toast.emit("Эта плата не поддерживает память данного CPU")
+    return
   for installed_ram in _component_array(GameState.current_build.get("ram",{})):
    if installed_ram is Dictionary and installed_ram.get("ram","") != item.get("ram",""):
     toast.emit("Новая плата не поддерживает установленную память")
