@@ -62,22 +62,26 @@ func _build_room() -> void:
 
 func _build_case_visual() -> void:
  for child in case_root.get_children():
-  child.queue_free()
+  if child.name == "CaseShell":
+   child.queue_free()
+ var shell := Node3D.new()
+ shell.name = "CaseShell"
+ case_root.add_child(shell)
  # Main chassis and tempered-glass side panel.
- _local_box(case_root,Vector3.ZERO,Vector3(1.05,1.8,0.85),Color(0.055,0.07,0.11))
- _local_box(case_root,Vector3(0,0,0.44),Vector3(0.88,1.55,0.025),Color(0.045,0.16,0.22),true)
+ _local_box(shell,Vector3.ZERO,Vector3(1.05,1.8,0.85),Color(0.055,0.07,0.11))
+ _local_box(shell,Vector3(0,0,0.44),Vector3(0.88,1.55,0.025),Color(0.045,0.16,0.22),true)
  # Reinforced glass-panel rails and corner fasteners.
  for rail_x in [-0.46,0.46]:
-  _detail_box(case_root,Vector3(rail_x,0,0.46),Vector3(0.035,1.64,0.045),Color(0.18,0.22,0.3))
+  _detail_box(shell,Vector3(rail_x,0,0.46),Vector3(0.035,1.64,0.045),Color(0.18,0.22,0.3))
  for rail_y in [-0.82,0.82]:
-  _detail_box(case_root,Vector3(0,rail_y,0.46),Vector3(0.94,0.035,0.045),Color(0.18,0.22,0.3))
+  _detail_box(shell,Vector3(0,rail_y,0.46),Vector3(0.94,0.035,0.045),Color(0.18,0.22,0.3))
  for screw_x in [-0.41,0.41]:
   for screw_y in [-0.73,0.73]:
-   _detail_cylinder(case_root,Vector3(screw_x,screw_y,0.49),0.018,0.012,Color(0.72,0.78,0.86))
+   _detail_cylinder(shell,Vector3(screw_x,screw_y,0.49),0.018,0.012,Color(0.72,0.78,0.86))
  # Three front intake fans with illuminated hubs and dark fan frames.
  for fan_index in range(3):
   var fan_y := 0.52 - float(fan_index) * 0.52
-  _detail_box(case_root,Vector3(0.535,fan_y,0.12),Vector3(0.035,0.43,0.43),Color(0.035,0.045,0.065))
+  _detail_box(shell,Vector3(0.535,fan_y,0.12),Vector3(0.035,0.43,0.43),Color(0.035,0.045,0.065))
   var fan_ring := MeshInstance3D.new()
   var ring_mesh := TorusMesh.new()
   ring_mesh.inner_radius = 0.145
@@ -91,7 +95,7 @@ func _build_case_visual() -> void:
   ring_material.emission = _rgb_color()
   ring_material.emission_energy_multiplier = 1.4
   fan_ring.material_override = ring_material
-  case_root.add_child(fan_ring)
+  shell.add_child(fan_ring)
   var fan_hub := MeshInstance3D.new()
   var hub_mesh := CylinderMesh.new()
   hub_mesh.top_radius = 0.055
@@ -103,20 +107,20 @@ func _build_case_visual() -> void:
   var hub_material := StandardMaterial3D.new()
   hub_material.albedo_color = Color(0.12,0.15,0.2)
   fan_hub.material_override = hub_material
-  case_root.add_child(fan_hub)
+  shell.add_child(fan_hub)
  # Front intake mesh, top ventilation and rear exhaust grille.
  for grille_index in range(9):
   var grille_y := -0.68 + float(grille_index) * 0.17
-  _detail_box(case_root,Vector3(0.56,grille_y,0.12),Vector3(0.012,0.012,0.72),Color(0.16,0.2,0.27))
+  _detail_box(shell,Vector3(0.56,grille_y,0.12),Vector3(0.012,0.012,0.72),Color(0.16,0.2,0.27))
  for vent_index in range(7):
   var vent_x := -0.38 + float(vent_index) * 0.126
-  _detail_box(case_root,Vector3(vent_x,0.91,0.0),Vector3(0.045,0.012,0.55),Color(0.12,0.15,0.21))
+  _detail_box(shell,Vector3(vent_x,0.91,0.0),Vector3(0.045,0.012,0.55),Color(0.12,0.15,0.21))
  # Power button, I/O accent strip and sturdy feet.
- _detail_cylinder(case_root,Vector3(0.36,0.91,0.25),0.035,0.018,_rgb_color())
- _detail_box(case_root,Vector3(0.0,0.88,0.45),Vector3(0.3,0.018,0.018),_rgb_color())
+ _detail_cylinder(shell,Vector3(0.36,0.91,0.25),0.035,0.018,_rgb_color())
+ _detail_box(shell,Vector3(0.0,0.88,0.45),Vector3(0.3,0.018,0.018),_rgb_color())
  for foot_x in [-0.38,0.38]:
   for foot_z in [-0.28,0.28]:
-   _detail_box(case_root,Vector3(foot_x,-0.94,foot_z),Vector3(0.22,0.08,0.22),Color(0.025,0.03,0.045))
+   _detail_box(shell,Vector3(foot_x,-0.94,foot_z),Vector3(0.22,0.08,0.22),Color(0.025,0.03,0.045))
 func _build_player() -> void:
  player = CharacterBody3D.new()
  player.position = Vector3(0,0.1,3.8)
