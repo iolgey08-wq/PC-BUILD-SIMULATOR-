@@ -23,10 +23,25 @@ func build_cost() -> int:
  return total
 func build_performance() -> int:
  var score := 0
- for key in ["cpu","gpu","ram","storage"]:
-  score += int(current_build.get(key,{}).get("performance",0))
+ for key in ["cpu","gpu","storage"]:
+  var component = current_build.get(key,{})
+  if component is Dictionary:
+   score += int(component.get("performance",0))
+ var ram_value = current_build.get("ram",[])
+ if ram_value is Dictionary:
+  score += int(ram_value.get("performance",0))
+ elif ram_value is Array:
+  for ram_item in ram_value:
+   if ram_item is Dictionary:
+    score += int(ram_item.get("performance",0))
  return score
 func build_complete_for_order() -> bool:
  for slot in active_order.get("required",[]):
-  if current_build.get(slot,{}).is_empty(): return false
+  var value = current_build.get(slot,{})
+  if value is Dictionary and value.is_empty():
+   return false
+  if value is Array and value.is_empty():
+   return false
+  if value == null:
+   return false
  return true
