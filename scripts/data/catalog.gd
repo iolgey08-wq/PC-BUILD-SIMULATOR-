@@ -90,7 +90,7 @@ const ITEMS := [
  {"id":"ssd_sata_2tb","name":"Samsung 870 EVO 2TB SATA SSD","brand":"Samsung","category":"storage","interface":"SATA","price":175,"performance":900},
  {"id":"psu_1300","name":"be quiet! Dark Power Pro 13 1300W","brand":"be quiet!","category":"psu","wattage":1300,"efficiency":0.94,"price":430},
  {"id":"aio_240","name":"Arctic Liquid Freezer III 240","brand":"Arctic","category":"cooler","max_tdp":250,"price":105},
- {"id":"fan_t30","name":"Phanteks T30-120 Premium Fan","brand":"Phanteks","category":"fan","price":32}
+ {"id":"fan_t30","name":"Phanteks T30-120 Premium Fan","brand":"Phanteks","category":"fan","price":32},
  {"id":"cpu_i3_14100f","name":"Intel Core i3-14100F","brand":"Intel","category":"cpu","socket":"LGA1700","ram":"DDR5","tdp":58,"price":125,"performance":6900},
  {"id":"cpu_i5_14500","name":"Intel Core i5-14500","brand":"Intel","category":"cpu","socket":"LGA1700","ram":"DDR5","tdp":65,"price":235,"performance":10100},
  {"id":"cpu_i7_14700kf","name":"Intel Core i7-14700KF","brand":"Intel","category":"cpu","socket":"LGA1700","ram":"DDR5","tdp":125,"price":385,"performance":15100},
@@ -139,7 +139,8 @@ const ITEMS := [
  {"id":"mouse_gpro2","name":"Logitech G PRO 2 LIGHTSPEED","brand":"Logitech","category":"mouse","price":130},
  {"id":"desk_electric","name":"Регулируемый электрический стол мастерской","brand":"Workshop","category":"furniture","price":390},
  {"id":"chair_ergonomic","name":"Профессиональное эргономичное кресло","brand":"Workshop","category":"furniture","price":340}
-] -> Array:
+]
+func all_items() -> Array:
  return ITEMS.duplicate(true)
 func by_category(category: String) -> Array:
  var result: Array = []
