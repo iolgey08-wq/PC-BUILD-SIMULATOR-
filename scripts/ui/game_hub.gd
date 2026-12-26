@@ -747,16 +747,23 @@ func _save_active_workshop() -> void:
  SaveManager.data.active_order = GameState.active_order.duplicate(true)
  SaveManager.save_game()
 
-func continue_workshop() -> void:
+func _restore_active_workshop_state() -> String:
  var saved_build: Variant = SaveManager.data.get("active_build",{})
  if not (saved_build is Dictionary) or saved_build.is_empty():
-  return
+  return ""
  GameState.current_build = saved_build.duplicate(true)
  var saved_order: Variant = SaveManager.data.get("active_order",{})
  GameState.active_order = saved_order.duplicate(true) if saved_order is Dictionary else {}
  var saved_mode := str(SaveManager.data.get("active_mode","free"))
  if saved_mode == "orders" and GameState.active_order.is_empty():
   saved_mode = "free"
+ GameState.current_mode = saved_mode
+ return saved_mode
+
+func continue_workshop() -> void:
+ var saved_mode := _restore_active_workshop_state()
+ if saved_mode.is_empty():
+  return
  start_workshop(saved_mode,true)
 
 func leave_workshop() -> void:

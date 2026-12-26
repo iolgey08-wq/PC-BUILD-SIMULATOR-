@@ -1004,6 +1004,39 @@ func _initialize() -> void:
  if not _check(game_hub_guard._joystick_inner_position(Vector2.ZERO) == Vector2(277,-108) and game_hub_guard._joystick_inner_position(Vector2(1,0)) == Vector2(309,-108),"Virtual joystick knob must remain centered inside the outer control and follow movement direction"):
   quit(1)
   return
+ var original_active_save: Dictionary = save_manager_autoload.get("data").duplicate(true)
+ var original_active_build: Dictionary = game_state_autoload.get("current_build").duplicate(true)
+ var original_active_mode := str(game_state_autoload.get("current_mode"))
+ var original_active_order: Dictionary = game_state_autoload.get("active_order").duplicate(true)
+ var active_build_fixture: Dictionary = expanded_am5_build.duplicate(true)
+ var active_order_fixture: Dictionary = {"type":"maintenance","task":"repair_cpu","title":"Resume CPU repair"}
+ game_state_autoload.set("current_build",active_build_fixture)
+ game_state_autoload.set("current_mode","career")
+ game_state_autoload.set("active_order",active_order_fixture)
+ game_hub_guard._save_active_workshop()
+ var persisted_active_save: Dictionary = save_manager_autoload.get("data")
+ if not _check(persisted_active_save.get("active_build",{}) == active_build_fixture and str(persisted_active_save.get("active_mode","")) == "career" and persisted_active_save.get("active_order",{}) == active_order_fixture,"Workshop changes should persist the active PC, current mode and in-progress customer order"):
+  quit(1)
+  return
+ game_state_autoload.set("current_build",{})
+ game_state_autoload.set("current_mode","free")
+ game_state_autoload.set("active_order",{})
+ var restored_active_mode: String = game_hub_guard._restore_active_workshop_state()
+ if not _check(restored_active_mode == "career" and game_state_autoload.get("current_build") == active_build_fixture and game_state_autoload.get("active_order") == active_order_fixture,"Continue workshop should restore the saved build and unfinished customer order"):
+  quit(1)
+  return
+ var completed_order_save: Dictionary = save_manager_autoload.get("data").duplicate(true)
+ completed_order_save["active_mode"] = "orders"
+ completed_order_save["active_order"] = {}
+ save_manager_autoload.set("data",completed_order_save)
+ if not _check(game_hub_guard._restore_active_workshop_state() == "free","Continuing after a completed order should resume in free workshop mode"):
+  quit(1)
+  return
+ save_manager_autoload.set("data",original_active_save)
+ game_state_autoload.set("current_build",original_active_build)
+ game_state_autoload.set("current_mode",original_active_mode)
+ game_state_autoload.set("active_order",original_active_order)
+ save_manager_autoload.call("save_game")
  game_hub_guard.free()
  var cable_start := Vector3(0,0,0)
  var cable_end := Vector3(1,1,1)
