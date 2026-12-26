@@ -16,7 +16,7 @@ func _ready() -> void:
  load_game()
 
 func defaults() -> Dictionary:
- return {"money":2500,"level":1,"experience":0,"inventory":[],"workshop_layout":[],"unlocked_workshop":1,"completed_orders":0,"reputation":0,"customer_rating_total":0,"customer_rating_count":0,"last_customer_rating":0,"last_customer_review":"","five_star_orders":0,"career_rewards_earned":0,"maintenance_orders_completed":0,"unlocked_achievements":[],"achievement_rewards_earned":0,"builds":[],"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false,"tutorial_completed":false}
+ return {"money":2500,"level":1,"experience":0,"inventory":[],"workshop_layout":[],"unlocked_workshop":1,"completed_orders":0,"reputation":0,"customer_rating_total":0,"customer_rating_count":0,"last_customer_rating":0,"last_customer_review":"","five_star_orders":0,"career_rewards_earned":0,"maintenance_orders_completed":0,"unlocked_achievements":[],"achievement_rewards_earned":0,"builds":[],"active_build":{},"active_mode":"free","active_order":{},"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false,"tutorial_completed":false}
 
 func _read_save(path: String) -> Variant:
  if not FileAccess.file_exists(path):
@@ -43,6 +43,12 @@ func _merge_defaults() -> void:
   for setting in default_data.settings:
    if not data.settings.has(setting):
     data.settings[setting] = default_data.settings[setting]
+ if not (data.get("active_build") is Dictionary):
+  data.active_build = {}
+ if not (data.get("active_order") is Dictionary):
+  data.active_order = {}
+ if not ["free","sandbox","orders"].has(str(data.get("active_mode","free"))):
+  data.active_mode = "free"
 
 func load_game() -> void:
  var parsed = _read_save(SAVE_PATH)

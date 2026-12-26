@@ -66,6 +66,10 @@ func button(label: String, callback: Callable) -> void:
 
 func show_home() -> void:
  header("PC BUILD SIMULATOR","3D-мастерская • сборка • карьера")
+ var active_build: Variant = SaveManager.data.get("active_build",{})
+ if active_build is Dictionary and not active_build.is_empty():
+  var saved_mode := str(SaveManager.data.get("active_mode","free")).to_upper()
+  button("ПРОДОЛЖИТЬ СБОРКУ • " + saved_mode,continue_workshop)
  button("КАРЬЕРА",show_career)
  button("СВОБОДНАЯ СБОРКА",func(): start_workshop("free"))
  button("ЗАКАЗЫ КЛИЕНТОВ",show_orders)
@@ -407,7 +411,9 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  center.visible = false
  world = Node3D.new()
  world.set_script(load("res://scripts/workshop/workshop.gd"))
+ world.build_changed.connect(_save_active_workshop)
  add_child(world)
+ _save_active_workshop()
  overlay = Control.new()
  overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
  ui.add_child(overlay)
@@ -681,7 +687,26 @@ func report_build(message: Label) -> void:
  else:
   message.text = "ПРОВЕРКА: " + "; ".join(result.errors)
 
+func _save_active_workshop() -> void:
+ SaveManager.data.active_build = GameState.current_build.duplicate(true)
+ SaveManager.data.active_mode = GameState.current_mode
+ SaveManager.data.active_order = GameState.active_order.duplicate(true)
+ SaveManager.save_game()
+
+func continue_workshop() -> void:
+ var saved_build: Variant = SaveManager.data.get("active_build",{})
+ if not (saved_build is Dictionary) or saved_build.is_empty():
+  return
+ GameState.current_build = saved_build.duplicate(true)
+ var saved_order: Variant = SaveManager.data.get("active_order",{})
+ GameState.active_order = saved_order.duplicate(true) if saved_order is Dictionary else {}
+ var saved_mode := str(SaveManager.data.get("active_mode","free"))
+ if saved_mode == "orders" and GameState.active_order.is_empty():
+  saved_mode = "free"
+ start_workshop(saved_mode,true)
+
 func leave_workshop() -> void:
+ _save_active_workshop()
  if is_instance_valid(world): world.queue_free()
  world = null
  if is_instance_valid(overlay): overlay.queue_free()

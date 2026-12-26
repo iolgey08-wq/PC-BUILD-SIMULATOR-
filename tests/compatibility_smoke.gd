@@ -24,6 +24,12 @@ func _has_compatibility_error(result: Dictionary, phrase: String) -> bool:
  return false
 
 func _initialize() -> void:
+ var save_manager_fixture = load("res://scripts/systems/save_manager.gd").new()
+ save_manager_fixture.data = {"money":100}
+ save_manager_fixture._merge_defaults()
+ if not _check(save_manager_fixture.data.get("active_build",{}) is Dictionary and save_manager_fixture.data.get("active_order",{}) is Dictionary and str(save_manager_fixture.data.get("active_mode","")) == "free","Older save files should migrate to active-workshop progress defaults"):
+  quit(1)
+  return
  var compatibility = load("res://scripts/systems/compatibility.gd").new()
  var catalog = load("res://scripts/data/catalog.gd").new()
  var benchmark = load("res://scripts/systems/benchmark.gd").new()
@@ -613,7 +619,11 @@ func _initialize() -> void:
   quit(1)
   return
  var game_state = load("res://scripts/systems/game_state.gd").new()
+ game_state.active_order = {"type":"build","title":"Temporary order"}
  game_state.new_build()
+ if not _check(game_state.active_order.is_empty(),"Starting a fresh workshop build should clear any previous active customer order"):
+  quit(1)
+  return
  var career_profiles: Dictionary = {}
  for order_template in game_state.ORDER_TEMPLATES:
   var selected_profile: String = game_state.order_benchmark_profile(order_template)
