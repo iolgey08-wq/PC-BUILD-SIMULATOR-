@@ -1015,7 +1015,11 @@ func _initialize() -> void:
     first_gpu_rotor = gpu_visual_child
  var initial_gpu_rotation := first_gpu_rotor.rotation.y if first_gpu_rotor != null else 0.0
  workshop_guard._process(0.1)
- if not _check(triple_gpu_rotors == 3 and triple_gpu_blade_nodes == 18 and first_gpu_rotor != null and not is_equal_approx(first_gpu_rotor.rotation.y,initial_gpu_rotation),"GPU visual should include three individually animated fan rotors with five blades and a hub each"):
+ print("GPU_VISUAL_DEBUG rotors=",triple_gpu_rotors," blade_nodes=",triple_gpu_blade_nodes," first_valid=",first_gpu_rotor != null," initial=",initial_gpu_rotation," current=",first_gpu_rotor.rotation.y if first_gpu_rotor != null else -999.0," rotating_array=",workshop_guard.rotating_fans.size())
+ if not _check(triple_gpu_rotors == 3 and triple_gpu_blade_nodes == 18 and first_gpu_rotor != null,"GPU visual should include three fan rotors with five blades and a hub each"):
+  quit(1)
+  return
+ if not _check(not is_equal_approx(first_gpu_rotor.rotation.y,initial_gpu_rotation),"GPU fan rotors must animate during workshop processing"):
   quit(1)
   return
  visual_parent.free()
