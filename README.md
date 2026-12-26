@@ -41,3 +41,5 @@ Open project.godot in Godot and run the main scene.
 - Customer satisfaction and reviews: every completed contract receives a one-to-five-star review based on compatibility, performance, temperatures and warnings. Strong work earns up to a 10% payout bonus and extra experience; average rating, latest review and five-star jobs persist in the career profile.
 
 - Career profile stores customer review history and quality-based contract payouts; ratings reward clean, compatible and high-performing builds.
+
+Customer review scoring: build contracts compare achieved benchmark performance with the requested minimum, then adjust the rating for temperatures, compatibility warnings and budget efficiency. Maintenance contracts are reviewed using post-service thermals, throttling and remaining component faults. Four-star and five-star work grants +5% and +10% payout respectively; reviews are kept in the save file.
