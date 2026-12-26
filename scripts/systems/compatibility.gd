@@ -54,6 +54,21 @@ func validate(build: Dictionary) -> Dictionary:
  if not psu.is_empty() and int(psu.get("wattage",0)) < required_watts:
   errors.append("Недостаточная мощность БП: нужно около %d Вт" % required_watts)
  return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts}
+func storage_slot_summary(board: Dictionary, storage_value: Variant) -> String:
+ var nvme_count := 0
+ var sata_count := 0
+ for drive in _as_component_array(storage_value):
+  if not (drive is Dictionary):
+   continue
+  var drive_interface := str(drive.get("interface",""))
+  if drive_interface.is_empty():
+   drive_interface = "SATA" if str(drive.get("id","")).begins_with("hdd") else "NVMe"
+  if drive_interface == "NVMe":
+   nvme_count += 1
+  elif drive_interface == "SATA":
+   sata_count += 1
+ return "M.2 %d/%d • SATA %d/%d" % [nvme_count,int(board.get("m2_slots",2)),sata_count,int(board.get("sata_ports",4))]
+
 func storage_slot_errors(board: Dictionary, storage_value: Variant) -> Array[String]:
  var errors: Array[String] = []
  if board.is_empty():
