@@ -150,5 +150,17 @@ func _initialize() -> void:
  if not _check(game_state.build_complete_for_order(),"Required installed components should pass the order slot check"):
    quit(1)
    return
+ game_state.active_order = {"required":["cpu","motherboard","ram"]}
+ game_state.current_build.ram = [catalog.get_item("ram_16_ddr4"),catalog.get_item("ram_16_ddr4")]
+ if not _check(game_state.build_complete_for_order(),"An array of installed RAM modules should satisfy the order slot"):
+  quit(1)
+  return
+ var single_ram_cost := int(catalog.get_item("ram_16_ddr4").price)
+ if not _check(game_state.build_cost() >= single_ram_cost * 2,"Build cost should include every RAM module"):
+  quit(1)
+  return
+ if not _check(game_state.build_performance() >= 1800,"Build performance should include both RAM modules"):
+  quit(1)
+  return
  print("PC Build Simulator smoke tests passed")
  quit()
