@@ -95,13 +95,26 @@ func show_orders() -> void:
  var order := GameState.generate_order()
  header("ЗАКАЗ КЛИЕНТА",str(order.client) + " • " + str(order.title))
  var info := Label.new()
- info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,", ".join(order.required)]
+ if str(order.get("type","build")) == "maintenance":
+  info.text = "%s\n\nНаграда: €%d\nТип: обслуживание готового компьютера\n\nТребование: %s" % [str(order.get("description","")),int(order.get("reward",0)),str(order.get("task","")).to_upper()]
+ else:
+  info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,", ".join(order.required)]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  panel.add_child(info)
- button("ПРИНЯТЬ И СОБРАТЬ ПК",func(): start_workshop("orders"))
+ if str(order.get("type","build")) == "maintenance":
+  button("ПРИНЯТЬ ЗАКАЗ НА ОБСЛУЖИВАНИЕ",accept_active_order)
+ else:
+  button("ПРИНЯТЬ И СОБРАТЬ ПК",accept_active_order)
  button("ДРУГОЙ ЗАКАЗ",show_orders)
  button("НАЗАД",show_home)
+
+func accept_active_order() -> void:
+ if str(GameState.active_order.get("type","build")) == "maintenance":
+  GameState.prepare_maintenance_build()
+  start_workshop("orders",true)
+ else:
+  start_workshop("orders")
 
 func show_benchmark() -> void:
  var r := Benchmark.run_benchmark(GameState.current_build)
@@ -432,6 +445,19 @@ func leave_workshop() -> void:
  show_home()
 
 func submit_order(message: Label) -> void:
+ if str(GameState.active_order.get("type","build")) == "maintenance":
+  var task := str(GameState.active_order.get("task",""))
+  if not GameState.maintenance_task_complete(task,GameState.current_build):
+   message.text = "Заказ не выполнен. Требование: " + str(GameState.active_order.get("description",""))
+   return
+  var maintenance_reward := int(GameState.active_order.get("reward",0))
+  SaveManager.add_money(maintenance_reward)
+  SaveManager.add_experience(160)
+  SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
+  GameState.active_order = {}
+  SaveManager.save_game()
+  message.text = "ЗАКАЗ НА ОБСЛУЖИВАНИЕ ВЫПОЛНЕН! Награда €%d" % maintenance_reward
+  return
  if not GameState.build_complete_for_order():
   message.text = "В заказе не хватает обязательных компонентов"
   return
