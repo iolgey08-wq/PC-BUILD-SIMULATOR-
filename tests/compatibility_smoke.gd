@@ -418,6 +418,27 @@ func _initialize() -> void:
   quit(1)
   return
  workshop_guard.case_root.free()
+ var desk_fixture := StaticBody3D.new()
+ desk_fixture.set_meta("item",{"id":"desk_basic","category":"furniture"})
+ desk_fixture.position = Vector3.ZERO
+ workshop_guard.add_child(desk_fixture)
+ var chair_fixture := StaticBody3D.new()
+ chair_fixture.set_meta("item",{"id":"chair_basic","category":"furniture"})
+ workshop_guard.add_child(chair_fixture)
+ if not _check(not workshop_guard._can_place_furniture_at({"id":"desk_basic","category":"furniture"},Vector3(0,0.48,0),0.0),"Furniture placement must reject overlapping footprints"):
+  quit(1)
+  return
+ if not _check(workshop_guard._can_place_furniture_at({"id":"desk_basic","category":"furniture"},Vector3(3,0.48,0),0.0),"Furniture placement must allow a separate free area"):
+  quit(1)
+  return
+ var free_position: Vector3 = workshop_guard._find_free_furniture_position({"id":"desk_basic","category":"furniture"},Vector3.ZERO,0.0)
+ if not _check(free_position != Vector3.INF and workshop_guard._can_place_furniture_at({"id":"desk_basic","category":"furniture"},free_position,0.0),"Automatic placement should find a nearby free position"):
+  quit(1)
+  return
+ workshop_guard.remove_child(desk_fixture)
+ workshop_guard.remove_child(chair_fixture)
+ desk_fixture.free()
+ chair_fixture.free()
  var rotatable_fixture := StaticBody3D.new()
  rotatable_fixture.set_meta("item",{"category":"furniture","name":"Desk"})
  workshop_guard.held = rotatable_fixture
