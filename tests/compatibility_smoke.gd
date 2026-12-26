@@ -107,6 +107,13 @@ func _initialize() -> void:
    quit(1)
    return
  build.gpu = catalog.get_item("gpu_rtx4060")
+ var no_pcie_board: Dictionary = catalog.get_item("mb_b660_d4").duplicate(true)
+ no_pcie_board.pcie_x16_slots = 0
+ build.motherboard = no_pcie_board
+ if not _check(not compatibility.validate(build).compatible,"Expected GPU to require a PCIe x16 slot"):
+  quit(1)
+  return
+ build.motherboard = catalog.get_item("mb_b660_d4")
  build.cpu = catalog.get_item("cpu_r9_7950x")
  build.motherboard = catalog.get_item("mb_b650")
  build.ram = catalog.get_item("ram_32_ddr5")
