@@ -267,6 +267,9 @@ func _initialize() -> void:
   quit(1)
   return
  game_state.prepare_maintenance_build()
+ if not _check(compatibility.validate(game_state.current_build).compatible,"Prebuilt customer PC should be compatible before maintenance"):
+  quit(1)
+  return
  if not _check(not game_state.maintenance_task_complete("clean_dust",game_state.current_build),"Dust maintenance order should fail while the case is dusty"):
   quit(1)
   return
@@ -294,6 +297,9 @@ func _initialize() -> void:
   quit(1)
   return
  if not _check(not game_state.maintenance_task_complete("repair_storage",{"maintenance":{"health":{"storage":100.0}}}),"Repair order must not pass when target hardware is absent"):
+  quit(1)
+  return
+ if not _check(not game_state.maintenance_task_complete("repair_cpu",{"cpu":"invalid","maintenance":{"health":{"cpu":100.0}}}),"Repair order must reject malformed component slots"):
   quit(1)
   return
  print("PC Build Simulator smoke tests passed")
