@@ -409,7 +409,12 @@ func _initialize() -> void:
  installed_fixture.name = "installed_fixture"
  workshop_guard.case_root.add_child(installed_fixture)
  workshop_guard._build_case_visual()
- if not _check(workshop_guard.case_root.has_node("installed_fixture") and workshop_guard.case_root.has_node("CaseShell"),"Replacing the case shell must preserve installed components"):
+ workshop_guard._build_case_visual()
+ var shell_count := 0
+ for case_child in workshop_guard.case_root.get_children():
+  if case_child.name == "CaseShell":
+   shell_count += 1
+ if not _check(workshop_guard.case_root.has_node("installed_fixture") and shell_count == 1,"Replacing the case shell must preserve installed components and avoid duplicate shells"):
   quit(1)
   return
  workshop_guard.case_root.free()
