@@ -34,6 +34,14 @@ func _initialize() -> void:
  build.gpu = catalog.get_item("gpu_rtx4090")
  build.psu = catalog.get_item("psu_650")
  assert(not compatibility.validate(build).compatible,"Expected insufficient PSU wattage")
+ build.psu = catalog.get_item("psu_1200")
+ build.cooler = catalog.get_item("cooler_darkrock4")
+ assert(compatibility.validate(build).compatible,"Expected cooler rated for 170W CPU to pass")
+ build.cooler = {"id":"cooler_test","category":"cooler","max_tdp":100}
+ assert(not compatibility.validate(build).compatible,"Expected insufficient cooler thermal capacity")
+ build.cooler = {}
+ var no_cooler_result = compatibility.validate(build)
+ assert(no_cooler_result.compatible and no_cooler_result.warnings.size() > 0,"High-TDP CPU without cooler should show a warning")
  var seen_ids := {}
  for product in catalog.all_items():
   assert(not seen_ids.has(product.id),"Duplicate catalogue id: " + str(product.id))
