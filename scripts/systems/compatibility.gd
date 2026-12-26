@@ -37,6 +37,12 @@ func validate(build: Dictionary) -> Dictionary:
   elif str(storage_item.get("category","storage")) != "storage":
    errors.append("В слот накопителя установлен неподходящий компонент")
  errors.append_array(storage_slot_errors(board,storage_items))
+ if not gpu.is_empty() and not board.is_empty():
+  var gpu_interface := str(gpu.get("interface","PCIe x16"))
+  if gpu_interface != "PCIe x16":
+   errors.append("Видеокарта требует неподдерживаемый интерфейс PCIe")
+  if int(board.get("pcie_x16_slots",1)) < 1:
+   errors.append("На материнской плате нет свободного слота PCIe x16 для видеокарты")
  if not gpu.is_empty() and not case_item.is_empty() and int(gpu.get("length",0)) > int(case_item.get("max_gpu",0)):
   errors.append("Видеокарта не помещается в корпус")
  if not board.is_empty() and not case_item.is_empty():
