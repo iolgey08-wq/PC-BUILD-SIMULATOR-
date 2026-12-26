@@ -124,7 +124,7 @@ func maintenance_task_status(task: String, build: Dictionary) -> String:
   "repair_cpu","repair_gpu","repair_storage":
    var category := task.trim_prefix("repair_")
    var installed = build.get(category,{})
-   var present := (installed is Dictionary and not installed.is_empty()) or (installed is Array and not installed.is_empty())
+   var present: bool =  (installed is Dictionary and not installed.is_empty()) or (installed is Array and not installed.is_empty())
    if not present:
     return "Компонент %s отсутствует" % category.to_upper()
    var health: Dictionary = maintenance.get("health",{})
@@ -141,7 +141,7 @@ func maintenance_task_complete(task: String, build: Dictionary) -> bool:
   "repair_cpu","repair_gpu","repair_storage":
    var category := task.trim_prefix("repair_")
    var installed = build.get(category,{})
-   var present := (installed is Dictionary and not installed.is_empty()) or (installed is Array and not installed.is_empty())
+   var present: bool =  (installed is Dictionary and not installed.is_empty()) or (installed is Array and not installed.is_empty())
    if not present:
     return false
    var health: Dictionary = maintenance.get("health",{})
