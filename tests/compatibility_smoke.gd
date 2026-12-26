@@ -50,6 +50,9 @@ func _initialize() -> void:
  if not _check(worn_score.damaged_components.size() == 3,"Diagnostics should identify worn CPU, GPU and storage"):
   quit(1)
   return
+ if not _check(worn_score.fault_details.size() == 3 and worn_score.fault_details.any(func(detail): return detail.contains("CPU")),"Diagnostics should explain each worn component"):
+  quit(1)
+  return
  var repaired_build: Dictionary = worn_build.duplicate(true)
  repaired_build.maintenance = {"dust":0.0,"paste_quality":1.0,"health":{"cpu":100.0,"gpu":100.0,"storage":100.0}}
  var repaired_score = benchmark.run_benchmark(repaired_build)
