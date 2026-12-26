@@ -392,12 +392,29 @@ func show_saved_builds() -> void:
    var count := 0
    for value in build.values():
     if value is Dictionary and not value.is_empty(): count += 1
+   var row := HBoxContainer.new()
+   row.add_theme_constant_override("separation",6)
+   list.add_child(row)
    var b := Button.new()
-   b.text = "Сборка %d • компонентов: %d" % [index + 1,count]
-   b.custom_minimum_size = Vector2(290,44)
+   b.text = "Сборка %d • %d деталей" % [index + 1,count]
+   b.custom_minimum_size = Vector2(225,44)
+   b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
    b.pressed.connect(func(): load_saved_build(index))
-   list.add_child(b)
+   row.add_child(b)
+   var remove := Button.new()
+   remove.text = "УДАЛИТЬ"
+   remove.custom_minimum_size = Vector2(82,44)
+   remove.pressed.connect(func(): delete_saved_build(index))
+   row.add_child(remove)
  button("НАЗАД",show_home)
+
+func delete_saved_build(index: int) -> void:
+ if index < 0 or index >= SaveManager.data.builds.size():
+  show_saved_builds()
+  return
+ SaveManager.data.builds.remove_at(index)
+ SaveManager.save_game()
+ show_saved_builds()
 
 func load_saved_build(index: int) -> void:
  if index < 0 or index >= SaveManager.data.builds.size():
