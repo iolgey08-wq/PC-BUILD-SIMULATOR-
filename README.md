@@ -57,3 +57,5 @@ Power diagnostics use the selected PSU's catalogue efficiency to estimate wall d
 - CPU/GPU overclocking and stress testing: a dedicated tuning screen offers bounded frequency offsets, live performance/temperature/power estimates, reset-to-stock controls and a stress-test report. Moderate overclocking increases performance and power draw; aggressive settings or excessive load temperatures trigger instability warnings and a benchmark penalty. Tuning is stored with the current PC build.
 
 Overclock settings are part of the current build data and are retained when that PC is added to the saved-build collection. The stress-test screen also reports the current estimated stability without silently altering component health.
+
+Career delivery targets now include minimum 1440p/4K frame rates alongside thermal and power limits; the order cannot be submitted until every advertised target is met.
