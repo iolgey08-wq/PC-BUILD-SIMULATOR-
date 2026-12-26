@@ -32,7 +32,7 @@ func validate(build: Dictionary) -> Dictionary:
    if ram_item is Dictionary and ram_item.get("ram","") != board.get("ram",""):
     errors.append("Тип памяти не поддерживается материнской платой")
  for storage_item in storage_items:
-  if storage_item is Dictionary and not str(storage_item.get("category","storage")) in ["storage"]:
+  if storage_item is Dictionary and str(storage_item.get("category","storage")) != "storage":
    errors.append("В слот накопителя установлен неподходящий компонент")
  if not gpu.is_empty() and not case_item.is_empty() and int(gpu.get("length",0)) > int(case_item.get("max_gpu",0)):
   errors.append("Видеокарта не помещается в корпус")
