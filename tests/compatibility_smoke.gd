@@ -322,6 +322,7 @@ func _initialize() -> void:
  if not _check(game_state.maintenance_task_complete("repair_cpu",game_state.current_build),"CPU repair order should pass at full health"):
   quit(1)
   return
+ game_state.current_build.maintenance.health.gpu = 64.0
  if not _check(not game_state.maintenance_task_complete("repair_gpu",game_state.current_build),"GPU repair order should fail while the GPU is worn"):
   quit(1)
   return
@@ -354,7 +355,7 @@ func _initialize() -> void:
  if not _check(compatibility.validate(game_state.current_build).compatible,"Customer PC profiles must preserve hardware compatibility"):
   quit(1)
   return
- var hardware_profile_ids := game_state.maintenance_hardware_profile_options()
+ var hardware_profile_ids: Array[String] =  game_state.maintenance_hardware_profile_options()
  var seen_customer_cpus: Array[String] = []
  for hardware_profile_id in hardware_profile_ids:
   game_state.active_order = {"type":"maintenance","severity":"standard","hardware_profile":hardware_profile_id}
