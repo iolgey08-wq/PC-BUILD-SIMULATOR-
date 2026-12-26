@@ -135,6 +135,7 @@ func _make_part(item: Dictionary) -> StaticBody3D:
   "motherboard": size = Vector3(0.55,0.06,0.48)
   "case": size = Vector3(0.55,0.75,0.42)
   "ram": size = Vector3(0.12,0.28,0.08)
+  "fan": size = Vector3(0.35,0.35,0.08)
   "cpu": size = Vector3(0.2,0.07,0.2)
   "monitor": size = Vector3(0.68,0.43,0.08)
   "keyboard": size = Vector3(0.52,0.045,0.19)
