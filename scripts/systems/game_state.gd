@@ -87,10 +87,10 @@ func customer_review_for_order(order: Dictionary, build: Dictionary, benchmark_r
   score = 1.0
  elif str(order.get("type","build")) == "maintenance":
   score = 4.5
-  var hottest: float = maxf(float(benchmark_result.get("estimated_cpu_temp",35.0)),float(benchmark_result.get("estimated_gpu_temp",35.0)))
-  if hottest > 90.0:
+  var service_hottest: float = maxf(float(benchmark_result.get("estimated_cpu_temp",35.0)),float(benchmark_result.get("estimated_gpu_temp",35.0)))
+  if service_hottest > 90.0:
    score -= 1.2
-  elif hottest > 80.0:
+  elif service_hottest > 80.0:
    score -= 0.6
   if int(benchmark_result.get("thermal_throttle_percent",0)) > 0:
    score -= minf(1.0,float(benchmark_result.get("thermal_throttle_percent",0)) / 25.0)
@@ -101,10 +101,10 @@ func customer_review_for_order(order: Dictionary, build: Dictionary, benchmark_r
   var achieved_score: float = float(benchmark_result.get("overall",0))
   var ratio: float = achieved_score / float(target_score)
   score = 3.0 + clampf((ratio - 1.0) * 2.0,0.0,1.7)
-  var hottest: float = maxf(float(benchmark_result.get("estimated_cpu_temp",35.0)),float(benchmark_result.get("estimated_gpu_temp",35.0)))
-  if hottest > 90.0:
+  var build_hottest: float = maxf(float(benchmark_result.get("estimated_cpu_temp",35.0)),float(benchmark_result.get("estimated_gpu_temp",35.0)))
+  if build_hottest > 90.0:
    score -= 1.0
-  elif hottest > 80.0:
+  elif build_hottest > 80.0:
    score -= 0.5
   var warnings: Array = compatibility_result.get("warnings",[])
   score -= minf(0.8,float(warnings.size()) * 0.2)
