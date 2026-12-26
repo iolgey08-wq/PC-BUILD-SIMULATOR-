@@ -21,11 +21,31 @@ const MAINTENANCE_PROFILES := {
  "standard":{"label":"СРЕДНЯЯ","reward_multiplier":1.25,"dust":58.0,"paste":0.25,"cpu":58.0,"gpu":64.0,"storage":72.0},
  "severe":{"label":"СЛОЖНАЯ","reward_multiplier":1.6,"dust":86.0,"paste":0.08,"cpu":35.0,"gpu":42.0,"storage":50.0}
 }
+const MAINTENANCE_HARDWARE_PROFILES := {
+ "intel_ddr4":{"label":"Intel • DDR4 • SATA","cpu":"cpu_i5_13400f","motherboard":"mb_b760_ds3h","gpu":"gpu_rx7600","ram":["ram_16_ddr4","ram_16_ddr4"],"storage":["hdd_4tb"],"psu":"psu_550","case":"case_h5flow","cooler":"cooler_pa120","fan":["fan_f12","fan_f12"]},
+ "amd_am4":{"label":"AMD Ryzen • AM4 • NVMe","cpu":"cpu_r7_5800x3d","motherboard":"mb_b550","gpu":"gpu_rx7800xt","ram":["ram_32_ddr4","ram_32_ddr4"],"storage":["ssd_2tb"],"psu":"psu_750","case":"case_h7flow","cooler":"cooler_darkrock4","fan":["fan_f12","fan_f12","fan_f12"]},
+ "amd_am5":{"label":"AMD Ryzen • AM5 • DDR5","cpu":"cpu_r5_7600","motherboard":"mb_b650","gpu":"gpu_rtx4070s","ram":["ram_16_ddr5","ram_16_ddr5"],"storage":["ssd_2tb_990pro"],"psu":"psu_750","case":"case_pop","cooler":"cooler_darkrock4","fan":["fan_p12","fan_p12"]}
+}
 func maintenance_profile_options(level: int) -> Array[String]:
  var available_profiles: Array[String] = ["light","standard"]
  if level >= 4:
   available_profiles.append("severe")
  return available_profiles
+
+func maintenance_hardware_profile_options() -> Array[String]:
+ return ["intel_ddr4","amd_am4","amd_am5"]
+
+func maintenance_hardware_profile(profile_id: String) -> Dictionary:
+ var profile: Dictionary = MAINTENANCE_HARDWARE_PROFILES.get(profile_id,MAINTENANCE_HARDWARE_PROFILES["intel_ddr4"])
+ return profile.duplicate(true)
+
+func _catalog_items(item_ids: Array) -> Array[Dictionary]:
+ var result: Array[Dictionary] = []
+ for item_id in item_ids:
+  var item: Dictionary = Catalog.get_item(str(item_id))
+  if not item.is_empty():
+   result.append(item)
+ return result
 
 func maintenance_order_reward(base_reward: int, severity: String) -> int:
  var profile: Dictionary = MAINTENANCE_PROFILES.get(severity,MAINTENANCE_PROFILES["standard"])
@@ -41,6 +61,11 @@ func generate_order() -> Dictionary:
   active_order.severity = severity
   active_order.severity_label = str(profile.label)
   active_order.reward = maintenance_order_reward(int(active_order.reward),severity)
+  var hardware_options := maintenance_hardware_profile_options()
+  var hardware_id: String = hardware_options.pick_random()
+  var hardware_profile: Dictionary = maintenance_hardware_profile(hardware_id)
+  active_order.hardware_profile = hardware_id
+  active_order.hardware_profile_label = str(hardware_profile.label)
  else:
   active_order = ORDER_TEMPLATES.pick_random().duplicate(true)
   active_order.type = "build"
@@ -49,17 +74,21 @@ func generate_order() -> Dictionary:
  return active_order
 
 func prepare_maintenance_build() -> void:
- var cpu: Dictionary = Catalog.get_item("cpu_i5_12400f")
- var gpu: Dictionary = Catalog.get_item("gpu_rtx4060")
  var severity := str(active_order.get("severity","standard"))
- var profile: Dictionary = MAINTENANCE_PROFILES.get(severity,MAINTENANCE_PROFILES["standard"])
+ var condition: Dictionary = MAINTENANCE_PROFILES.get(severity,MAINTENANCE_PROFILES["standard"])
+ var hardware_id := str(active_order.get("hardware_profile","intel_ddr4"))
+ var hardware: Dictionary = maintenance_hardware_profile(hardware_id)
  current_build = {
-  "cpu":cpu,"motherboard":Catalog.get_item("mb_b660_d4"),"gpu":gpu,
-  "ram":[Catalog.get_item("ram_16_ddr4"),Catalog.get_item("ram_16_ddr4")],
-  "storage":[Catalog.get_item("ssd_1tb")],"psu":Catalog.get_item("psu_650"),
-  "case":Catalog.get_item("case_4000d"),"cooler":Catalog.get_item("cooler_pa120"),
-  "fan":[Catalog.get_item("fan_af120"),Catalog.get_item("fan_af120")],
-  "maintenance":{"dust":float(profile.dust),"paste_quality":float(profile.paste),"health":{"cpu":float(profile.cpu),"gpu":float(profile.gpu),"storage":float(profile.storage)}}
+  "cpu":Catalog.get_item(str(hardware.cpu)),
+  "motherboard":Catalog.get_item(str(hardware.motherboard)),
+  "gpu":Catalog.get_item(str(hardware.gpu)),
+  "ram":_catalog_items(hardware.get("ram",[])),
+  "storage":_catalog_items(hardware.get("storage",[])),
+  "psu":Catalog.get_item(str(hardware.psu)),
+  "case":Catalog.get_item(str(hardware.case)),
+  "cooler":Catalog.get_item(str(hardware.cooler)),
+  "fan":_catalog_items(hardware.get("fan",[])),
+  "maintenance":{"dust":float(condition.dust),"paste_quality":float(condition.paste),"health":{"cpu":float(condition.cpu),"gpu":float(condition.gpu),"storage":float(condition.storage)}}
  }
 
 func maintenance_task_status(task: String, build: Dictionary) -> String:
