@@ -383,6 +383,12 @@ func _initialize() -> void:
  if not _check(game_state.maintenance_order_reward(200,"light") == 200 and game_state.maintenance_order_reward(200,"severe") == 320,"Maintenance rewards should scale with contract difficulty"):
   quit(1)
   return
+ if not _check(game_state.order_reputation_reward({"type":"maintenance","severity":"light"}) == 3 and game_state.order_reputation_reward({"type":"maintenance","severity":"standard"}) == 5 and game_state.order_reputation_reward({"type":"maintenance","severity":"severe"}) == 8,"Workshop reputation should reward harder maintenance jobs more generously"):
+  quit(1)
+  return
+ if not _check(game_state.order_reputation_reward({"type":"build"}) == 5,"Standard build contracts should grant a consistent reputation reward"):
+  quit(1)
+  return
  var symptom_tasks := {"clean_dust":"шуметь","replace_paste":"нагревается","repair_cpu":"зависает","repair_gpu":"артефакты","repair_storage":"загрузка"}
  for symptom_task in symptom_tasks:
   var symptom_text := game_state.maintenance_customer_symptom(symptom_task,"standard")
