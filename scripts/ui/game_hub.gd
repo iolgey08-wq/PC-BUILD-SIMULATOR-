@@ -349,7 +349,12 @@ func installed_count() -> int:
 func report_build(message: Label) -> void:
  var result := Compatibility.validate(GameState.current_build)
  if result.compatible:
-  message.text = "СОВМЕСТИМО • €%d • ~%d Вт" % [GameState.build_cost(),result.recommended_watts]
+  var thermal := Benchmark.run_benchmark(GameState.current_build)
+  message.text = "СОВМЕСТИМО • €%d • ~%d Вт • CPU %d°C / GPU %d°C" % [GameState.build_cost(),result.recommended_watts,thermal.estimated_cpu_temp,thermal.estimated_gpu_temp]
+  if float(thermal.dust_level) > 0.0:
+   message.text += " • ПЫЛЬ %d%%" % int(thermal.dust_level)
+  if float(thermal.paste_quality) < 0.99:
+   message.text += " • ТЕРМОПАСТА %d%%" % int(float(thermal.paste_quality) * 100.0)
   if not result.warnings.is_empty():
    message.text += " • " + "; ".join(result.warnings)
  else:
