@@ -682,6 +682,16 @@ func _add_component_details(parent: Node3D, category: String) -> void:
    _detail_cylinder(parent,Vector3(0,0.033,0.005),0.014,0.012,_rgb_color())
 
 
+
+func simulate_usage() -> void:
+ var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0}).duplicate(true)
+ maintenance["dust"] = minf(100.0,float(maintenance.get("dust",0.0)) + 10.0)
+ maintenance["paste_quality"] = maxf(0.0,float(maintenance.get("paste_quality",1.0)) - 0.1)
+ GameState.current_build["maintenance"] = maintenance
+ var thermal := Benchmark.run_benchmark(GameState.current_build)
+ build_changed.emit()
+ toast.emit("Длительная эксплуатация смоделирована • CPU %d°C / GPU %d°C • пыль %d%%" % [thermal.estimated_cpu_temp,thermal.estimated_gpu_temp,int(maintenance.dust)])
+
 func clean_dust() -> void:
  var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0}).duplicate(true)
  var dust_level := clampf(float(maintenance.get("dust",0.0)),0.0,100.0)
