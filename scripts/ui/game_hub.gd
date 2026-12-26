@@ -210,10 +210,9 @@ func show_overclock() -> void:
   gpu_slider.value = 0.0
   refresh_estimate.call()
  )
- button("СОХРАНИТЬ И ЗАПУСТИТЬ СТРЕСС-ТЕСТ",func():
+ button("ЗАПУСТИТЬ СТРЕСС-ТЕСТ",func():
   refresh_estimate.call()
   var result: Dictionary = Benchmark.run_benchmark(GameState.current_build)
-  SaveManager.save_game()
   header("РЕЗУЛЬТАТ СТРЕСС-ТЕСТА",str(result.overclock_stability))
   var report := Label.new()
   report.text = "CPU: %.0f%% • GPU: %.0f%%\nОбщий балл: %d\nТемпературы: CPU %d°C / GPU %d°C\n%s" % [result.cpu_overclock_percent,result.gpu_overclock_percent,result.overall,result.estimated_cpu_temp,result.estimated_gpu_temp,"\n".join(result.fault_details)]
