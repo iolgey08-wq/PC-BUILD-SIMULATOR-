@@ -20,6 +20,24 @@ func _initialize() -> void:
  if not _check(score.estimated_fps_1440p > 0 and score.estimated_fps_4k > 0,"Expected resolution FPS estimates"):
    quit(1)
    return
+ var clean_build: Dictionary = build.duplicate(true)
+ clean_build.cooler = catalog.get_item("cooler_pa120")
+ clean_build.maintenance = {"dust":0.0,"paste_quality":1.0}
+ var clean_thermal = benchmark.run_benchmark(clean_build)
+ var dirty_build: Dictionary = clean_build.duplicate(true)
+ dirty_build.maintenance = {"dust":80.0,"paste_quality":0.25}
+ var dirty_thermal = benchmark.run_benchmark(dirty_build)
+ if not _check(dirty_thermal.estimated_cpu_temp > clean_thermal.estimated_cpu_temp,"Dust and degraded thermal paste should increase CPU temperature"):
+  quit(1)
+  return
+ if not _check(dirty_thermal.estimated_gpu_temp > clean_thermal.estimated_gpu_temp,"Dust buildup should increase GPU temperature"):
+  quit(1)
+  return
+ dirty_build.maintenance = {"dust":0.0,"paste_quality":1.0}
+ var serviced_thermal = benchmark.run_benchmark(dirty_build)
+ if not _check(serviced_thermal.estimated_cpu_temp == clean_thermal.estimated_cpu_temp and serviced_thermal.estimated_gpu_temp == clean_thermal.estimated_gpu_temp,"Cleaning and thermal paste replacement should restore baseline temperatures"):
+  quit(1)
+  return
  if not _check(score.estimated_power_watts == compatibility.estimate_power(build) and score.estimated_gpu_temp > 0,"Benchmark power estimate must match PSU sizing and include thermal estimates"):
    quit(1)
    return
