@@ -383,6 +383,15 @@ func _initialize() -> void:
  if not _check(game_state.maintenance_order_reward(200,"light") == 200 and game_state.maintenance_order_reward(200,"severe") == 320,"Maintenance rewards should scale with contract difficulty"):
   quit(1)
   return
+ var symptom_tasks := {"clean_dust":"шуметь","replace_paste":"нагревается","repair_cpu":"зависает","repair_gpu":"артефакты","repair_storage":"загрузка"}
+ for symptom_task in symptom_tasks:
+  var symptom_text := game_state.maintenance_customer_symptom(symptom_task,"standard")
+  if not _check(symptom_text.contains(str(symptom_tasks[symptom_task])),"Maintenance contract should include a task-specific customer symptom: " + symptom_task):
+   quit(1)
+   return
+ if not _check(game_state.maintenance_customer_symptom("repair_gpu","severe").begins_with("Ситуация срочная:"),"Severe maintenance contracts should communicate customer urgency"):
+  quit(1)
+  return
  var dust_condition: Dictionary = game_state.maintenance_condition_for_task("standard","clean_dust")
  var paste_condition: Dictionary = game_state.maintenance_condition_for_task("standard","replace_paste")
  var cpu_condition: Dictionary = game_state.maintenance_condition_for_task("standard","repair_cpu")
