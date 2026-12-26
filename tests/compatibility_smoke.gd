@@ -263,6 +263,36 @@ func _initialize() -> void:
  if not _check(game_state.build_performance() > one_drive_build_score,"Build performance should include additional storage drives"):
   quit(1)
   return
+ game_state.prepare_maintenance_build()
+ if not _check(not game_state.maintenance_task_complete("clean_dust",game_state.current_build),"Dust maintenance order should fail while the case is dusty"):
+  quit(1)
+  return
+ game_state.current_build.maintenance.dust = 0.0
+ if not _check(game_state.maintenance_task_complete("clean_dust",game_state.current_build),"Dust maintenance order should pass after cleaning"):
+  quit(1)
+  return
+ game_state.current_build.maintenance.paste_quality = 1.0
+ if not _check(game_state.maintenance_task_complete("replace_paste",game_state.current_build),"Thermal paste order should pass after replacement"):
+  quit(1)
+  return
+ game_state.current_build.maintenance.health.cpu = 100.0
+ if not _check(game_state.maintenance_task_complete("repair_cpu",game_state.current_build),"CPU repair order should pass at full health"):
+  quit(1)
+  return
+ if not _check(not game_state.maintenance_task_complete("repair_gpu",game_state.current_build),"GPU repair order should fail while the GPU is worn"):
+  quit(1)
+  return
+ game_state.current_build.maintenance.health.gpu = 100.0
+ if not _check(game_state.maintenance_task_complete("repair_gpu",game_state.current_build),"GPU repair order should pass at full health"):
+  quit(1)
+  return
+ game_state.current_build.maintenance.health.storage = 100.0
+ if not _check(game_state.maintenance_task_complete("repair_storage",game_state.current_build),"Storage repair order should pass at full health"):
+  quit(1)
+  return
+ if not _check(not game_state.maintenance_task_complete("repair_storage",{"maintenance":{"health":{"storage":100.0}}}),"Repair order must not pass when target hardware is absent"):
+  quit(1)
+  return
  if not _check(game_state.build_cost() >= single_ram_cost * 2 + int(catalog.get_item("ssd_1tb").price) + int(catalog.get_item("ssd_2tb").price),"Build cost should include all storage drives"):
   quit(1)
   return
