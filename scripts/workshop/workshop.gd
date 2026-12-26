@@ -711,29 +711,42 @@ func simulate_usage() -> void:
  build_changed.emit()
  toast.emit("Износ смоделирован • CPU %d°C / GPU %d°C • состояние CPU/GPU: %d%%/%d%%" % [thermal.estimated_cpu_temp,thermal.estimated_gpu_temp,int(thermal.cpu_health),int(thermal.gpu_health)])
 
-func repair_components() -> void:
- var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0,"health":{}}).duplicate(true)
- var health: Dictionary = maintenance.get("health",{}).duplicate(true)
- var needs_repair := false
- var repair_cost := 0
+func get_repair_options() -> Array[Dictionary]:
+ var maintenance: Dictionary = GameState.current_build.get("maintenance",{})
+ var health: Dictionary = maintenance.get("health",{})
+ var options: Array[Dictionary] = []
  for category in ["cpu","gpu","storage"]:
   var installed = GameState.current_build.get(category,{})
-  var has_component := not installed.is_empty()
-  if has_component and float(health.get(category,100.0)) < 100.0:
-   needs_repair = true
-   repair_cost += int(ceil((100.0 - float(health.get(category,100.0))) * 0.8))
- if not needs_repair:
-  toast.emit("Неисправностей комплектующих не обнаружено")
+  if installed.is_empty():
+   continue
+  var condition := clampf(float(health.get(category,100.0)),0.0,100.0)
+  var cost := int(ceil((100.0 - condition) * 0.8))
+  options.append({"category":category,"health":condition,"cost":cost})
+ return options
+
+func repair_component(category: String) -> void:
+ if not ["cpu","gpu","storage"].has(category):
+  toast.emit("Неизвестная категория ремонта")
   return
+ var installed = GameState.current_build.get(category,{})
+ if installed.is_empty():
+  toast.emit("Эта деталь не установлена")
+  return
+ var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0,"health":{}}).duplicate(true)
+ var health: Dictionary = maintenance.get("health",{}).duplicate(true)
+ var condition := clampf(float(health.get(category,100.0)),0.0,100.0)
+ if condition >= 99.99:
+  toast.emit("Этот компонент исправен и не нуждается в ремонте")
+  return
+ var repair_cost := int(ceil((100.0 - condition) * 0.8))
  if GameState.current_mode != "sandbox" and not SaveManager.spend_money(repair_cost):
-  toast.emit("Недостаточно средств на ремонт: €%d" % repair_cost)
+  toast.emit("Недостаточно средств: ремонт стоит €%d" % repair_cost)
   return
- for category in ["cpu","gpu","storage"]:
-  health[category] = 100.0
+ health[category] = 100.0
  maintenance["health"] = health
  GameState.current_build["maintenance"] = maintenance
  build_changed.emit()
- toast.emit("Ремонт завершён • состояние комплектующих восстановлено • €%d" % repair_cost)
+ toast.emit("Ремонт завершён: %s • ресурс восстановлен • €%d" % [category.to_upper(),repair_cost])
 
 func clean_dust() -> void:
  var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0}).duplicate(true)
