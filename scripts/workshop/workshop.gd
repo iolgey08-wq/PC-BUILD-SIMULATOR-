@@ -436,6 +436,8 @@ func _install_held() -> void:
    var slot_label := "RAM" if category == "ram" else "накопителей" if category == "storage" else "вентиляторов"
    toast.emit("Все слоты %s уже заняты" % slot_label)
    return
+  if category == "storage" and multi_items.is_empty():
+   _reset_component_health("storage")
   multi_items.append(item)
   GameState.current_build[category] = multi_items
   held.reparent(case_root)
@@ -460,6 +462,8 @@ func _install_held() -> void:
   previous.reparent(self)
   previous.position = Vector3(-3.2 + float(parts.size() % 5) * 0.65,1.2,-4.2)
   parts.append(previous)
+ if category in ["cpu","gpu"]:
+  _reset_component_health(category)
  GameState.current_build[category] = item
  held.reparent(case_root)
  held.position = slots.get(category,Vector3.ZERO)
@@ -682,6 +686,14 @@ func _add_component_details(parent: Node3D, category: String) -> void:
    _detail_cylinder(parent,Vector3(0,0.033,0.005),0.014,0.012,_rgb_color())
 
 
+
+
+func _reset_component_health(category: String) -> void:
+ var maintenance: Dictionary = GameState.current_build.get("maintenance",{}).duplicate(true)
+ var health: Dictionary = maintenance.get("health",{}).duplicate(true)
+ health[category] = 100.0
+ maintenance["health"] = health
+ GameState.current_build["maintenance"] = maintenance
 
 func simulate_usage() -> void:
  var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0,"health":{}}).duplicate(true)
