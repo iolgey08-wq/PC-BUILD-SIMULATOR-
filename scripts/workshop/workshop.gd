@@ -20,6 +20,7 @@ var equipment_counts := {"monitor":0,"keyboard":0,"mouse":0}
 var look_sensitivity := 1.0
 var cable_node: MeshInstance3D
 var installed_nodes: Dictionary = {}
+var rotating_fans: Array[Node3D] = []
 var slots := {"cpu":Vector3(0,0.65,0),"motherboard":Vector3(0,0.35,0),"gpu":Vector3(0,-0.05,0.12),"ram":Vector3(0.34,0.3,0),"storage":Vector3(-0.3,0.3,0),"psu":Vector3(0,-0.55,0),"cooler":Vector3(0,0.85,0),"fan":Vector3(0.42,-0.45,0)}
 func _setting(key: String, fallback: Variant) -> Variant:
  var save_data: Dictionary = SaveManager.data if SaveManager.data is Dictionary else {}
@@ -116,18 +117,33 @@ func _build_case_visual() -> void:
   ring_material.emission_energy_multiplier = 1.4
   fan_ring.material_override = ring_material
   shell.add_child(fan_ring)
+  var fan_rotor := Node3D.new()
+  fan_rotor.name = "RotatingCaseFan"
+  fan_rotor.position = Vector3(0.56,fan_y,0.12)
+  fan_rotor.set_meta("spin_axis",Vector3.RIGHT)
+  fan_rotor.set_meta("spin_speed",4.2)
+  shell.add_child(fan_rotor)
+  rotating_fans.append(fan_rotor)
   var fan_hub := MeshInstance3D.new()
   var hub_mesh := CylinderMesh.new()
   hub_mesh.top_radius = 0.055
   hub_mesh.bottom_radius = 0.055
   hub_mesh.height = 0.025
   fan_hub.mesh = hub_mesh
-  fan_hub.position = Vector3(0.56,fan_y,0.12)
   fan_hub.rotation.z = PI / 2.0
   var hub_material := StandardMaterial3D.new()
   hub_material.albedo_color = Color(0.12,0.15,0.2)
   fan_hub.material_override = hub_material
-  shell.add_child(fan_hub)
+  fan_rotor.add_child(fan_hub)
+  for blade_index in range(7):
+   var blade_angle := TAU * float(blade_index) / 7.0
+   var blade := MeshInstance3D.new()
+   var blade_mesh := BoxMesh.new()
+   blade_mesh.size = Vector3(0.012,0.09,0.026)
+   blade.mesh = blade_mesh
+   blade.position = Vector3(0,cos(blade_angle) * 0.09,sin(blade_angle) * 0.09)
+   blade.rotation.x = blade_angle
+   fan_rotor.add_child(blade)
  # Front intake mesh, top ventilation and rear exhaust grille.
  for grille_index in range(9):
   var grille_y := -0.68 + float(grille_index) * 0.17
@@ -282,6 +298,17 @@ func _mesh_box(parent: Node3D,size: Vector3,color: Color,emissive: bool) -> void
   mat.emission_energy_multiplier = 1.8
  mesh.material_override = mat
  parent.add_child(mesh)
+func _process(delta: float) -> void:
+ var active_rotors: Array[Node3D] = []
+ for rotor in rotating_fans:
+  if not is_instance_valid(rotor):
+   continue
+  var spin_axis: Vector3 = rotor.get_meta("spin_axis",Vector3.UP)
+  var spin_speed: float = float(rotor.get_meta("spin_speed",5.0))
+  rotor.rotate(spin_axis,spin_speed * delta)
+  active_rotors.append(rotor)
+ rotating_fans = active_rotors
+
 func _physics_process(delta: float) -> void:
  var axis := move_axis
  if axis.length() < 0.05:
@@ -874,16 +901,35 @@ func _add_component_details(parent: Node3D, category: String, item: Dictionary =
    for fan_index in range(fan_count):
     var fan_x := fan_start + float(fan_index) * fan_step
     _detail_cylinder(parent,Vector3(fan_x,0.085,0),fan_radius,0.025,Color(0.035,0.045,0.065))
-    _detail_cylinder(parent,Vector3(fan_x,0.101,0),0.027,0.008,_rgb_color())
+    var fan_rotor := Node3D.new()
+    fan_rotor.name = "AnimatedGPUFanRotor"
+    fan_rotor.position = Vector3(fan_x,0.101,0)
+    fan_rotor.set_meta("spin_axis",Vector3.UP)
+    fan_rotor.set_meta("spin_speed",7.5)
+    parent.add_child(fan_rotor)
+    rotating_fans.append(fan_rotor)
+    var fan_hub := MeshInstance3D.new()
+    var hub_mesh := CylinderMesh.new()
+    hub_mesh.top_radius = 0.027
+    hub_mesh.bottom_radius = 0.027
+    hub_mesh.height = 0.008
+    fan_hub.mesh = hub_mesh
+    var hub_material := StandardMaterial3D.new()
+    hub_material.albedo_color = _rgb_color()
+    hub_material.emission_enabled = true
+    hub_material.emission = _rgb_color()
+    hub_material.emission_energy_multiplier = 1.2
+    fan_hub.material_override = hub_material
+    fan_rotor.add_child(fan_hub)
     for blade_index in range(5):
      var blade_angle := TAU * float(blade_index) / 5.0
      var blade := MeshInstance3D.new()
      var blade_mesh := BoxMesh.new()
      blade_mesh.size = Vector3(0.012,0.006,0.052)
      blade.mesh = blade_mesh
-     blade.position = Vector3(fan_x + cos(blade_angle) * fan_radius * 0.48,0.101,sin(blade_angle) * fan_radius * 0.48)
+     blade.position = Vector3(cos(blade_angle) * fan_radius * 0.48,0,sin(blade_angle) * fan_radius * 0.48)
      blade.rotation.y = -blade_angle
-     parent.add_child(blade)
+     fan_rotor.add_child(blade)
    _detail_box(parent,Vector3(0,0.08,0),Vector3(0.18,0.025,0.19),shroud_color)
    _detail_box(parent,Vector3(0,0.096,0.096),Vector3(0.42,0.006,0.012),_rgb_color())
    # Backplate, PCIe edge connector and display-output bracket.

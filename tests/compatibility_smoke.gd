@@ -834,7 +834,12 @@ func _initialize() -> void:
  for case_child in workshop_guard.case_root.get_children():
   if case_child.name == "CaseShell":
    shell_count += 1
- if not _check(workshop_guard.case_root.has_node("installed_fixture") and shell_count == 1,"Replacing the case shell must preserve installed components and avoid duplicate shells"):
+ var animated_case_fans := 0
+ var case_shell: Node3D = workshop_guard.case_root.get_node("CaseShell")
+ for shell_child in case_shell.get_children():
+  if shell_child.name == "RotatingCaseFan":
+   animated_case_fans += 1
+ if not _check(workshop_guard.case_root.has_node("installed_fixture") and shell_count == 1 and animated_case_fans == 3,"Case rebuild must preserve installed parts, avoid duplicate shells and create three animated intake fans"):
   quit(1)
   return
  workshop_guard.case_root.free()
@@ -932,13 +937,21 @@ func _initialize() -> void:
  var visual_parent := Node3D.new()
  workshop_guard._add_component_details(visual_parent,"gpu")
  var triple_fan_visual_count := visual_parent.get_child_count()
- if not _check(triple_fan_visual_count >= 20,"GPU visual should include a triple-fan cooler with detailed blades"):
+ var triple_gpu_rotors := 0
+ for gpu_visual_child in visual_parent.get_children():
+  if gpu_visual_child.name == "AnimatedGPUFanRotor":
+   triple_gpu_rotors += 1
+ if not _check(triple_fan_visual_count >= 20 and triple_gpu_rotors == 3,"GPU visual should include three individually animated fan rotors with detailed blades"):
   quit(1)
   return
  visual_parent.free()
  var compact_gpu_visual := Node3D.new()
  workshop_guard._add_component_details(compact_gpu_visual,"gpu",catalog.get_item("gpu_rtx4060ti_16"))
- if not _check(compact_gpu_visual.get_child_count() < triple_fan_visual_count,"Short, lower-power graphics cards should use a dual-fan visual instead of a triple-fan shroud"):
+ var compact_gpu_rotors := 0
+ for compact_visual_child in compact_gpu_visual.get_children():
+  if compact_visual_child.name == "AnimatedGPUFanRotor":
+   compact_gpu_rotors += 1
+ if not _check(compact_gpu_visual.get_child_count() < triple_fan_visual_count and compact_gpu_rotors == 2,"Short, lower-power graphics cards should use a dual-fan visual with two animated rotors"):
   quit(1)
   return
  compact_gpu_visual.free()
