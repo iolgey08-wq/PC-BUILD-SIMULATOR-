@@ -296,7 +296,7 @@ func _initialize() -> void:
  if not _check(game_state.build_cost() >= single_ram_cost * 2 + int(catalog.get_item("ssd_1tb").price) + int(catalog.get_item("ssd_2tb").price),"Build cost should include all storage drives"):
   quit(1)
   return
- game_state.active_order = {"type":"maintenance","severity":"standard","task":"clean_dust"}
+ game_state.active_order = {"type":"maintenance","severity":"standard","task":"clean_dust","hardware_profile":"intel_ddr4"}
  game_state.prepare_maintenance_build()
  if not _check(compatibility.validate(game_state.current_build).compatible,"Prebuilt customer PC should be compatible before maintenance"):
   quit(1)
@@ -354,6 +354,28 @@ func _initialize() -> void:
  if not _check(compatibility.validate(game_state.current_build).compatible,"Customer PC profiles must preserve hardware compatibility"):
   quit(1)
   return
+ var hardware_profile_ids := game_state.maintenance_hardware_profile_options()
+ var seen_customer_cpus: Array[String] = []
+ for hardware_profile_id in hardware_profile_ids:
+  game_state.active_order = {"type":"maintenance","severity":"standard","hardware_profile":hardware_profile_id}
+  game_state.prepare_maintenance_build()
+  var customer_build: Dictionary = game_state.current_build
+  var customer_compatibility: Dictionary = compatibility.validate(customer_build)
+  if not _check(customer_compatibility.compatible,"Every generated customer hardware platform must be compatible: " + hardware_profile_id):
+   quit(1)
+   return
+  var customer_cpu_id := str(customer_build.cpu.get("id",""))
+  if not _check(not seen_customer_cpus.has(customer_cpu_id),"Customer hardware profiles should use distinct CPU platforms"):
+   quit(1)
+   return
+  seen_customer_cpus.append(customer_cpu_id)
+  if not _check(not customer_build.storage.is_empty() and not customer_build.ram.is_empty() and not customer_build.fan.is_empty(),"Customer hardware profiles should include varied RAM, storage and cooling hardware"):
+   quit(1)
+   return
+  var hardware_details: Dictionary = game_state.maintenance_hardware_profile(hardware_profile_id)
+  if not _check(not str(hardware_details.get("label","")).is_empty(),"Every customer hardware platform should have a readable label"):
+   quit(1)
+   return
  if not _check(not game_state.maintenance_profile_options(1).has("severe") and game_state.maintenance_profile_options(4).has("severe"),"Severe maintenance contracts should unlock at career level four"):
   quit(1)
   return
