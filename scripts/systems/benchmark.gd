@@ -4,7 +4,7 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var cpu: Dictionary = build.get("cpu",{})
  var gpu: Dictionary = build.get("gpu",{})
  var ram_value = build.get("ram",{})
- var storage: Dictionary = build.get("storage",{})
+ var storage_value = build.get("storage",{})
  var cpu_score := int(cpu.get("performance",0))
  var gpu_score := int(gpu.get("performance",0))
  var ram_score := 0
@@ -16,7 +16,19 @@ func run_benchmark(build: Dictionary) -> Dictionary:
    if ram_item is Dictionary:
     total_ram_score += int(ram_item.get("performance",0))
   ram_score = int(float(total_ram_score) * minf(1.0,1.0 / maxf(1.0,float(ram_value.size()) / 2.0)))
- var storage_score := int(storage.get("performance",0))
+ var storage_score := 0
+ if storage_value is Dictionary:
+  storage_score = int(storage_value.get("performance",0))
+ elif storage_value is Array:
+  var drive_scores: Array[int] = []
+  for drive in storage_value:
+   if drive is Dictionary:
+    drive_scores.append(int(drive.get("performance",0)))
+  drive_scores.sort()
+  if not drive_scores.is_empty():
+   storage_score = drive_scores[drive_scores.size() - 1]
+   for index in range(drive_scores.size() - 1):
+    storage_score += int(float(drive_scores[index]) * 0.25)
  var gaming := int(gpu_score * 0.72 + cpu_score * 0.28)
  var productivity := int(cpu_score * 0.62 + ram_score * 0.22 + storage_score * 0.16)
  var overall := int(gaming * 0.65 + productivity * 0.35)
