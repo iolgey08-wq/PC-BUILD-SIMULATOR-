@@ -33,7 +33,21 @@ func _initialize() -> void:
    quit(1)
    return
  build.cpu = catalog.get_item("cpu_i5_12400f")
- build.ram = catalog.get_item("ram_32_ddr5")
+ build.ram = [catalog.get_item("ram_32_ddr5"),catalog.get_item("ram_32_ddr5")]
+ if not _check(not compatibility.validate(build).compatible,"Expected RAM generation mismatch"):
+  quit(1)
+  return
+ build.cpu = catalog.get_item("cpu_i5_12400f")
+ build.motherboard = catalog.get_item("mb_b660_d4")
+ build.ram = [catalog.get_item("ram_16_ddr4"),catalog.get_item("ram_16_ddr4")]
+ if not _check(compatibility.validate(build).compatible,"Expected two compatible RAM modules to pass"):
+  quit(1)
+  return
+ build.ram = [catalog.get_item("ram_16_ddr4"),catalog.get_item("ram_16_ddr4"),catalog.get_item("ram_16_ddr4"),catalog.get_item("ram_16_ddr4"),catalog.get_item("ram_16_ddr4")]
+ if not _check(not compatibility.validate(build).compatible,"Expected more than four RAM modules to fail"):
+  quit(1)
+  return
+ build.ram = catalog.get_item("ram_16_ddr4")
  if not _check(not compatibility.validate(build).compatible,"Expected RAM generation mismatch"):
    quit(1)
    return
@@ -92,12 +106,16 @@ func _initialize() -> void:
   return
  thermal_build.cooler = catalog.get_item("cooler_darkrock4")
  var no_fan_result = benchmark.run_benchmark(thermal_build)
- thermal_build.fan = catalog.get_item("fan_af120")
+ thermal_build.fan = [catalog.get_item("fan_af120"),catalog.get_item("fan_af120"),catalog.get_item("fan_af120")]
  var fan_result = benchmark.run_benchmark(thermal_build)
  if not _check(fan_result.estimated_cpu_temp < no_fan_result.estimated_cpu_temp,"Case fan should improve CPU airflow temperature estimate"):
   quit(1)
   return
  if not _check(fan_result.estimated_gpu_temp < no_fan_result.estimated_gpu_temp,"Case fan should improve GPU airflow temperature estimate"):
+  quit(1)
+  return
+ var single_fan_result = benchmark.run_benchmark({"cpu":thermal_build.cpu,"gpu":thermal_build.gpu,"cooler":thermal_build.cooler,"fan":[catalog.get_item("fan_af120")]})
+ if not _check(fan_result.estimated_cpu_temp < single_fan_result.estimated_cpu_temp,"Additional case fans should improve CPU cooling"):
   quit(1)
   return
  thermal_build.gpu = {}
