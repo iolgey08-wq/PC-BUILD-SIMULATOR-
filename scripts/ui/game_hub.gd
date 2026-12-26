@@ -328,7 +328,10 @@ func show_tutorial(parent: Control) -> void:
 func installed_count() -> int:
  var count := 0
  for value in GameState.current_build.values():
-  if value is Dictionary and not value.is_empty(): count += 1
+  if value is Dictionary and not value.is_empty():
+   count += 1
+  elif value is Array:
+   count += value.size()
  return count
 
 func report_build(message: Label) -> void:
