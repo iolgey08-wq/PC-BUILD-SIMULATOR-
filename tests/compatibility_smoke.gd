@@ -50,7 +50,7 @@ func _initialize() -> void:
  if not _check(worn_score.damaged_components.size() == 3,"Diagnostics should identify worn CPU, GPU and storage"):
   quit(1)
   return
- if not _check(worn_score.fault_details.size() == 3 and worn_score.fault_details.any(func(detail): return detail.contains("CPU")),"Diagnostics should explain each worn component"):
+ if not _check(worn_score.fault_details.size() == 3 and worn_score.fault_details[0].contains("CPU"),"Diagnostics should explain each worn component"):
   quit(1)
   return
  var repaired_build: Dictionary = worn_build.duplicate(true)
