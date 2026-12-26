@@ -187,7 +187,9 @@ func _initialize() -> void:
  if not _check(post_game_state.bios_effective_memory_speed(jedec_fixture) == 4800,"JEDEC mode should use the safe baseline DDR5 speed"):
   quit(1)
   return
- var balanced_benchmark: Dictionary = benchmark.run_benchmark(bios_fixture)
+ var balanced_fixture: Dictionary = bios_fixture.duplicate(true)
+ balanced_fixture["bios"]["fan_profile"] = "balanced"
+ var balanced_benchmark: Dictionary = benchmark.run_benchmark(balanced_fixture)
  var quiet_fixture: Dictionary = bios_fixture.duplicate(true)
  quiet_fixture["bios"]["fan_profile"] = "quiet"
  var quiet_benchmark: Dictionary = benchmark.run_benchmark(quiet_fixture)
@@ -195,6 +197,19 @@ func _initialize() -> void:
  performance_fixture["bios"]["fan_profile"] = "performance"
  var performance_benchmark: Dictionary = benchmark.run_benchmark(performance_fixture)
  if not _check(performance_benchmark.estimated_cpu_temp < balanced_benchmark.estimated_cpu_temp and quiet_benchmark.estimated_cpu_temp > balanced_benchmark.estimated_cpu_temp,"BIOS fan curves should trade quiet operation for lower temperatures"):
+  quit(1)
+  return
+ var mixed_memory_fixture: Dictionary = expanded_am5_build.duplicate(true)
+ mixed_memory_fixture["ram"] = [catalog.get_item("ram_32_ddr5_6400_gskill"),catalog.get_item("ram_16_ddr5")]
+ mixed_memory_fixture["bios"] = {"memory_profile":"xmp","fan_profile":"balanced","boot_device":"auto"}
+ if not _check(post_game_state.bios_effective_memory_speed(mixed_memory_fixture) == 5600,"Mixed memory modules should run at the slowest installed DIMM speed"):
+  quit(1)
+  return
+ var mixed_memory_benchmark: Dictionary = benchmark.run_benchmark(mixed_memory_fixture)
+ if not _check(int(mixed_memory_benchmark.get("memory_effective_speed_mhz",0)) == 5600,"Benchmark should use the slowest installed DIMM speed"):
+  quit(1)
+  return
+ if not _check(is_equal_approx(post_game_state.bios_fan_speed_multiplier({"bios":{"fan_profile":"quiet"}}),0.65) and is_equal_approx(post_game_state.bios_fan_speed_multiplier({"bios":{"fan_profile":"balanced"}}),1.0) and is_equal_approx(post_game_state.bios_fan_speed_multiplier({"bios":{"fan_profile":"performance"}}),1.35),"BIOS fan profiles should expose distinct physical fan-speed multipliers"):
   quit(1)
   return
  var invalid_boot_fixture: Dictionary = bios_fixture.duplicate(true)
@@ -1125,7 +1140,21 @@ func _initialize() -> void:
  visual_parent.free()
  visual_parent = Node3D.new()
  workshop_guard._add_component_details(visual_parent,"cooler",catalog.get_item("aio_arctic_360"))
- if not _check(visual_parent.get_child_count() > air_cooler_detail_count,"AIO cooler visuals should use a pump head, radiator fins and hose connectors"):
+ var aio_rotor_count := 0
+ for aio_child in visual_parent.get_children():
+  if aio_child.name.begins_with("AnimatedAIOFanRotor_"):
+   aio_rotor_count += 1
+ if not _check(visual_parent.get_child_count() > air_cooler_detail_count and aio_rotor_count == 3,"AIO cooler visuals should include a pump, radiator fins, hoses and three animated radiator fans"):
+  quit(1)
+  return
+ visual_parent.free()
+ visual_parent = Node3D.new()
+ workshop_guard._add_component_details(visual_parent,"psu",catalog.get_item("psu_rm850e"))
+ var psu_rotor_count := 0
+ for psu_child in visual_parent.get_children():
+  if psu_child.name == "AnimatedPSUFanRotor":
+   psu_rotor_count += 1
+ if not _check(psu_rotor_count == 1,"Power supplies should include a nine-blade animated cooling fan"):
   quit(1)
   return
  visual_parent.free()

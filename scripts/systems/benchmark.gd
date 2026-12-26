@@ -35,12 +35,12 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
  var memory_modules: Array = ram_value if ram_value is Array else [ram_value]
  for memory_module in memory_modules:
   if memory_module is Dictionary:
-   rated_memory_speed = maxi(rated_memory_speed,int(memory_module.get("speed_mhz",0)))
+   var module_speed := int(memory_module.get("speed_mhz",0))
+   if module_speed > 0:
+    rated_memory_speed = module_speed if rated_memory_speed <= 0 else mini(rated_memory_speed,module_speed)
  var motherboard: Dictionary = _component_dictionary(build.get("motherboard",{}))
  var memory_jedec_speed := 3200 if str(motherboard.get("ram","")) == "DDR4" else 4800
- var requested_memory_speed := memory_jedec_speed if memory_profile == "jedec" else rated_memory_speed
- if memory_profile == "auto":
-  requested_memory_speed = mini(rated_memory_speed,memory_jedec_speed)
+ var requested_memory_speed := mini(rated_memory_speed,memory_jedec_speed) if memory_profile in ["auto","jedec"] else rated_memory_speed
  var effective_memory_speed := mini(requested_memory_speed,int(motherboard.get("max_memory_speed_mhz",requested_memory_speed))) if rated_memory_speed > 0 else 0
  if rated_memory_speed > 0 and effective_memory_speed > 0:
   ram_score = int(float(ram_score) * clampf(float(effective_memory_speed) / float(maxi(1,memory_jedec_speed)),0.85,1.35))

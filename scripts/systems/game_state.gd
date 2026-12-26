@@ -335,13 +335,19 @@ func bios_effective_memory_speed(build: Dictionary) -> int:
  var rated_speed := 0
  for module in (ram_value if ram_value is Array else [ram_value]):
   if module is Dictionary:
-   rated_speed = maxi(rated_speed,int(module.get("speed_mhz",0)))
+   var module_speed := int(module.get("speed_mhz",0))
+   if module_speed > 0:
+    rated_speed = module_speed if rated_speed <= 0 else mini(rated_speed,module_speed)
  var jedec_speed := 3200 if str(board.get("ram","")) == "DDR4" else 4800
  var profile := str(bios_settings_for(build).memory_profile)
- var requested_speed := jedec_speed if profile == "jedec" else rated_speed
- if profile == "auto":
-  requested_speed = mini(rated_speed,jedec_speed)
+ var requested_speed := mini(rated_speed,jedec_speed) if profile in ["auto","jedec"] else rated_speed
  return mini(requested_speed,int(board.get("max_memory_speed_mhz",requested_speed))) if rated_speed > 0 else 0
+
+func bios_fan_speed_multiplier(build: Dictionary) -> float:
+ match str(bios_settings_for(build).fan_profile):
+  "quiet": return 0.65
+  "performance": return 1.35
+  _: return 1.0
 
 func bios_boot_device_status(build: Dictionary) -> Dictionary:
  var settings := bios_settings_for(build)

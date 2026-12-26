@@ -302,11 +302,13 @@ func _mesh_box(parent: Node3D,size: Vector3,color: Color,emissive: bool) -> void
  parent.add_child(mesh)
 func _process(delta: float) -> void:
  var active_rotors: Array[Node3D] = []
+ var fan_multiplier: float = GameState.bios_fan_speed_multiplier(GameState.current_build)
  for rotor in rotating_fans:
   if not is_instance_valid(rotor):
    continue
   var spin_axis: Vector3 = rotor.get_meta("spin_axis",Vector3.UP)
   var spin_speed: float = float(rotor.get_meta("spin_speed",5.0))
+  spin_speed *= fan_multiplier
   var rotor_rotation: Vector3 = rotor.rotation
   if spin_axis == Vector3.RIGHT:
    rotor_rotation.x += spin_speed * delta
@@ -867,6 +869,38 @@ func jump() -> void:
  if player.is_on_floor():
   player.velocity.y = 5.5
 
+func _add_animated_fan_rotor(parent: Node3D, rotor_name: String, position: Vector3, radius: float, blade_count: int, spin_speed: float) -> Node3D:
+ var rotor := Node3D.new()
+ rotor.name = rotor_name
+ rotor.position = position
+ rotor.set_meta("spin_axis",Vector3.UP)
+ rotor.set_meta("spin_speed",spin_speed)
+ parent.add_child(rotor)
+ var hub := MeshInstance3D.new()
+ var hub_mesh := CylinderMesh.new()
+ hub_mesh.top_radius = radius * 0.30
+ hub_mesh.bottom_radius = radius * 0.30
+ hub_mesh.height = 0.008
+ hub.mesh = hub_mesh
+ var hub_material := StandardMaterial3D.new()
+ hub_material.albedo_color = _rgb_color()
+ hub_material.emission_enabled = true
+ hub_material.emission = _rgb_color()
+ hub_material.emission_energy_multiplier = 1.1
+ hub.material_override = hub_material
+ rotor.add_child(hub)
+ for blade_index in range(blade_count):
+  var angle := TAU * float(blade_index) / float(blade_count)
+  var blade := MeshInstance3D.new()
+  var blade_mesh := BoxMesh.new()
+  blade_mesh.size = Vector3(radius * 0.18,0.006,radius * 0.62)
+  blade.mesh = blade_mesh
+  blade.position = Vector3(cos(angle) * radius * 0.48,0,sin(angle) * radius * 0.48)
+  blade.rotation.y = -angle
+  rotor.add_child(blade)
+ rotating_fans.append(rotor)
+ return rotor
+
 func _add_component_details(parent: Node3D, category: String, item: Dictionary = {}) -> void:
  match category:
   "motherboard":
@@ -991,7 +1025,11 @@ func _add_component_details(parent: Node3D, category: String, item: Dictionary =
     for fin_index in range(10):
      var fin_x := -0.14 + float(fin_index) * 0.031
      _detail_box(parent,Vector3(fin_x,0.135,0),Vector3(0.008,0.012,0.21),Color(0.58,0.62,0.68))
-    _detail_cylinder(parent,Vector3(0,0.075,0),0.075,0.04,Color(0.08,0.1,0.15))
+    var radiator_fan_count := 3 if int(item.get("radiator_mm",240)) >= 360 else 2
+     for radiator_fan_index in range(radiator_fan_count):
+      var radiator_fan_x := -0.1 + float(radiator_fan_index) * 0.1 if radiator_fan_count == 3 else -0.055 + float(radiator_fan_index) * 0.11
+      _add_animated_fan_rotor(parent,"AnimatedAIOFanRotor_%d" % radiator_fan_index,Vector3(radiator_fan_x,0.151,0),0.043,7,6.8)
+     _detail_cylinder(parent,Vector3(0,0.075,0),0.075,0.04,Color(0.08,0.1,0.15))
     _detail_cylinder(parent,Vector3(0,0.1,0),0.042,0.012,_rgb_color())
     _detail_cylinder(parent,Vector3(-0.1,0.06,0.1),0.012,0.12,Color(0.08,0.1,0.14))
     _detail_cylinder(parent,Vector3(0.1,0.06,0.1),0.012,0.12,Color(0.08,0.1,0.14))
@@ -1004,14 +1042,18 @@ func _add_component_details(parent: Node3D, category: String, item: Dictionary =
      _detail_box(parent,Vector3(fin_x,0.16,0),Vector3(0.012,0.035,0.22),Color(0.58,0.62,0.68))
     for pipe_index in range(3):
      _detail_cylinder(parent,Vector3(-0.07 + float(pipe_index) * 0.07,0.06,0.13),0.012,0.22,Color(0.72,0.55,0.24))
-    _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.12,0.15,0.2))
+    var air_cooler_fan_count := 2 if int(item.get("max_tdp",150)) >= 200 else 1
+     for air_fan_index in range(air_cooler_fan_count):
+      var air_fan_x := -0.075 if air_cooler_fan_count == 2 and air_fan_index == 0 else 0.075 if air_cooler_fan_count == 2 else 0.0
+      _add_animated_fan_rotor(parent,"AnimatedAirCoolerFanRotor_%d" % air_fan_index,Vector3(air_fan_x,0.105,0.13),0.065,7,6.2)
+     _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.12,0.15,0.2))
     _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,_rgb_color())
   "fan":
    _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.08,0.1,0.16))
    _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,_rgb_color())
   "psu":
    _detail_cylinder(parent,Vector3(0,0.065,0),0.13,0.02,Color(0.07,0.09,0.13))
-   _detail_cylinder(parent,Vector3(0,0.078,0),0.045,0.01,Color(0.3,0.35,0.42))
+   _add_animated_fan_rotor(parent,"AnimatedPSUFanRotor",Vector3(0,0.083,0),0.105,9,5.4)
    for vent_index in range(8):
     var vent_angle := TAU * float(vent_index) / 8.0
     _detail_box(parent,Vector3(cos(vent_angle) * 0.085,0.08,sin(vent_angle) * 0.085),Vector3(0.012,0.004,0.035),Color(0.28,0.32,0.38))
