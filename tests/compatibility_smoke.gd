@@ -890,7 +890,6 @@ func _initialize() -> void:
  if not _check(shell_count == 1,"Case rebuild must not create duplicate chassis shells"):
   quit(1)
   return
- print("CASE_REBUILD_DEBUG shell_count=",shell_count," fan_count=",animated_case_fans," first_rotor_valid=",first_case_rotor != null," rotating_array=",workshop_guard.rotating_fans.size())
  if not _check(animated_case_fans == 3,"Case shell must contain exactly three rotating intake fans"):
   quit(1)
   return
@@ -1015,7 +1014,6 @@ func _initialize() -> void:
     first_gpu_rotor = gpu_visual_child
  var initial_gpu_rotation := first_gpu_rotor.rotation.y if first_gpu_rotor != null else 0.0
  workshop_guard._process(0.1)
- print("GPU_VISUAL_DEBUG rotors=",triple_gpu_rotors," blade_nodes=",triple_gpu_blade_nodes," first_valid=",first_gpu_rotor != null," initial=",initial_gpu_rotation," current=",first_gpu_rotor.rotation.y if first_gpu_rotor != null else -999.0," rotating_array=",workshop_guard.rotating_fans.size())
  if not _check(triple_gpu_rotors == 3 and triple_gpu_blade_nodes == 18 and first_gpu_rotor != null,"GPU visual should include three fan rotors with five blades and a hub each"):
   quit(1)
   return
