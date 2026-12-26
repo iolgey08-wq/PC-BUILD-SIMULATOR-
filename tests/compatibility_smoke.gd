@@ -77,6 +77,10 @@ func _initialize() -> void:
  if not _check(not compatibility.storage_slot_errors(limited_board,build.storage).is_empty(),"Expected installation to reject a missing SATA port"):
   quit(1)
   return
+ var slot_summary := compatibility.storage_slot_summary(catalog.get_item("mb_b660_d4"),build.storage)
+ if not _check(slot_summary == "M.2 2/2 • SATA 1/4","Expected live M.2 and SATA slot summary"):
+  quit(1)
+  return
  build.storage = catalog.get_item("ssd_1tb")
  var one_drive_score = benchmark.run_benchmark(build).productivity
  build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb")]
