@@ -5,8 +5,13 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var gpu: Dictionary = build.get("gpu",{})
  var ram_value = build.get("ram",{})
  var storage_value = build.get("storage",{})
- var cpu_score := int(cpu.get("performance",0))
- var gpu_score := int(gpu.get("performance",0))
+ var maintenance: Dictionary = build.get("maintenance",{})
+ var health: Dictionary = maintenance.get("health",{})
+ var cpu_health: float = clampf(float(health.get("cpu",100.0)),0.0,100.0)
+ var gpu_health: float = clampf(float(health.get("gpu",100.0)),0.0,100.0)
+ var storage_health: float = clampf(float(health.get("storage",100.0)),0.0,100.0)
+ var cpu_score := int(float(cpu.get("performance",0)) * (0.55 + cpu_health * 0.0045))
+ var gpu_score := int(float(gpu.get("performance",0)) * (0.55 + gpu_health * 0.0045))
  var ram_score := 0
  if ram_value is Dictionary:
   ram_score = int(ram_value.get("performance",0))
@@ -42,13 +47,12 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var cooler_capacity: int = int(cooler.get("max_tdp",65)) if not cooler.is_empty() else 65
  var cooler_bonus: float = minf(14.0,5.0 + float(cooler_capacity) * 0.035) if not cooler.is_empty() else 0.0
  var cpu_thermal_overload: int = maxi(0,cpu_watts - cooler_capacity)
- var maintenance: Dictionary = build.get("maintenance",{})
  var dust_level: float = clampf(float(maintenance.get("dust",0.0)),0.0,100.0)
  var paste_quality: float = clampf(float(maintenance.get("paste_quality",1.0)),0.0,1.0)
  var dust_penalty: float = dust_level * 0.12
  var paste_penalty: float = (1.0 - paste_quality) * 15.0
- var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35 + dust_penalty + paste_penalty
- var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65 + dust_penalty
+ var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35 + dust_penalty + paste_penalty + (100.0 - cpu_health) * 0.06
+ var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65 + dust_penalty + (100.0 - gpu_health) * 0.05
  var cpu_throttle: float = clampf((estimated_cpu_temp - 85.0) / 40.0,0.0,0.3)
  var gpu_throttle: float = clampf((estimated_gpu_temp - 85.0) / 35.0,0.0,0.3)
  gaming = int(float(gaming) * (1.0 - gpu_throttle * 0.75 - cpu_throttle * 0.25))
@@ -66,10 +70,21 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "estimated_cpu_temp":clampi(int(round(estimated_cpu_temp)),35,105),
   "estimated_gpu_temp":clampi(int(round(estimated_gpu_temp)),35,100),
   "dust_level":dust_level,
+  "cpu_health":cpu_health,
+  "gpu_health":gpu_health,
+  "storage_health":storage_health,
+  "damaged_components":_damaged_components(health),
   "paste_quality":paste_quality,
   "thermal_throttle_percent":int(round(maxf(cpu_throttle,gpu_throttle) * 100.0)),
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
+
+func _damaged_components(health: Dictionary) -> Array[String]:
+ var damaged: Array[String] = []
+ for category in ["cpu","gpu","storage"]:
+  if float(health.get(category,100.0)) < 70.0:
+   damaged.append(category)
+ return damaged
 
 func _fan_count(fan_data: Variant) -> int:
  if fan_data is Array:
