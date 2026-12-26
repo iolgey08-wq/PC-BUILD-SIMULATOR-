@@ -86,7 +86,7 @@ func _initialize() -> void:
  if not _check(native_connector_result.compatible and native_connector_result.gpu_power_12vhpwr and native_connector_result.psu_native_12vhpwr,"Native 12VHPWR power supply should connect to a modern flagship GPU"):
   quit(1)
   return
- var adapter_build: Dictionary = {"cpu":catalog.get_item("cpu_r5_7600"),"motherboard":catalog.get_item("mb_b650"),"gpu":catalog.get_item("gpu_rx7900xtx"),"ram":catalog.get_item("ram_32_ddr5"),"storage":catalog.get_item("ssd_1tb"),"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_750"),"cooler":catalog.get_item("cooler_pa120")}
+ var adapter_build: Dictionary = {"cpu":catalog.get_item("cpu_r5_7600"),"motherboard":catalog.get_item("mb_b650"),"gpu":catalog.get_item("gpu_rtx4070ti"),"ram":catalog.get_item("ram_32_ddr5"),"storage":catalog.get_item("ssd_1tb"),"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_750"),"cooler":catalog.get_item("cooler_pa120")}
  var adapter_result: Dictionary = compatibility.validate(adapter_build)
  if not _check(adapter_result.compatible and _has_warning(adapter_result,"переходник"),"Three available PCIe cables should support a 12VHPWR GPU through its adapter with a warning"):
   quit(1)
