@@ -31,7 +31,7 @@ Open the project in Godot 4.4.1. During development, GitHub Actions runs:
 The current CI container runs Godot 4.4.1 for project import, startup and gameplay smoke tests only. Android export will be re-enabled as a separate final step after gameplay, content and validation are complete; that final pipeline will provision Java 17, Android API 34 and export templates.
 
 ## Current development limits
-This is an early playable foundation, not a finished game. The catalogue currently contains a small curated starter set, not 10,000 entries. The 3D parts are still procedural models rather than individually authored, brand-accurate assets. Cable paths, peripheral placement and furniture placement are first-pass gameplay systems; detailed cable-by-cable hand assembly, socket animations, per-product 3D models, expanded catalogue coverage, advanced workshop decoration and broad Android device testing remain to be built.
+This is an early playable foundation, not a finished game. The catalogue currently contains 201 distinct curated hardware and workshop products, not 10,000 entries. The 3D parts are still procedural models rather than individually authored, brand-accurate assets. Cable paths, peripheral placement and furniture placement are first-pass gameplay systems; detailed cable-by-cable hand assembly, socket animations, per-product 3D models, expanded catalogue coverage, advanced workshop decoration and broad Android device testing remain to be built.
 
 ## Run
 Open project.godot in Godot and run the main scene.
