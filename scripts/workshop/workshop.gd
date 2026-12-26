@@ -633,7 +633,7 @@ func _restore_workshop_placements() -> void:
   var entry = layout[index]
   if not (entry is Dictionary):
    continue
-  var item := Catalog.get_item(str(entry.get("id","")))
+  var item: Dictionary = Catalog.get_item(str(entry.get("id","")))
   var saved_position = entry.get("position",[])
   if item.is_empty() or not (saved_position is Array) or saved_position.size() < 3:
    continue
