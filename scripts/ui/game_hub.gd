@@ -394,7 +394,10 @@ func show_saved_builds() -> void:
    var build: Dictionary = SaveManager.data.builds[index]
    var count := 0
    for value in build.values():
-    if value is Dictionary and not value.is_empty(): count += 1
+    if value is Dictionary and not value.is_empty():
+     count += 1
+    elif value is Array:
+     count += value.size()
    var row := HBoxContainer.new()
    row.add_theme_constant_override("separation",6)
    list.add_child(row)
