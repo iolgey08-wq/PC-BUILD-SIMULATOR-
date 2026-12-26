@@ -50,6 +50,16 @@ func _initialize() -> void:
  if not _check(worn_score.damaged_components.size() == 3,"Diagnostics should identify worn CPU, GPU and storage"):
   quit(1)
   return
+ var repaired_build: Dictionary = worn_build.duplicate(true)
+ repaired_build.maintenance = {"dust":0.0,"paste_quality":1.0,"health":{"cpu":100.0,"gpu":100.0,"storage":100.0}}
+ var repaired_score = benchmark.run_benchmark(repaired_build)
+ if not _check(repaired_score.overall == healthy_score.overall and repaired_score.damaged_components.is_empty(),"Restored component health should clear faults and restore benchmark performance"):
+  quit(1)
+  return
+ var empty_fault_build: Dictionary = {"maintenance":{"health":{"cpu":10.0,"gpu":10.0,"storage":10.0}}}
+ if not _check(benchmark.run_benchmark(empty_fault_build).damaged_components.is_empty(),"Diagnostics must not report faults for components that are not installed"):
+  quit(1)
+  return
  var clean_hot_build: Dictionary = {"cpu":catalog.get_item("cpu_r9_7950x"),"gpu":catalog.get_item("gpu_rtx4090"),"cooler":{"max_tdp":100},"maintenance":{"dust":0.0,"paste_quality":1.0}}
  var overheated_build: Dictionary = clean_hot_build.duplicate(true)
  overheated_build.maintenance = {"dust":100.0,"paste_quality":0.0}
