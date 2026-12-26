@@ -173,7 +173,7 @@ func _initialize() -> void:
  if not _check(not bool(low_power_post.get("can_boot",true)),"BIOS POST must block startup when the PSU cannot support the hardware"):
   quit(1)
   return
- var bios_state := post_game_state.bios_settings_for(expanded_am5_build)
+ var bios_state: Dictionary = post_game_state.bios_settings_for(expanded_am5_build)
  if not _check(bios_state.get("memory_profile") == "auto" and bios_state.get("fan_profile") == "balanced","New builds should receive safe default BIOS settings"):
   quit(1)
   return

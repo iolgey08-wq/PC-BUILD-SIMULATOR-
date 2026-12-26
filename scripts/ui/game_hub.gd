@@ -755,11 +755,11 @@ func _add_bios_option(parent: VBoxContainer,caption: String,setting: String,valu
    SaveManager.data.active_build = GameState.current_build.duplicate(true)
    SaveManager.save_game()
    if setting == "memory_profile":
-    toast.emit("Профиль памяти применён • %d МГц" % GameState.bios_effective_memory_speed(GameState.current_build))
+    world.toast.emit("Профиль памяти применён • %d МГц" % GameState.bios_effective_memory_speed(GameState.current_build))
    elif setting == "fan_profile":
-    toast.emit("Кривая вентиляторов: " + labels[index])
+    world.toast.emit("Кривая вентиляторов: " + labels[index])
    else:
-    toast.emit("Приоритет загрузки: " + labels[index])
+    world.toast.emit("Приоритет загрузки: " + labels[index])
  )
  row.add_child(option)
 
