@@ -276,6 +276,12 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  wear_button.custom_minimum_size = Vector2(225,44)
  wear_button.pressed.connect(func(): world.simulate_usage())
  overlay.add_child(wear_button)
+ var repair_button := Button.new()
+ repair_button.text = "ДИАГНОСТИКА / РЕМОНТ"
+ repair_button.position = Vector2(18,466)
+ repair_button.custom_minimum_size = Vector2(225,44)
+ repair_button.pressed.connect(func(): world.repair_components())
+ overlay.add_child(repair_button)
  var report := Button.new()
  report.text = "ПРОВЕРИТЬ СБОРКУ"
  report.position = Vector2(18,142)
