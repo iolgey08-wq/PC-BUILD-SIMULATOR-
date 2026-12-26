@@ -8,8 +8,8 @@ const ORDER_TEMPLATES := [
  {"title":"Мощный игровой компьютер","budget":1900,"minimum_score":9000,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case"]},
  {"title":"Киберспортивный ПК для высокой частоты кадров","budget":1250,"minimum_score":7800,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
  {"title":"Станция для 3D-рендеринга","budget":2600,"minimum_score":14500,"benchmark_profile":"render","required":["cpu","motherboard","ram","storage","psu","case","cooler"]},
- {"title":"Игровая система для 1440p","budget":1750,"minimum_score":11800,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
- {"title":"Флагманская игровая сборка 4K","budget":3200,"minimum_score":21000,"benchmark_profile":"stress","max_gpu_temp":84,"max_power_watts":1100,"required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
+ {"title":"Игровая система для 1440p","budget":1750,"minimum_score":11800,"benchmark_profile":"gaming","minimum_fps_1440p":90,"required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
+ {"title":"Флагманская игровая сборка 4K","budget":3200,"minimum_score":21000,"benchmark_profile":"stress","minimum_fps_4k":75,"max_gpu_temp":84,"max_power_watts":1100,"required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
  {"title":"Тихий домашний компьютер","budget":1050,"minimum_score":4300,"benchmark_profile":"balanced","max_cpu_temp":78,"max_gpu_temp":78,"max_power_watts":550,"required":["cpu","motherboard","ram","storage","psu","case","cooler"]}
 ]
 func new_build() -> void:
@@ -154,6 +154,28 @@ func maintenance_customer_symptom(task: String, severity: String) -> String:
 func order_benchmark_profile(order: Dictionary) -> String:
  var profile := str(order.get("benchmark_profile","balanced"))
  return "render" if profile == "rendering" else profile if ["balanced","gaming","render","stress"].has(profile) else "balanced"
+
+func order_frame_rate_requirements(order: Dictionary) -> Array[String]:
+ var requirements: Array[String] = []
+ if order.has("minimum_fps_1440p"):
+  requirements.append("1440p ≥ %d FPS" % int(order.minimum_fps_1440p))
+ if order.has("minimum_fps_4k"):
+  requirements.append("4K ≥ %d FPS" % int(order.minimum_fps_4k))
+ return requirements
+
+func validate_order_frame_rate(order: Dictionary, benchmark_result: Dictionary) -> Dictionary:
+ var errors: Array[String] = []
+ if order.has("minimum_fps_1440p"):
+  var target_1440p := int(order.minimum_fps_1440p)
+  var actual_1440p := int(benchmark_result.get("estimated_fps_1440p",0))
+  if actual_1440p < target_1440p:
+   errors.append("1440p: %d / %d FPS" % [actual_1440p,target_1440p])
+ if order.has("minimum_fps_4k"):
+  var target_4k := int(order.minimum_fps_4k)
+  var actual_4k := int(benchmark_result.get("estimated_fps_4k",0))
+  if actual_4k < target_4k:
+   errors.append("4K: %d / %d FPS" % [actual_4k,target_4k])
+ return {"passed":errors.is_empty(),"errors":errors}
 
 func order_thermal_requirements(order: Dictionary) -> Array[String]:
  var requirements: Array[String] = []

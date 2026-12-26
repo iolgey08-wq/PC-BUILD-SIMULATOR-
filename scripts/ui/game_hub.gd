@@ -131,6 +131,7 @@ func show_orders() -> void:
   info.text = "%s\n\nЖалоба клиента: «%s»\n\nСложность: %s\nКонфигурация: %s\nНаграда: €%d\nТип: обслуживание готового компьютера\n\nТребование: %s" % [str(order.get("description","")),str(order.get("customer_symptom","")),str(order.get("severity_label","СТАНДАРТНАЯ")),str(order.get("hardware_profile_label","Intel • DDR4")),int(order.get("reward",0)),str(order.get("task","")).to_upper()]
  else:
   var requirement_lines := GameState.order_thermal_requirements(order)
+  requirement_lines.append_array(GameState.order_frame_rate_requirements(order))
   var requirement_text := "" if requirement_lines.is_empty() else "\nДополнительные требования: " + " • ".join(requirement_lines)
   info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nПрофиль тестирования: %s%s\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,GameState.order_benchmark_profile_label(order),requirement_text,", ".join(order.required)]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -624,6 +625,10 @@ func submit_order(message: Label) -> void:
  var thermal_check: Dictionary = GameState.validate_order_thermals(GameState.active_order,result)
  if not bool(thermal_check.passed):
   message.text = "Не выполнены требования клиента: " + "; ".join(thermal_check.errors)
+  return
+ var frame_rate_check: Dictionary = GameState.validate_order_frame_rate(GameState.active_order,result)
+ if not bool(frame_rate_check.passed):
+  message.text = "Не достигнута целевая частота кадров: " + "; ".join(frame_rate_check.errors)
   return
  var build_base_reward := int(GameState.active_order.get("reward",0))
  var build_review: Dictionary = GameState.customer_review_for_order(GameState.active_order,GameState.current_build,result,compatibility)

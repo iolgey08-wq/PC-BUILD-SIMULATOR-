@@ -496,6 +496,18 @@ func _initialize() -> void:
  if not _check(game_state.order_thermal_requirements(thermal_limits).size() == 3,"Career contract briefing should expose every extra thermal and power target"):
   quit(1)
   return
+ var fps_targets := {"minimum_fps_1440p":90,"minimum_fps_4k":75}
+ var fps_pass: Dictionary = game_state.validate_order_frame_rate(fps_targets,{"estimated_fps_1440p":100,"estimated_fps_4k":80})
+ if not _check(bool(fps_pass.passed) and fps_pass.errors.is_empty(),"A build meeting 1440p and 4K frame-rate targets should pass"):
+  quit(1)
+  return
+ var fps_fail: Dictionary = game_state.validate_order_frame_rate(fps_targets,{"estimated_fps_1440p":80,"estimated_fps_4k":60})
+ if not _check(not bool(fps_fail.passed) and fps_fail.errors.size() == 2,"A build below both frame-rate targets should fail with both details"):
+  quit(1)
+  return
+ if not _check(game_state.order_frame_rate_requirements(fps_targets).size() == 2,"Career order briefing should list all frame-rate targets"):
+  quit(1)
+  return
  game_state.active_order = {"required":["cpu","motherboard"]}
  if not _check(not game_state.build_complete_for_order(),"Empty build must not pass an order"):
    quit(1)
