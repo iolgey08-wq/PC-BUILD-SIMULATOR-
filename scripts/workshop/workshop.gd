@@ -705,10 +705,20 @@ func _add_component_details(parent: Node3D, category: String) -> void:
    _detail_box(parent,Vector3(0.235,0.045,0.12),Vector3(0.025,0.03,0.12),Color(0.12,0.14,0.18))
    _detail_box(parent,Vector3(-0.22,0.045,-0.2),Vector3(0.09,0.045,0.055),Color(0.24,0.28,0.34))
   "gpu":
-   _detail_cylinder(parent,Vector3(-0.16,0.085,0),0.075,0.025,Color(0.08,0.1,0.14))
-   _detail_cylinder(parent,Vector3(0.16,0.085,0),0.075,0.025,Color(0.08,0.1,0.14))
-   _detail_cylinder(parent,Vector3(-0.16,0.101,0),0.025,0.008,Color(0.18,0.72,0.92))
-   _detail_cylinder(parent,Vector3(0.16,0.101,0),0.025,0.008,Color(0.18,0.72,0.92))
+   # Triple-fan cooler shroud with metallic hubs and RGB accents.
+   for fan_index in range(3):
+    var fan_x := -0.22 + float(fan_index) * 0.22
+    _detail_cylinder(parent,Vector3(fan_x,0.085,0),0.078,0.025,Color(0.035,0.045,0.065))
+    _detail_cylinder(parent,Vector3(fan_x,0.101,0),0.027,0.008,_rgb_color())
+    for blade_index in range(4):
+     var blade_angle := float(blade_index) * PI / 2.0
+     var blade := MeshInstance3D.new()
+     var blade_mesh := BoxMesh.new()
+     blade_mesh.size = Vector3(0.012,0.006,0.052)
+     blade.mesh = blade_mesh
+     blade.position = Vector3(fan_x + cos(blade_angle) * 0.038,0.101,sin(blade_angle) * 0.038)
+     blade.rotation.y = -blade_angle
+     parent.add_child(blade)
    _detail_box(parent,Vector3(0,0.08,0),Vector3(0.18,0.025,0.19),Color(0.13,0.16,0.22))
    # Backplate, PCIe edge connector and display-output bracket.
    _detail_box(parent,Vector3(0,0.025,0),Vector3(0.62,0.018,0.19),Color(0.16,0.18,0.22))
@@ -722,13 +732,28 @@ func _add_component_details(parent: Node3D, category: String) -> void:
   "cpu":
    _detail_box(parent,Vector3(0,0.04,0),Vector3(0.15,0.018,0.15),Color(0.72,0.76,0.82))
    _detail_box(parent,Vector3(0,0.051,0),Vector3(0.08,0.004,0.08),Color(0.18,0.22,0.29))
+   # Gold contact pads visible along the processor substrate edges.
+   for contact_index in range(5):
+    var contact_offset := -0.052 + float(contact_index) * 0.026
+    _detail_box(parent,Vector3(contact_offset,0.035,0.083),Vector3(0.012,0.004,0.008),Color(0.88,0.68,0.24))
+    _detail_box(parent,Vector3(contact_offset,0.035,-0.083),Vector3(0.012,0.004,0.008),Color(0.88,0.68,0.24))
   "ram":
    _detail_box(parent,Vector3(0,0.145,0),Vector3(0.1,0.015,0.07),Color(0.1,0.12,0.18))
    _detail_box(parent,Vector3(0,-0.145,0),Vector3(0.1,0.018,0.075),Color(0.78,0.62,0.22))
+   _detail_box(parent,Vector3(0.061,0.02,0),Vector3(0.008,0.2,0.055),_rgb_color())
+   for chip_index in range(4):
+    _detail_box(parent,Vector3(-0.045 + float(chip_index) * 0.03,0.015,0.041),Vector3(0.018,0.035,0.006),Color(0.13,0.15,0.19))
   "storage":
    _detail_box(parent,Vector3(0,0.065,0),Vector3(0.16,0.012,0.13),Color(0.08,0.1,0.15))
    _detail_box(parent,Vector3(0.08,0.075,0),Vector3(0.05,0.01,0.06),Color(0.16,0.75,0.82))
   "cooler":
+   # Tower heatsink fins, heat pipes and an illuminated fan hub.
+   _detail_box(parent,Vector3(0,0.105,0),Vector3(0.3,0.08,0.24),Color(0.24,0.27,0.32))
+   for fin_index in range(7):
+    var fin_x := -0.13 + float(fin_index) * 0.043
+    _detail_box(parent,Vector3(fin_x,0.16,0),Vector3(0.012,0.035,0.22),Color(0.58,0.62,0.68))
+   for pipe_index in range(3):
+    _detail_cylinder(parent,Vector3(-0.07 + float(pipe_index) * 0.07,0.06,0.13),0.012,0.22,Color(0.72,0.55,0.24))
    _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.12,0.15,0.2))
    _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,_rgb_color())
   "fan":
@@ -737,6 +762,9 @@ func _add_component_details(parent: Node3D, category: String) -> void:
   "psu":
    _detail_cylinder(parent,Vector3(0,0.065,0),0.13,0.02,Color(0.07,0.09,0.13))
    _detail_cylinder(parent,Vector3(0,0.078,0),0.045,0.01,Color(0.3,0.35,0.42))
+   for vent_index in range(8):
+    var vent_angle := TAU * float(vent_index) / 8.0
+    _detail_box(parent,Vector3(cos(vent_angle) * 0.085,0.08,sin(vent_angle) * 0.085),Vector3(0.012,0.004,0.035),Color(0.28,0.32,0.38))
   "monitor":
    _detail_box(parent,Vector3(0,0,0.046),Vector3(0.62,0.37,0.012),Color(0.025,0.12,0.2))
    _detail_box(parent,Vector3(0,-0.27,0),Vector3(0.07,0.16,0.07),Color(0.24,0.28,0.34))
