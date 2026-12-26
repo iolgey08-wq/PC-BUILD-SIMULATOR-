@@ -270,6 +270,12 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  paste_button.custom_minimum_size = Vector2(220,44)
  paste_button.pressed.connect(func(): world.replace_thermal_paste())
  overlay.add_child(paste_button)
+ var wear_button := Button.new()
+ wear_button.text = "ДЛИТЕЛЬНАЯ ЭКСПЛУАТАЦИЯ"
+ wear_button.position = Vector2(18,412)
+ wear_button.custom_minimum_size = Vector2(225,44)
+ wear_button.pressed.connect(func(): world.simulate_usage())
+ overlay.add_child(wear_button)
  var report := Button.new()
  report.text = "ПРОВЕРИТЬ СБОРКУ"
  report.position = Vector2(18,142)
