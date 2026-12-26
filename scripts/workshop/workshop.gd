@@ -297,6 +297,10 @@ func _install_held() -> void:
   if not installed_gpu.is_empty() and int(installed_gpu.get("length",0)) > int(item.get("max_gpu",0)):
    toast.emit("Видеокарта не помещается в новый корпус")
    return
+  var installed_board: Dictionary = candidate.get("motherboard",{})
+  if not installed_board.is_empty() and str(item.get("form","ATX")) == "mATX" and str(installed_board.get("form","ATX")) == "ATX":
+   toast.emit("Материнская плата ATX не помещается в этот корпус")
+   return
   GameState.current_build.case = item
   held.queue_free()
   held = null
@@ -325,6 +329,18 @@ func _install_held() -> void:
   return
  if category == "gpu" and not candidate.case.is_empty() and int(item.get("length",0)) > int(candidate.case.get("max_gpu",0)):
   toast.emit("Видеокарта не помещается в корпус")
+  return
+ if category == "motherboard" and not candidate.case.is_empty() and str(candidate.case.get("form","ATX")) == "mATX" and str(item.get("form","ATX")) == "ATX":
+  toast.emit("Материнская плата ATX не помещается в корпус mATX")
+  return
+ if category == "cooler" and not candidate.cpu.is_empty() and int(item.get("max_tdp",0)) > 0 and int(candidate.cpu.get("tdp",0)) > int(item.get("max_tdp",0)):
+  toast.emit("Этот кулер не справится с теплопакетом процессора")
+  return
+ if category == "cpu" and not candidate.cooler.is_empty() and int(candidate.cooler.get("max_tdp",0)) > 0 and int(item.get("tdp",0)) > int(candidate.cooler.get("max_tdp",0)):
+  toast.emit("Сначала установи более мощный кулер")
+  return
+ if category in ["cpu","gpu"] and not candidate.psu.is_empty() and int(candidate.psu.get("wattage",0)) < Compatibility.estimate_power(candidate):
+  toast.emit("Текущий блок питания не потянет эту конфигурацию")
   return
  if category == "psu" and int(item.get("wattage",0)) < Compatibility.estimate_power(candidate):
   toast.emit("Блок питания слишком слабый")
