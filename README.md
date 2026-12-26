@@ -35,3 +35,5 @@ This is an early playable foundation, not a finished game. The catalogue current
 
 ## Run
 Open project.godot in Godot and run the main scene.
+
+- Career progression now tracks persistent workshop reputation: completed standard builds add five stars, while maintenance contracts award 3/5/8 stars according to difficulty; reputation is displayed in career statistics.
