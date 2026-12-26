@@ -48,3 +48,5 @@ Customer review scoring: build contracts compare achieved benchmark performance 
 - Career level-ups now award increasing cash milestone bonuses; the career screen displays XP progress, unlocked catalogue count, next unlock level and total milestone earnings. Existing saves receive safe defaults for the new career statistic.
 
 - Power and electricity simulation: PSU models include efficiency values; compatibility checks calculate PSU load and remaining wattage headroom, warning when the unit operates above 85% of rated capacity. Benchmarks estimate wall power after PSU conversion losses and monthly electricity cost using a configurable-in-design baseline of four hours daily at €0.35/kWh; live diagnostics display system draw, wall draw, PSU load and estimated energy cost.
+
+Power diagnostics use the selected PSU's catalogue efficiency to estimate wall draw. The benchmark keeps component power separate from wall consumption, exposes PSU load/headroom and estimates a monthly energy bill from the stated play-time and electricity-price assumptions.
