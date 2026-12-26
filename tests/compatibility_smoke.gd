@@ -103,6 +103,29 @@ func _initialize() -> void:
  if not _check(compatibility.validate(lga1851_build).compatible,"New Intel LGA1851 platform should pass socket, memory and power checks"):
   quit(1)
   return
+ var cooler_fit_build: Dictionary = build.duplicate(true)
+ cooler_fit_build.case = catalog.get_item("case_torrent_compact")
+ cooler_fit_build.cooler = catalog.get_item("cooler_nh_d15")
+ var cooler_fit_result: Dictionary = compatibility.validate(cooler_fit_build)
+ if not _check(not cooler_fit_result.compatible and _has_compatibility_error(cooler_fit_result,"Высота кулера"),"A tall air cooler must be rejected when it exceeds case clearance"):
+  quit(1)
+  return
+ var radiator_fit_build: Dictionary = build.duplicate(true)
+ radiator_fit_build.case = catalog.get_item("case_torrent_compact")
+ radiator_fit_build.cooler = catalog.get_item("aio_360")
+ var radiator_fit_result: Dictionary = compatibility.validate(radiator_fit_build)
+ if not _check(not radiator_fit_result.compatible and _has_compatibility_error(radiator_fit_result,"Радиатор СЖО"),"An oversized AIO radiator must be rejected when the case cannot mount it"):
+  quit(1)
+  return
+ var airflow_low_build: Dictionary = build.duplicate(true)
+ airflow_low_build.fan = [catalog.get_item("fan_f12")]
+ var airflow_high_build: Dictionary = build.duplicate(true)
+ airflow_high_build.fan = [catalog.get_item("fan_t30"),catalog.get_item("fan_t30"),catalog.get_item("fan_t30")]
+ var airflow_low_result: Dictionary = benchmark.run_benchmark(airflow_low_build)
+ var airflow_high_result: Dictionary = benchmark.run_benchmark(airflow_high_build)
+ if not _check(airflow_high_result.case_airflow_cfm > airflow_low_result.case_airflow_cfm and airflow_high_result.estimated_cpu_temp < airflow_low_result.estimated_cpu_temp and airflow_high_result.airflow_bonus > airflow_low_result.airflow_bonus,"Higher aggregate fan airflow should improve cooling and reduce CPU temperature"):
+  quit(1)
+  return
  var native_connector_result: Dictionary = compatibility.validate(flagship_build)
  if not _check(native_connector_result.compatible and native_connector_result.gpu_power_12vhpwr and native_connector_result.psu_native_12vhpwr,"Native 12VHPWR power supply should connect to a modern flagship GPU"):
   quit(1)

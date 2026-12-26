@@ -66,7 +66,8 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
  var psu_headroom: int = psu_capacity - estimated_power
  var monthly_energy_cost: float = float(wall_power) / 1000.0 * 4.0 * 30.0 * 0.35
  var fan_count := _fan_count(build.get("fan",[]))
- var airflow_bonus: int = mini(8,fan_count * 2)
+ var total_airflow_cfm := _fan_airflow_cfm(build.get("fan",[]))
+ var airflow_bonus: int = mini(12,maxi(mini(12,fan_count * 2),int(total_airflow_cfm / 25.0)))
  var cooler: Dictionary = build.get("cooler",{})
  var cooler_capacity: int = int(cooler.get("max_tdp",65)) if not cooler.is_empty() else 65
  var cooler_bonus: float = minf(14.0,5.0 + float(cooler_capacity) * 0.035) if not cooler.is_empty() else 0.0
@@ -75,8 +76,8 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
  var paste_quality: float = clampf(float(maintenance.get("paste_quality",1.0)),0.0,1.0)
  var dust_penalty: float = dust_level * 0.12
  var paste_penalty: float = (1.0 - paste_quality) * 15.0
- var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35 + dust_penalty + paste_penalty + (100.0 - cpu_health) * 0.06
- var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65 + dust_penalty + (100.0 - gpu_health) * 0.05
+ var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.42 + dust_penalty + paste_penalty + (100.0 - cpu_health) * 0.06
+ var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.72 + dust_penalty + (100.0 - gpu_health) * 0.05
  var cpu_overclock_risk: bool = cpu_overclock > 10.0
  var gpu_overclock_risk: bool = gpu_overclock > 14.0
  var overclock_unstable: bool = cpu_overclock_risk or gpu_overclock_risk or estimated_cpu_temp > 95.0 or estimated_gpu_temp > 92.0
@@ -114,8 +115,8 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
   fault_details.append("CPU cooling: кулер слабее TDP процессора — выбери модель с запасом по ваттам")
  if fan_count == 0 and cpu_watts + gpu_watts >= 250:
   fault_details.append("Airflow: корпусные вентиляторы не установлены — добавь вентиляторы на вдув и выдув")
- elif fan_count < 2 and cpu_watts + gpu_watts >= 350:
-  fault_details.append("Airflow: мало корпусных вентиляторов — добавь второй вентилятор для баланса потока")
+ elif total_airflow_cfm < 100.0 and cpu_watts + gpu_watts >= 350:
+  fault_details.append("Airflow: суммарный поток ниже 100 CFM — установи более производительные вентиляторы или добавь второй/третий")
  if estimated_cpu_temp >= 80.0:
   fault_details.append("CPU temperature: высокая температура — проверь прижим кулера, термопасту и пыль")
  if estimated_gpu_temp >= 80.0:
@@ -155,6 +156,8 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
   "thermal_throttle_percent":int(round(maxf(cpu_throttle,gpu_throttle) * 100.0)),
   "cooler_capacity_watts":cooler_capacity,
   "case_fan_count":fan_count,
+  "case_airflow_cfm":total_airflow_cfm,
+  "airflow_bonus":airflow_bonus,
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
 
@@ -180,3 +183,14 @@ func _fan_count(fan_data: Variant) -> int:
  if fan_data is Dictionary:
   return 0 if fan_data.is_empty() else 1
  return 0
+
+func _fan_airflow_cfm(fan_data: Variant) -> float:
+ var total := 0.0
+ if fan_data is Dictionary:
+  if not fan_data.is_empty():
+   total = float(fan_data.get("airflow_cfm",58.0))
+ elif fan_data is Array:
+  for fan_item in fan_data:
+   if fan_item is Dictionary:
+    total += float(fan_item.get("airflow_cfm",58.0))
+ return total

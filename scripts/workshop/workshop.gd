@@ -141,7 +141,7 @@ func _build_player() -> void:
  player.add_child(collision)
  camera = Camera3D.new()
  camera.position.y = 1.55
- var quality := str(SaveManager.data.settings.get("quality","medium"))
+ var quality := str(_setting("quality","medium"))
  camera.far = 60.0 if quality == "low" else 100.0 if quality == "medium" else 180.0 if quality == "high" else 260.0
  player.add_child(camera)
  camera.current = true

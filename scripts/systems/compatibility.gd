@@ -88,6 +88,18 @@ func validate(build: Dictionary) -> Dictionary:
    warnings.append("Для этого процессора рекомендуется мощное охлаждение")
   elif not cooler.is_empty() and int(cooler.get("max_tdp",0)) > 0 and int(cpu.get("tdp",0)) > int(cooler.get("max_tdp",0)):
    errors.append("Кулер не рассчитан на теплопакет процессора")
+ if not cooler.is_empty() and not case_item.is_empty():
+  var cooler_type := str(cooler.get("cooler_type","air"))
+  if cooler_type == "aio":
+   var radiator_size := int(cooler.get("radiator_mm",360))
+   var case_radiator_limit := int(case_item.get("max_radiator_mm",360))
+   if radiator_size > case_radiator_limit:
+    errors.append("Радиатор СЖО %d мм не поддерживается корпусом (максимум %d мм)" % [radiator_size,case_radiator_limit])
+  else:
+   var cooler_height := int(cooler.get("height_mm",160))
+   var case_height_limit := int(case_item.get("max_air_cooler_height_mm",170))
+   if cooler_height > case_height_limit:
+    errors.append("Высота кулера %d мм превышает лимит корпуса %d мм" % [cooler_height,case_height_limit])
  var required_watts := int(cpu.get("tdp",65)) + int(gpu.get("tdp",0)) + 250
  var psu_capacity := int(psu.get("wattage",0))
  var psu_load_percent: float = float(required_watts) / float(psu_capacity) * 100.0 if psu_capacity > 0 else 0.0
