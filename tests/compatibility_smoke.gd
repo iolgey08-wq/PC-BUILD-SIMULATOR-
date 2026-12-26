@@ -911,6 +911,10 @@ func _initialize() -> void:
  if not _check(default_cable_routes.get("24pin") == "clean" and default_cable_routes.get("eps") == "clean" and default_cable_routes.get("pcie") == "clean" and default_cable_routes.get("sata") == "clean","New builds should initialize all four power cable routes to a clean default"):
   quit(1)
   return
+ var mobile_joystick_rect: Rect2 = workshop_guard._joystick_touch_rect(Vector2(803,360))
+ if not _check(mobile_joystick_rect.has_point(Vector2(300,160)) and not mobile_joystick_rect.has_point(Vector2(120,220)),"Only touches inside the visible virtual joystick should control player movement; left-side menu taps must not move the player"):
+  quit(1)
+  return
  var cable_start := Vector3(0,0,0)
  var cable_end := Vector3(1,1,1)
  var direct_cable_path: Array = workshop_guard._make_cable_path(cable_start,cable_end,"direct")

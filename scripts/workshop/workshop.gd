@@ -307,10 +307,13 @@ func _input(event: InputEvent) -> void:
   _rotate_view(event.relative)
  elif event is InputEventScreenTouch:
   if event.pressed:
-   var width := get_viewport().get_visible_rect().size.x
-   if event.position.x < width * 0.45:
-    joystick_id = event.index
-    joystick_origin = event.position
+   var viewport_size := get_viewport().get_visible_rect().size
+   if event.position.x < viewport_size.x * 0.45:
+    if _joystick_touch_rect(viewport_size).has_point(event.position):
+     joystick_id = event.index
+     joystick_origin = event.position
+    else:
+     return
    else:
     look_id = event.index
   else:
@@ -323,6 +326,9 @@ func _input(event: InputEvent) -> void:
    move_axis = ((event.position - joystick_origin) / 70.0).limit_length(1.0)
   elif event.index == look_id:
    _rotate_view(event.relative)
+func _joystick_touch_rect(viewport_size: Vector2) -> Rect2:
+ return Rect2(Vector2(245.0,viewport_size.y - 140.0 - 108.0),Vector2(108.0,108.0))
+
 func _rotate_view(relative: Vector2) -> void:
  player.rotate_y(-relative.x * LOOK * look_sensitivity)
  pitch = clampf(pitch - relative.y * LOOK * look_sensitivity,-1.2,1.2)
