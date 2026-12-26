@@ -52,6 +52,22 @@ func _initialize() -> void:
  if not _check(compatibility.validate(flagship_build).compatible,"Flagship AM5, RTX 5080, NVMe and high-capacity PSU configuration should be compatible"):
   quit(1)
   return
+ var memory_capacity_build: Dictionary = build.duplicate(true)
+ memory_capacity_build.motherboard = catalog.get_item("mb_b650")
+ memory_capacity_build.ram = [catalog.get_item("ram_96_ddr5"),catalog.get_item("ram_96_ddr5")]
+ var memory_capacity_result: Dictionary = compatibility.validate(memory_capacity_build)
+ if not _check(not memory_capacity_result.compatible and memory_capacity_result.memory_capacity_gb == 192,"Motherboard memory-capacity limits must reject oversized RAM configurations"):
+  quit(1)
+  return
+ var memory_speed_build: Dictionary = build.duplicate(true)
+ var speed_limited_board: Dictionary = catalog.get_item("mb_b650").duplicate(true)
+ speed_limited_board.max_memory_speed_mhz = 6000
+ memory_speed_build.motherboard = speed_limited_board
+ memory_speed_build.ram = [catalog.get_item("ram_renegade_32")]
+ var memory_speed_result: Dictionary = compatibility.validate(memory_speed_build)
+ if not _check(memory_speed_result.compatible and memory_speed_result.memory_speed_mhz == 7200 and memory_speed_result.warnings.any(func(w): return str(w).contains("сниженной частоте")),"RAM speed above board specification should warn about downclocking without blocking the build"):
+  quit(1)
+  return
  var weak_power_build: Dictionary = flagship_build.duplicate(true)
  weak_power_build.psu = catalog.get_item("psu_550")
  if not _check(not compatibility.validate(weak_power_build).compatible,"A high-end GPU build must reject an undersized power supply"):

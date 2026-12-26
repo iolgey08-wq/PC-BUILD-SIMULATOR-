@@ -14,6 +14,19 @@ func validate(build: Dictionary) -> Dictionary:
  if case_item.is_empty(): errors.append("Не выбран корпус")
  if ram_items.is_empty(): errors.append("Не установлена оперативная память")
  if psu.is_empty(): errors.append("Не установлен блок питания")
+ var installed_memory_gb := 0
+ var installed_memory_speed_mhz := 0
+ for ram_item in ram_items:
+  if ram_item is Dictionary:
+   installed_memory_gb += int(ram_item.get("capacity_gb",0))
+   installed_memory_speed_mhz = maxi(installed_memory_speed_mhz,int(ram_item.get("speed_mhz",0)))
+ if not board.is_empty():
+  var maximum_memory_gb := int(board.get("max_memory_gb",128))
+  var maximum_memory_speed := int(board.get("max_memory_speed_mhz",8000))
+  if installed_memory_gb > maximum_memory_gb:
+   errors.append("Слишком большой объём RAM: установлено %d ГБ, плата поддерживает до %d ГБ" % [installed_memory_gb,maximum_memory_gb])
+  if installed_memory_speed_mhz > maximum_memory_speed:
+   warnings.append("Частота RAM %d МГц выше паспортного лимита платы %d МГц — память может работать на сниженной частоте" % [installed_memory_speed_mhz,maximum_memory_speed])
  var storage_items: Array = _as_component_array(build.get("storage",[]))
  if storage_items.is_empty():
   errors.append("Не установлен накопитель")
@@ -64,7 +77,7 @@ func validate(build: Dictionary) -> Dictionary:
   errors.append("Недостаточная мощность БП: нужно около %d Вт" % required_watts)
  elif psu_capacity > 0 and psu_load_percent > 85.0:
   warnings.append("БП загружен на %.0f%% — рекомендуется запас мощности для пиковых нагрузок" % psu_load_percent)
- return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts,"psu_capacity_watts":psu_capacity,"psu_load_percent":psu_load_percent,"psu_headroom_watts":psu_headroom}
+ return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts,"psu_capacity_watts":psu_capacity,"psu_load_percent":psu_load_percent,"psu_headroom_watts":psu_headroom,"memory_capacity_gb":installed_memory_gb,"memory_speed_mhz":installed_memory_speed_mhz}
 func storage_slot_summary(board: Dictionary, storage_value: Variant) -> String:
  var nvme_count := 0
  var sata_count := 0
