@@ -604,6 +604,11 @@ func _add_component_details(parent: Node3D, category: String) -> void:
    _detail_box(parent,Vector3(0,0.025,0),Vector3(0.62,0.018,0.19),Color(0.16,0.18,0.22))
    _detail_box(parent,Vector3(0,0.045,-0.108),Vector3(0.48,0.008,0.012),Color(0.78,0.62,0.22))
    _detail_box(parent,Vector3(-0.32,0.08,0),Vector3(0.018,0.11,0.2),Color(0.72,0.75,0.8))
+   # Two mounting screws and a discreet anti-sag support rail.
+   _detail_cylinder(parent,Vector3(-0.285,0.09,-0.09),0.012,0.012,Color(0.72,0.75,0.8))
+   _detail_cylinder(parent,Vector3(-0.285,0.09,0.09),0.012,0.012,Color(0.72,0.75,0.8))
+   _detail_box(parent,Vector3(0.12,-0.025,0.12),Vector3(0.035,0.09,0.035),Color(0.22,0.25,0.31))
+   _detail_box(parent,Vector3(0.12,-0.07,0.12),Vector3(0.12,0.018,0.08),Color(0.72,0.75,0.8))
   "cpu":
    _detail_box(parent,Vector3(0,0.04,0),Vector3(0.15,0.018,0.15),Color(0.72,0.76,0.82))
    _detail_box(parent,Vector3(0,0.051,0),Vector3(0.08,0.004,0.08),Color(0.18,0.22,0.29))
