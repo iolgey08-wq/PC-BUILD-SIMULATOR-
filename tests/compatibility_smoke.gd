@@ -38,6 +38,17 @@ func _initialize() -> void:
  if not _check(serviced_thermal.estimated_cpu_temp == clean_thermal.estimated_cpu_temp and serviced_thermal.estimated_gpu_temp == clean_thermal.estimated_gpu_temp,"Cleaning and thermal paste replacement should restore baseline temperatures"):
   quit(1)
   return
+ var clean_hot_build: Dictionary = {"cpu":catalog.get_item("cpu_r9_7950x"),"gpu":catalog.get_item("gpu_rtx4090"),"cooler":{"max_tdp":100},"maintenance":{"dust":0.0,"paste_quality":1.0}}
+ var overheated_build: Dictionary = clean_hot_build.duplicate(true)
+ overheated_build.maintenance = {"dust":100.0,"paste_quality":0.0}
+ var clean_hot_result = benchmark.run_benchmark(clean_hot_build)
+ var overheated_result = benchmark.run_benchmark(overheated_build)
+ if not _check(overheated_result.thermal_throttle_percent > 0,"Critical component temperatures should activate thermal throttling"):
+  quit(1)
+  return
+ if not _check(overheated_result.overall < clean_hot_result.overall,"Thermal throttling should reduce benchmark performance"):
+  quit(1)
+  return
  if not _check(score.estimated_power_watts == compatibility.estimate_power(build) and score.estimated_gpu_temp > 0,"Benchmark power estimate must match PSU sizing and include thermal estimates"):
    quit(1)
    return
