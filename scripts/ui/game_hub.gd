@@ -152,7 +152,7 @@ func show_benchmark(profile: String = "balanced") -> void:
  var r := Benchmark.run_benchmark(GameState.current_build,profile)
  header("ТЕСТ ПРОИЗВОДИТЕЛЬНОСТИ","Профиль: %s • Расчётная нагрузка CPU/GPU" % r.profile_name)
  var info := Label.new()
- info.text = "Общий балл: %d (%s)\\nИгры: %d\\nРабота: %d\\nFPS: %d / %d / %d (1080p / 1440p / 4K)\\nНагрузка CPU/GPU: %d%% / %d%%\\nПотребление компонентов: %d Вт\\nИз розетки: %d Вт • БП: %.0f%% нагрузки\\nЭлектроэнергия: ~€%.2f / мес. (4 ч/день, €0.35/кВт·ч)\\nТемпературы: CPU %d°C • GPU %d°C\\n*Расчётная игровая оценка" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p,r.estimated_fps_1440p,r.estimated_fps_4k,r.cpu_load_percent,r.gpu_load_percent,r.estimated_power_watts,r.wall_power_watts,r.psu_load_percent,r.monthly_energy_cost,r.estimated_cpu_temp,r.estimated_gpu_temp]
+ info.text = "Общий балл: %d (%s)\nИгры: %d\nРабота: %d\nFPS: %d / %d / %d (1080p / 1440p / 4K)\nНагрузка CPU/GPU: %d%% / %d%%\nПотребление компонентов: %d Вт\nИз розетки: %d Вт • БП: %.0f%% нагрузки\nЭлектроэнергия: ~€%.2f / мес. (4 ч/день, €0.35/кВт·ч)\nТемпературы: CPU %d°C • GPU %d°C\n*Расчётная игровая оценка" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p,r.estimated_fps_1440p,r.estimated_fps_4k,r.cpu_load_percent,r.gpu_load_percent,r.estimated_power_watts,r.wall_power_watts,r.psu_load_percent,r.monthly_energy_cost,r.estimated_cpu_temp,r.estimated_gpu_temp]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  panel.add_child(info)
  button("ИГРОВОЙ ПРОФИЛЬ",func(): show_benchmark("gaming"))

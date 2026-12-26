@@ -137,7 +137,7 @@ const ITEMS := [
  {"id":"mouse_deathadder_v3","name":"Razer DeathAdder V3 Pro","brand":"Razer","category":"mouse","price":145},
  {"id":"mouse_gpro2","name":"Logitech G PRO 2 LIGHTSPEED","brand":"Logitech","category":"mouse","price":130},
  {"id":"desk_electric","name":"Регулируемый электрический стол мастерской","brand":"Workshop","category":"furniture","price":390},
- {"id":"chair_ergonomic","name":"Профессиональное эргономичное кресло","brand":"Workshop","category":"furniture","price":340}
+ {"id":"chair_ergonomic","name":"Профессиональное эргономичное кресло","brand":"Workshop","category":"furniture","price":340},
  {"id":"cpu_i5_12600kf","name":"Intel Core i5-12600KF","brand":"Intel","category":"cpu","socket":"LGA1700","ram":"DDR5","tdp":125,"price":205,"performance":10300},
  {"id":"cpu_i9_12900k","name":"Intel Core i9-12900K","brand":"Intel","category":"cpu","socket":"LGA1700","ram":"DDR5","tdp":125,"price":315,"performance":14500},
  {"id":"cpu_i5_14600kf","name":"Intel Core i5-14600KF","brand":"Intel","category":"cpu","socket":"LGA1700","ram":"DDR5","tdp":125,"price":295,"performance":12800},

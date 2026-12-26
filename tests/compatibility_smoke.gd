@@ -79,16 +79,20 @@ func _initialize() -> void:
   quit(1)
   return
  save_manager.free()
- var game_profile := benchmark.run_benchmark(build,"gaming")
- var render_profile := benchmark.run_benchmark(build,"render")
- var stress_profile := benchmark.run_benchmark(build,"stress")
+ var game_profile: Dictionary = benchmark.run_benchmark(build,"gaming")
+ var render_profile: Dictionary = benchmark.run_benchmark(build,"render")
+ var stress_profile: Dictionary = benchmark.run_benchmark(build,"stress")
  if not _check(game_profile.profile == "gaming" and game_profile.gaming > render_profile.gaming,"Gaming profile should prioritize graphics performance"):
   quit(1)
   return
  if not _check(render_profile.profile_name == "Рендеринг" and render_profile.productivity > game_profile.productivity,"Rendering profile should prioritize productivity workload"):
   quit(1)
   return
- var balanced_profile := benchmark.run_benchmark(build,"balanced")
+ var balanced_profile: Dictionary = benchmark.run_benchmark(build,"balanced")
+ var invalid_profile: Dictionary = benchmark.run_benchmark(build,"not_a_profile")
+ if not _check(invalid_profile.profile == "balanced","Unknown benchmark profiles should safely fall back to balanced mode"):
+  quit(1)
+  return
  if not _check(stress_profile.estimated_power_watts > balanced_profile.estimated_power_watts and stress_profile.estimated_cpu_temp > balanced_profile.estimated_cpu_temp and stress_profile.estimated_gpu_temp > balanced_profile.estimated_gpu_temp,"Stress profile should increase system load, power draw and component temperatures"):
   quit(1)
   return
