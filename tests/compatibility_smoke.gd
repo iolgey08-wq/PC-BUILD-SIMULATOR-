@@ -43,7 +43,7 @@ func _initialize() -> void:
  save_manager.data.five_star_orders = 5
  save_manager.data.maintenance_orders_completed = 10
  var earned_achievements: Array[Dictionary] = save_manager.update_career_achievements()
- if not _check(earned_achievements.size() == SaveManagerScript.CAREER_ACHIEVEMENTS.size() if false else earned_achievements.size() == 6,"Career statistics should unlock all six milestone achievements"):
+ if not _check(earned_achievements.size() == 6,"Career statistics should unlock all six milestone achievements"):
   quit(1)
   return
  if not _check(int(save_manager.data.achievement_rewards_earned) == 3300 and int(save_manager.data.money) == 5800,"Achievement rewards should be paid once and tracked separately"):
