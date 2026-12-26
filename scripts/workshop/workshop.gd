@@ -293,7 +293,7 @@ func _install_held() -> void:
   held = null
   toast.emit("Мебель размещена в мастерской")
   return
- if not slots.has(category):
+ if not slots.has(category) and category != "case":
   toast.emit("Эта вещь пока не устанавливается в корпус")
   return
  var candidate: Dictionary = GameState.current_build.duplicate(true)
