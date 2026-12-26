@@ -15,6 +15,10 @@ const ORDER_TEMPLATES := [
 func new_build() -> void:
  current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[],"cable_routes":{"24pin":"clean","eps":"clean","pcie":"clean","sata":"clean"},"maintenance":{"dust":0.0,"paste_quality":1.0}}
  active_order = {}
+
+func prepare_build_order(order: Dictionary) -> void:
+ new_build()
+ active_order = order.duplicate(true)
 const MAINTENANCE_ORDERS := [
  {"title":"Срочная очистка игрового ПК","task":"clean_dust","description":"Клиент жалуется на перегрев из-за пыли. Очисти систему охлаждения.","reward":140},
  {"title":"Обслуживание системы охлаждения","task":"replace_paste","description":"Температуры процессора выросли. Замени термопасту.","reward":165},

@@ -47,7 +47,7 @@ func _merge_defaults() -> void:
   data.active_build = {}
  if not (data.get("active_order") is Dictionary):
   data.active_order = {}
- if not ["free","sandbox","orders","career"].has(str(data.get("active_mode","free"))):
+ if not ["free","sandbox","orders","career","benchmark"].has(str(data.get("active_mode","free"))):
   data.active_mode = "free"
 
 func load_game() -> void:

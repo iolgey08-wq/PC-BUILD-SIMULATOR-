@@ -35,6 +35,11 @@ func _initialize() -> void:
  if not _check(str(save_manager_fixture.data.active_mode) == "career","Career workshop sessions should remain resumable after a save migration"):
   quit(1)
   return
+ save_manager_fixture.data.active_mode = "benchmark"
+ save_manager_fixture._merge_defaults()
+ if not _check(str(save_manager_fixture.data.active_mode) == "benchmark","Benchmark workshop sessions should remain resumable after a save migration"):
+  quit(1)
+  return
  var compatibility = load("res://scripts/systems/compatibility.gd").new()
  var catalog = load("res://scripts/data/catalog.gd").new()
  var benchmark = load("res://scripts/systems/benchmark.gd").new()
@@ -627,6 +632,12 @@ func _initialize() -> void:
  game_state.active_order = {"type":"build","title":"Temporary order"}
  game_state.new_build()
  if not _check(game_state.active_order.is_empty(),"Starting a fresh workshop build should clear any previous active customer order"):
+  quit(1)
+  return
+ game_state.current_build["cpu"] = catalog.get_item("cpu_i5_12400f")
+ var accepted_build_order: Dictionary = {"type":"build","title":"Test customer build","budget":1200}
+ game_state.prepare_build_order(accepted_build_order)
+ if not _check(str(game_state.active_order.get("title","")) == "Test customer build" and game_state.current_build.get("cpu",{}).is_empty(),"Accepting a build contract should clear old PC parts while preserving the newly accepted customer order"):
   quit(1)
   return
  var career_profiles: Dictionary = {}

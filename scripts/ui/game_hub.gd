@@ -155,7 +155,9 @@ func accept_active_order() -> void:
   GameState.prepare_maintenance_build()
   start_workshop("orders",true)
  else:
-  start_workshop("orders")
+  var accepted_order: Dictionary = GameState.active_order.duplicate(true)
+  GameState.prepare_build_order(accepted_order)
+  start_workshop("orders",true)
 
 func show_benchmark(profile: String = "balanced") -> void:
  var r := Benchmark.run_benchmark(GameState.current_build,profile)
