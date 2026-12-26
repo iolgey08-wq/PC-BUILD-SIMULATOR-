@@ -673,11 +673,15 @@ func _show_repair_menu(message: Label) -> void:
 
 func _show_bios_popup() -> void:
  var result: Dictionary = GameState.post_diagnostics(GameState.current_build)
+ var viewport_size := get_viewport().get_visible_rect().size
+ var popup_width := maxi(280,mini(400,int(viewport_size.x) - 24))
+ var popup_height := maxi(260,mini(330,int(viewport_size.y) - 24))
+ var popup_size := Vector2i(popup_width,popup_height)
  var popup := PopupPanel.new()
  popup.name = "BiosPostDiagnostics"
  overlay.add_child(popup)
  var content := VBoxContainer.new()
- content.custom_minimum_size = Vector2(360,390)
+ content.custom_minimum_size = Vector2(popup_width - 24,popup_height - 24)
  content.add_theme_constant_override("separation",7)
  popup.add_child(content)
  var title := Label.new()
@@ -690,7 +694,7 @@ func _show_bios_popup() -> void:
  summary.add_theme_color_override("font_color",Color(0.35,0.95,0.65) if bool(result.can_boot) else Color(1.0,0.38,0.35))
  content.add_child(summary)
  var scroll := ScrollContainer.new()
- scroll.custom_minimum_size = Vector2(350,285)
+ scroll.custom_minimum_size = Vector2(popup_width - 34,maxi(100,popup_height - 115))
  scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
  content.add_child(scroll)
  var rows := VBoxContainer.new()
@@ -709,7 +713,7 @@ func _show_bios_popup() -> void:
  close.text = "ЗАКРЫТЬ"
  close.pressed.connect(func(): popup.queue_free())
  content.add_child(close)
- popup.popup_centered(Vector2i(400,470))
+ popup.popup_centered(popup_size)
 
 func _repair_selected_component(category: String,popup: PopupPanel,message: Label) -> void:
  world.repair_component(category)

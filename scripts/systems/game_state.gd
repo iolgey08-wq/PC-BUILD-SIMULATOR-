@@ -329,7 +329,14 @@ func post_diagnostics(build: Dictionary) -> Dictionary:
  var storage_present := _post_component_present(build.get("storage",[]))
  checks.append({"name":"Накопитель","passed":storage_present,"blocking":false,"detail":"Устройство найдено" if storage_present else "Нет загрузочного устройства — BIOS доступен, ОС не загрузится"})
  var compatibility_result: Dictionary = Compatibility.validate(build)
- checks.append({"name":"Совместимость","passed":bool(compatibility_result.get("compatible",false)),"blocking":true,"detail":"Все аппаратные проверки пройдены" if bool(compatibility_result.get("compatible",false)) else "; ".join(compatibility_result.get("errors",[]))})
+ var compatibility_ok := bool(compatibility_result.get("compatible",false))
+ var compatibility_detail := "Все аппаратные проверки пройдены"
+ if not compatibility_ok:
+  var compatibility_errors := PackedStringArray()
+  for error in compatibility_result.get("errors",[]):
+   compatibility_errors.append(str(error))
+  compatibility_detail = "; ".join(compatibility_errors)
+ checks.append({"name":"Совместимость","passed":compatibility_ok,"blocking":true,"detail":compatibility_detail})
  var benchmark_result: Dictionary = Benchmark.run_benchmark(build)
  var psu_value: Variant = build.get("psu",{})
  var psu_wattage := int(psu_value.get("wattage",0)) if psu_value is Dictionary else 0
