@@ -1,4 +1,5 @@
 extends Node
+
 func run_benchmark(build: Dictionary) -> Dictionary:
  var cpu: Dictionary = build.get("cpu",{})
  var gpu: Dictionary = build.get("gpu",{})
@@ -15,6 +16,14 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var cpu_watts := int(cpu.get("tdp",0))
  var gpu_watts := int(gpu.get("tdp",0))
  var estimated_power := cpu_watts + gpu_watts + 100
+ var fan_count := _fan_count(build.get("fan",{}))
+ var airflow_bonus := min(8,fan_count * 2)
+ var cooler: Dictionary = build.get("cooler",{})
+ var cooler_capacity := int(cooler.get("max_tdp",65)) if not cooler.is_empty() else 65
+ var cooler_bonus := min(14.0,5.0 + float(cooler_capacity) * 0.035) if not cooler.is_empty() else 0.0
+ var cpu_thermal_overload := max(0,cpu_watts - cooler_capacity)
+ var estimated_cpu_temp := 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35
+ var estimated_gpu_temp := 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65
  return {
   "gaming":gaming,
   "productivity":productivity,
@@ -23,7 +32,14 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "estimated_fps_1440p":int(fps * 0.68),
   "estimated_fps_4k":int(fps * 0.42),
   "estimated_power_watts":estimated_power,
-  "estimated_cpu_temp":45 + int(cpu_watts / 8),
-  "estimated_gpu_temp":40 + int(gpu_watts / 15),
+  "estimated_cpu_temp":clampi(int(round(estimated_cpu_temp)),35,105),
+  "estimated_gpu_temp":clampi(int(round(estimated_gpu_temp)),35,100),
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
+
+func _fan_count(fan_data: Variant) -> int:
+ if fan_data is Array:
+  return fan_data.size()
+ if fan_data is Dictionary:
+  return 0 if fan_data.is_empty() else 1
+ return 0
