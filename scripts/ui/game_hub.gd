@@ -310,7 +310,7 @@ func show_tutorial(parent: Control) -> void:
  title.add_theme_color_override("font_color",Color(0.3,0.88,1))
  content.add_child(title)
  var instructions := Label.new()
- instructions.text = "1. Левый джойстик — ходьба.\n2. Проводи пальцем справа — вращай камеру.\n3. Наведи прицел на деталь и нажми «ВЗЯТЬ / УСТАНОВИТЬ».\n4. С деталью в руках нажми эту кнопку у корпуса, чтобы установить её.\n5. Проверяй совместимость кнопкой «ПРОВЕРИТЬ СБОРКУ»."
+ instructions.text = "1. Левый джойстик — ходьба.\n2. Проводи пальцем справа — вращай камеру.\n3. Наведи прицел на деталь и нажми «ВЗЯТЬ / УСТАНОВИТЬ».\n4. С деталью в руках нажми эту кнопку у корпуса, чтобы установить её.\n5. Чтобы снять деталь, наведи прицел на установленный компонент и нажми кнопку — он вернётся на стол.\n6. Проверяй совместимость кнопкой «ПРОВЕРИТЬ СБОРКУ»."
  instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  instructions.add_theme_color_override("font_color",Color(0.9,0.94,1))
  content.add_child(instructions)
