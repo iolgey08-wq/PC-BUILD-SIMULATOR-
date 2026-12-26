@@ -63,7 +63,7 @@ func _build_room() -> void:
 func _build_case_visual() -> void:
  for child in case_root.get_children():
   if child.name == "CaseShell":
-   child.queue_free()
+   child.free()
  var shell := Node3D.new()
  shell.name = "CaseShell"
  case_root.add_child(shell)
