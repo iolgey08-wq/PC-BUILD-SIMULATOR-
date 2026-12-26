@@ -111,6 +111,14 @@ func _initialize() -> void:
  if not _check(catalog.all_items().size() == 270 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300 and catalog.get_item("cpu_ultra9_285k").socket == "LGA1851","Expanded catalogue should include the new flagship hardware specifications and Intel LGA1851 platform"):
   quit(1)
   return
+ var named_build: Dictionary = expanded_am5_build.duplicate(true)
+ named_build["_meta"] = {"name":"Test AM5 build","saved_at":"2026-12-26T00:00:00"}
+ var named_build_compatibility: Dictionary = compatibility.validate(named_build)
+ var plain_build_benchmark: Dictionary = benchmark.run_benchmark(expanded_am5_build)
+ var named_build_benchmark: Dictionary = benchmark.run_benchmark(named_build)
+ if not _check(named_build_compatibility.compatible and int(named_build_benchmark.overall) == int(plain_build_benchmark.overall),"Saved build names and timestamps must not affect compatibility or benchmark results"):
+  quit(1)
+  return
  var storage_metrics_build: Dictionary = {"storage":[catalog.get_item("ssd_1tb"),catalog.get_item("hdd_4tb")]}
  var storage_metrics_result: Dictionary = benchmark.run_benchmark(storage_metrics_build)
  if not _check(int(storage_metrics_result.storage_capacity_gb) == 5000 and int(storage_metrics_result.storage_read_mbps) == 5000 and int(storage_metrics_result.storage_write_mbps) == 4200 and int(storage_metrics_result.storage_devices) == 2,"Benchmark should report combined storage capacity and the fastest installed sequential read/write speeds"):

@@ -713,11 +713,46 @@ func submit_order(message: Label) -> void:
   message.text += "\n🏆 ДОСТИЖЕНИЕ: %s • +€%d" % [str(achievement.get("title","")),int(achievement.get("reward",0))]
 
 func save_current_build() -> void:
- SaveManager.data.builds.append(GameState.current_build.duplicate(true))
- SaveManager.save_game()
+ var popup := PopupPanel.new()
+ popup.title = "СОХРАНИТЬ СБОРКУ"
+ var content := VBoxContainer.new()
+ content.custom_minimum_size = Vector2(280,125)
+ content.add_theme_constant_override("separation",8)
+ popup.add_child(content)
+ var prompt := Label.new()
+ prompt.text = "Название конфигурации:"
+ content.add_child(prompt)
+ var name_input := LineEdit.new()
+ name_input.text = "Сборка %d" % (SaveManager.data.builds.size() + 1)
+ name_input.placeholder_text = "Например, 1440p Gaming"
+ content.add_child(name_input)
+ var actions := HBoxContainer.new()
+ content.add_child(actions)
+ var save_button := Button.new()
+ save_button.text = "СОХРАНИТЬ"
+ save_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ save_button.pressed.connect(func():
+  var build_name := name_input.text.strip_edges()
+  if build_name.is_empty():
+   build_name = "Сборка %d" % (SaveManager.data.builds.size() + 1)
+  var saved_build: Dictionary = GameState.current_build.duplicate(true)
+  saved_build["_meta"] = {"name":build_name,"saved_at":Time.get_datetime_string_from_system()}
+  SaveManager.data.builds.append(saved_build)
+  SaveManager.save_game()
+  popup.queue_free()
+ )
+ actions.add_child(save_button)
+ var cancel_button := Button.new()
+ cancel_button.text = "ОТМЕНА"
+ cancel_button.pressed.connect(func(): popup.queue_free())
+ actions.add_child(cancel_button)
+ add_child(popup)
+ popup.popup_centered(Vector2i(320,165))
 
 func show_saved_builds() -> void:
  header("МОИ СОБРАННЫЕ ПК","Сохранённых конфигураций: %d" % SaveManager.data.builds.size())
+ if SaveManager.data.builds.size() > 1:
+  button("СРАВНИТЬ ВСЕ СБОРКИ",show_build_comparison)
  if SaveManager.data.builds.is_empty():
   var empty := Label.new()
   empty.text = "Сохрани сборку в мастерской, чтобы она появилась здесь."
@@ -731,17 +766,23 @@ func show_saved_builds() -> void:
   scroll.add_child(list)
   for index in range(SaveManager.data.builds.size()):
    var build: Dictionary = SaveManager.data.builds[index]
+   var metadata: Dictionary = build.get("_meta",{})
+   var build_name := str(metadata.get("name","Сборка %d" % (index + 1)))
    var count := 0
-   for value in build.values():
+   for key in build:
+    if str(key) == "_meta":
+     continue
+    var value = build[key]
     if value is Dictionary and not value.is_empty():
      count += 1
     elif value is Array:
      count += value.size()
+   var benchmark_result: Dictionary = Benchmark.run_benchmark(build)
    var row := HBoxContainer.new()
    row.add_theme_constant_override("separation",6)
    list.add_child(row)
    var b := Button.new()
-   b.text = "Сборка %d • %d деталей" % [index + 1,count]
+   b.text = "%s • %d деталей • %d баллов" % [build_name,count,benchmark_result.overall]
    b.custom_minimum_size = Vector2(225,44)
    b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
    b.pressed.connect(func(): load_saved_build(index))
@@ -752,6 +793,33 @@ func show_saved_builds() -> void:
    remove.pressed.connect(func(): delete_saved_build(index))
    row.add_child(remove)
  button("НАЗАД",show_home)
+
+func show_build_comparison() -> void:
+ header("СРАВНЕНИЕ СОХРАНЁННЫХ ПК","Сравнение игровых и рабочих показателей")
+ var comparisons: Array[Dictionary] = []
+ for index in range(SaveManager.data.builds.size()):
+  var build: Dictionary = SaveManager.data.builds[index]
+  var metadata: Dictionary = build.get("_meta",{})
+  var build_name := str(metadata.get("name","Сборка %d" % (index + 1)))
+  comparisons.append({"index":index,"name":build_name,"result":Benchmark.run_benchmark(build)})
+ comparisons.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+  return int(a.get("result",{}).get("overall",0)) > int(b.get("result",{}).get("overall",0))
+ )
+ var scroll := ScrollContainer.new()
+ scroll.custom_minimum_size = Vector2(310,340)
+ panel.add_child(scroll)
+ var list := VBoxContainer.new()
+ scroll.add_child(list)
+ for comparison in comparisons:
+  var result: Dictionary = comparison.get("result",{})
+  var entry := Label.new()
+  entry.text = "%s\nОБЩИЙ %d • ИГРЫ %d • РАБОТА %d\nFPS 1440p/4K: %d/%d • CPU/GPU: %d/%d°C • %d Вт" % [str(comparison.get("name","Сборка")),int(result.get("overall",0)),int(result.get("gaming",0)),int(result.get("productivity",0)),int(result.get("estimated_fps_1440p",0)),int(result.get("estimated_fps_4k",0)),int(result.get("estimated_cpu_temp",0)),int(result.get("estimated_gpu_temp",0)),int(result.get("estimated_power_watts",0))]
+  entry.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  entry.custom_minimum_size = Vector2(290,78)
+  list.add_child(entry)
+ if not comparisons.is_empty():
+  button("ЗАГРУЗИТЬ ЛУЧШУЮ СБОРКУ",func(): load_saved_build(int(comparisons[0].get("index",0))))
+ button("НАЗАД",show_saved_builds)
 
 func delete_saved_build(index: int) -> void:
  if index < 0 or index >= SaveManager.data.builds.size():
