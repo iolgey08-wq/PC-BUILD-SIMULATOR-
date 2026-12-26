@@ -248,7 +248,7 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  var order_progress: Label
  if mode == "orders" and str(GameState.active_order.get("type","build")) == "maintenance":
   order_progress = Label.new()
-  order_progress.text = str(GameState.active_order.get("description","")) + "\\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
+  order_progress.text = str(GameState.active_order.get("description","")) + "\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
   order_progress.add_theme_color_override("font_color",Color(0.45,0.9,1))
   order_progress.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
   order_progress.custom_minimum_size = Vector2(280,44)
@@ -334,7 +334,7 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  world.build_changed.connect(func():
   status.text = "УСТАНОВЛЕНО: %d деталей" % installed_count()
   if is_instance_valid(order_progress) and str(GameState.active_order.get("type","build")) == "maintenance":
-   order_progress.text = str(GameState.active_order.get("description","")) + "\\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
+   order_progress.text = str(GameState.active_order.get("description","")) + "\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
  )
 
 
