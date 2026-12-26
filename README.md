@@ -17,7 +17,7 @@ Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 - Procedurally generated workshop, workbench, chassis and component placeholders. GPU placeholders now include triple-fan shrouds and fan blades; CPU visuals include contact pads, RAM has RGB heat spreaders, CPU coolers have fin stacks and heat pipes, and PSU fans have vent details. The PC chassis now has a detailed tempered-glass side, fasteners, three RGB intake fans, front ventilation grille, top vents, I/O accent and feet.
 - Data-driven catalogue with 139 distinct, validated hardware and workshop products across CPUs, motherboards, GPUs, RAM, SSDs, PSUs, cases, coolers, fans, monitors, keyboard, mouse and furniture.
 - Compatibility checks for CPU socket and memory controller, RAM generation, GPU clearance, motherboard/case form factor and PSU wattage, with automated smoke tests.
-- Benchmark reports include cooling capacity and installed case-fan count alongside estimated temperatures and throttling, and tests cover missing/weak cooling recommendations.
+- Benchmark includes balanced, gaming, rendering and CPU+GPU stress profiles. Each profile changes component load, estimated power draw and thermal output; the UI exposes all four modes. Tests compare profile-specific performance, power and temperatures.
 - Career hub, free build, client order flow, sandbox, shop, inventory and benchmark screens.
 - Local JSON save data for money, XP, level, purchased inventory, settings and saved PC builds. Camera sensitivity, optional FPS counter and RGB hue are configurable.
 - GitHub Actions workflow currently runs headless project and compatibility validation; APK export is intentionally deferred until the game is feature-complete.
