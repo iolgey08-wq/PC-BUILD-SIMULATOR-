@@ -38,6 +38,18 @@ func _initialize() -> void:
  if not _check(serviced_thermal.estimated_cpu_temp == clean_thermal.estimated_cpu_temp and serviced_thermal.estimated_gpu_temp == clean_thermal.estimated_gpu_temp,"Cleaning and thermal paste replacement should restore baseline temperatures"):
   quit(1)
   return
+ var healthy_build: Dictionary = build.duplicate(true)
+ healthy_build.maintenance = {"dust":0.0,"paste_quality":1.0,"health":{"cpu":100.0,"gpu":100.0,"storage":100.0}}
+ var worn_build: Dictionary = healthy_build.duplicate(true)
+ worn_build.maintenance = {"dust":0.0,"paste_quality":1.0,"health":{"cpu":55.0,"gpu":55.0,"storage":55.0}}
+ var healthy_score = benchmark.run_benchmark(healthy_build)
+ var worn_score = benchmark.run_benchmark(worn_build)
+ if not _check(worn_score.overall < healthy_score.overall,"Component wear should reduce benchmark performance"):
+  quit(1)
+  return
+ if not _check(worn_score.damaged_components.size() == 3,"Diagnostics should identify worn CPU, GPU and storage"):
+  quit(1)
+  return
  var clean_hot_build: Dictionary = {"cpu":catalog.get_item("cpu_r9_7950x"),"gpu":catalog.get_item("gpu_rtx4090"),"cooler":{"max_tdp":100},"maintenance":{"dust":0.0,"paste_quality":1.0}}
  var overheated_build: Dictionary = clean_hot_build.duplicate(true)
  overheated_build.maintenance = {"dust":100.0,"paste_quality":0.0}
