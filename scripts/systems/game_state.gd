@@ -3,9 +3,14 @@ var current_mode := "menu"
 var current_build: Dictionary = {}
 var active_order: Dictionary = {}
 const ORDER_TEMPLATES := [
- {"title":"Игровой ПК для Full HD","budget":950,"minimum_score":5500,"required":["cpu","gpu","motherboard","ram","storage","psu","case"]},
- {"title":"Компактная рабочая станция","budget":1200,"minimum_score":5200,"required":["cpu","motherboard","ram","storage","psu","case"]},
- {"title":"Мощный игровой компьютер","budget":1900,"minimum_score":9000,"required":["cpu","gpu","motherboard","ram","storage","psu","case"]}
+ {"title":"Игровой ПК для Full HD","budget":950,"minimum_score":5500,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case"]},
+ {"title":"Компактная рабочая станция","budget":1200,"minimum_score":5200,"benchmark_profile":"rendering","required":["cpu","motherboard","ram","storage","psu","case"]},
+ {"title":"Мощный игровой компьютер","budget":1900,"minimum_score":9000,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case"]},
+ {"title":"Киберспортивный ПК для высокой частоты кадров","budget":1250,"minimum_score":7800,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
+ {"title":"Станция для 3D-рендеринга","budget":2600,"minimum_score":14500,"benchmark_profile":"rendering","required":["cpu","motherboard","ram","storage","psu","case","cooler"]},
+ {"title":"Игровая система для 1440p","budget":1750,"minimum_score":11800,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
+ {"title":"Флагманская игровая сборка 4K","budget":3200,"minimum_score":21000,"benchmark_profile":"stress","required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
+ {"title":"Тихий домашний компьютер","budget":1050,"minimum_score":4300,"benchmark_profile":"balanced","required":["cpu","motherboard","ram","storage","psu","case","cooler"]}
 ]
 func new_build() -> void:
  current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[],"maintenance":{"dust":0.0,"paste_quality":1.0}}
@@ -145,6 +150,17 @@ func maintenance_customer_symptom(task: String, severity: String) -> String:
   "repair_gpu": return tone + "в играх появились просадки и артефакты изображения."
   "repair_storage": return tone + "загрузка системы стала долгой, файлы открываются с задержкой."
  return "Клиент просит провести полную диагностику компьютера."
+
+func order_benchmark_profile(order: Dictionary) -> String:
+ var profile := str(order.get("benchmark_profile","balanced"))
+ return profile if ["balanced","gaming","rendering","stress"].has(profile) else "balanced"
+
+func order_benchmark_profile_label(order: Dictionary) -> String:
+ match order_benchmark_profile(order):
+  "gaming": return "ИГРОВОЙ • УПОР НА GPU"
+  "rendering": return "РЕНДЕРИНГ • УПОР НА CPU"
+  "stress": return "СТРЕСС-ТЕСТ • МАКСИМАЛЬНАЯ НАГРУЗКА"
+  _: return "СБАЛАНСИРОВАННЫЙ"
 
 func generate_order() -> Dictionary:
  if randf() < 0.35:

@@ -130,7 +130,7 @@ func show_orders() -> void:
  if str(order.get("type","build")) == "maintenance":
   info.text = "%s\n\nЖалоба клиента: «%s»\n\nСложность: %s\nКонфигурация: %s\nНаграда: €%d\nТип: обслуживание готового компьютера\n\nТребование: %s" % [str(order.get("description","")),str(order.get("customer_symptom","")),str(order.get("severity_label","СТАНДАРТНАЯ")),str(order.get("hardware_profile_label","Intel • DDR4")),int(order.get("reward",0)),str(order.get("task","")).to_upper()]
  else:
-  info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,", ".join(order.required)]
+  info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nПрофиль тестирования: %s\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,GameState.order_benchmark_profile_label(order),", ".join(order.required)]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  panel.add_child(info)
@@ -156,7 +156,7 @@ func show_benchmark(profile: String = "balanced") -> void:
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  panel.add_child(info)
  button("ИГРОВОЙ ПРОФИЛЬ",func(): show_benchmark("gaming"))
- button("РЕНДЕРИНГ / РАБОЧИЕ ЗАДАЧИ",func(): show_benchmark("render"))
+ button("РЕНДЕРИНГ / РАБОЧИЕ ЗАДАЧИ",func(): show_benchmark("rendering"))
  button("СТРЕСС-ТЕСТ CPU + GPU",func(): show_benchmark("stress"))
  button("СБАЛАНСИРОВАННЫЙ ТЕСТ",func(): show_benchmark("balanced"))
  button("РАЗГОН CPU / GPU",show_overclock)
@@ -614,7 +614,8 @@ func submit_order(message: Label) -> void:
  if not compatibility.compatible:
   message.text = "Сборка несовместима: " + "; ".join(compatibility.errors)
   return
- var result := Benchmark.run_benchmark(GameState.current_build)
+ var order_profile := GameState.order_benchmark_profile(GameState.active_order)
+ var result := Benchmark.run_benchmark(GameState.current_build,order_profile)
  if int(result.overall) < int(GameState.active_order.get("minimum_score",0)):
   message.text = "Мало производительности: %d / %d" % [result.overall,GameState.active_order.minimum_score]
   return

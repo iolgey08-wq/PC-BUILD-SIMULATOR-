@@ -468,6 +468,19 @@ func _initialize() -> void:
   return
  var game_state = load("res://scripts/systems/game_state.gd").new()
  game_state.new_build()
+ var career_profiles: Dictionary = {}
+ for order_template in game_state.ORDER_TEMPLATES:
+  var selected_profile: String = game_state.order_benchmark_profile(order_template)
+  career_profiles[selected_profile] = true
+  if not _check(not game_state.order_benchmark_profile_label(order_template).is_empty(),"Every generated career contract should explain its benchmark workload"):
+   quit(1)
+   return
+ if not _check(game_state.ORDER_TEMPLATES.size() >= 8 and career_profiles.has("gaming") and career_profiles.has("rendering") and career_profiles.has("balanced") and career_profiles.has("stress"),"Career should offer varied contracts with gaming, rendering, balanced and stress-test workloads"):
+  quit(1)
+  return
+ if not _check(game_state.order_benchmark_profile({"benchmark_profile":"unknown"}) == "balanced","Unknown contract benchmark profiles must safely fall back to balanced"):
+  quit(1)
+  return
  game_state.active_order = {"required":["cpu","motherboard"]}
  if not _check(not game_state.build_complete_for_order(),"Empty build must not pass an order"):
    quit(1)
