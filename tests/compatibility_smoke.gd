@@ -88,8 +88,6 @@ func _initialize() -> void:
   quit(1)
   return
  build.storage = catalog.get_item("ssd_1tb")
-  quit(1)
-  return
  build.cpu = catalog.get_item("cpu_r5_5600")
  build.motherboard = catalog.get_item("mb_b550")
  build.ram = catalog.get_item("ram_16_ddr4")
