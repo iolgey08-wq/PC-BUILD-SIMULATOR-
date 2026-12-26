@@ -59,6 +59,14 @@ func _initialize() -> void:
  if not _check(not compatibility.validate(build).compatible,"Expected more than four storage drives to fail"):
   quit(1)
   return
+ build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb"),catalog.get_item("ssd_500gb"),catalog.get_item("hdd_4tb")]
+ if not _check(not compatibility.validate(build).compatible,"Expected three NVMe drives to exceed two M.2 slots"):
+  quit(1)
+  return
+ build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb"),catalog.get_item("hdd_4tb")]
+ if not _check(compatibility.validate(build).compatible,"Expected two NVMe drives and one SATA drive to pass"):
+  quit(1)
+  return
  build.storage = catalog.get_item("ssd_1tb")
  var one_drive_score = benchmark.run_benchmark(build).productivity
  build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb")]
