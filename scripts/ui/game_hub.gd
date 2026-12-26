@@ -280,7 +280,7 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  repair_button.text = "ДИАГНОСТИКА / РЕМОНТ"
  repair_button.position = Vector2(18,466)
  repair_button.custom_minimum_size = Vector2(225,44)
- repair_button.pressed.connect(func(): world.repair_components())
+ repair_button.pressed.connect(func(): _show_repair_menu(message))
  overlay.add_child(repair_button)
  var report := Button.new()
  report.text = "ПРОВЕРИТЬ СБОРКУ"
@@ -357,6 +357,50 @@ func installed_count() -> int:
   elif value is Array:
    count += value.size()
  return count
+
+func _show_repair_menu(message: Label) -> void:
+ var popup := PopupPanel.new()
+ popup.name = "ComponentRepairMenu"
+ overlay.add_child(popup)
+ var content := VBoxContainer.new()
+ content.custom_minimum_size = Vector2(300,220)
+ content.add_theme_constant_override("separation",8)
+ popup.add_child(content)
+ var title := Label.new()
+ title.text = "ДИАГНОСТИКА И РЕМОНТ"
+ title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ content.add_child(title)
+ var options: Array[Dictionary] = world.get_repair_options()
+ if options.is_empty():
+  var empty := Label.new()
+  empty.text = "Установленные компоненты не найдены."
+  content.add_child(empty)
+ else:
+  for option in options:
+   var category := str(option.get("category",""))
+   var condition := int(round(float(option.get("health",100.0))))
+   var cost := int(option.get("cost",0))
+   var row := HBoxContainer.new()
+   content.add_child(row)
+   var status := Label.new()
+   status.text = "%s • %d%%" % [category.to_upper(),condition]
+   status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+   row.add_child(status)
+   var repair := Button.new()
+   repair.text = "РЕМОНТ €%d" % cost if condition < 100 else "ИСПРАВЕН"
+   repair.disabled = condition >= 100
+   repair.pressed.connect(func(): _repair_selected_component(category,popup,message))
+   row.add_child(repair)
+ var close := Button.new()
+ close.text = "ЗАКРЫТЬ"
+ close.pressed.connect(func(): popup.queue_free())
+ content.add_child(close)
+ popup.popup_centered(Vector2i(340,280))
+
+func _repair_selected_component(category: String,popup: PopupPanel,message: Label) -> void:
+ world.repair_component(category)
+ popup.queue_free()
+ report_build(message)
 
 func report_build(message: Label) -> void:
  var result := Compatibility.validate(GameState.current_build)
