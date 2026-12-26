@@ -73,6 +73,14 @@ func maintenance_condition_for_task(severity: String, task: String) -> Dictionar
    health = {"cpu":float(profile.cpu),"gpu":float(profile.gpu),"storage":float(profile.storage)}
  return {"dust":dust,"paste_quality":paste,"health":health}
 
+func order_reputation_reward(order: Dictionary) -> int:
+ if str(order.get("type","build")) != "maintenance":
+  return 5
+ match str(order.get("severity","standard")):
+  "light": return 3
+  "severe": return 8
+ return 5
+
 func maintenance_customer_symptom(task: String, severity: String) -> String:
  var tone := "" if severity == "light" else "" if severity == "standard" else "Ситуация срочная: "
  match task:
