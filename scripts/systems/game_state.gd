@@ -8,7 +8,7 @@ const ORDER_TEMPLATES := [
  {"title":"Мощный игровой компьютер","budget":1900,"minimum_score":9000,"required":["cpu","gpu","motherboard","ram","storage","psu","case"]}
 ]
 func new_build() -> void:
- current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":{},"storage":{},"psu":{},"case":{},"cooler":{},"fan":{}}
+ current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":{},"psu":{},"case":{},"cooler":{},"fan":[]}
 func generate_order() -> Dictionary:
  active_order = ORDER_TEMPLATES.pick_random().duplicate(true)
  active_order.client = ["Алексей","Мария","Дмитрий","Ирина","Максим"].pick_random()
