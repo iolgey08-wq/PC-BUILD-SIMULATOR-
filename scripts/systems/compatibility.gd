@@ -57,9 +57,14 @@ func validate(build: Dictionary) -> Dictionary:
   elif not cooler.is_empty() and int(cooler.get("max_tdp",0)) > 0 and int(cpu.get("tdp",0)) > int(cooler.get("max_tdp",0)):
    errors.append("Кулер не рассчитан на теплопакет процессора")
  var required_watts := int(cpu.get("tdp",65)) + int(gpu.get("tdp",0)) + 250
- if not psu.is_empty() and int(psu.get("wattage",0)) < required_watts:
+ var psu_capacity := int(psu.get("wattage",0))
+ var psu_load_percent: float = float(required_watts) / float(psu_capacity) * 100.0 if psu_capacity > 0 else 0.0
+ var psu_headroom := psu_capacity - required_watts
+ if not psu.is_empty() and psu_capacity < required_watts:
   errors.append("Недостаточная мощность БП: нужно около %d Вт" % required_watts)
- return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts}
+ elif psu_capacity > 0 and psu_load_percent > 85.0:
+  warnings.append("БП загружен на %.0f%% — рекомендуется запас мощности для пиковых нагрузок" % psu_load_percent)
+ return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts,"psu_capacity_watts":psu_capacity,"psu_load_percent":psu_load_percent,"psu_headroom_watts":psu_headroom}
 func storage_slot_summary(board: Dictionary, storage_value: Variant) -> String:
  var nvme_count := 0
  var sata_count := 0

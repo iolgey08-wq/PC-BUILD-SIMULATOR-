@@ -42,6 +42,13 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var cpu_watts := int(cpu.get("tdp",0))
  var gpu_watts := int(gpu.get("tdp",0))
  var estimated_power := cpu_watts + gpu_watts + 250
+ var psu: Dictionary = build.get("psu",{})
+ var psu_capacity: int = int(psu.get("wattage",0))
+ var psu_efficiency: float = clampf(float(psu.get("efficiency",0.90)),0.70,0.98)
+ var wall_power: int = int(ceil(float(estimated_power) / psu_efficiency)) if estimated_power > 0 else 0
+ var psu_load_percent: float = float(estimated_power) / float(psu_capacity) * 100.0 if psu_capacity > 0 else 0.0
+ var psu_headroom: int = psu_capacity - estimated_power
+ var monthly_energy_cost: float = float(wall_power) / 1000.0 * 4.0 * 30.0 * 0.35
  var fan_count := _fan_count(build.get("fan",[]))
  var airflow_bonus: int = mini(8,fan_count * 2)
  var cooler: Dictionary = build.get("cooler",{})
@@ -61,6 +68,8 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  overall = int(float(gaming) * 0.65 + float(productivity) * 0.35)
  fps = int(gaming / 75.0)
  var fault_details: Array[String] = []
+ if psu_capacity > 0 and psu_load_percent > 85.0:
+  fault_details.append("PSU load: блок питания загружен на %.0f%% — проверь запас мощности" % psu_load_percent)
  if not cpu.is_empty() and cpu_health < 70.0:
   fault_details.append("CPU: деградация вычислительного ресурса")
  if not gpu.is_empty() and gpu_health < 70.0:
@@ -93,6 +102,11 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "estimated_fps_1440p":int(fps * 0.68),
   "estimated_fps_4k":int(fps * 0.42),
   "estimated_power_watts":estimated_power,
+  "wall_power_watts":wall_power,
+  "psu_capacity_watts":psu_capacity,
+  "psu_load_percent":psu_load_percent,
+  "psu_headroom_watts":psu_headroom,
+  "monthly_energy_cost":monthly_energy_cost,
   "estimated_cpu_temp":clampi(int(round(estimated_cpu_temp)),35,105),
   "estimated_gpu_temp":clampi(int(round(estimated_gpu_temp)),35,100),
   "dust_level":dust_level,

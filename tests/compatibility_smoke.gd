@@ -101,6 +101,18 @@ func _initialize() -> void:
  if not _check(score.estimated_power_watts == compatibility.estimate_power(build) and score.estimated_gpu_temp > 0,"Benchmark power estimate must match PSU sizing and include thermal estimates"):
    quit(1)
    return
+ if not _check(score.wall_power_watts >= score.estimated_power_watts and score.monthly_energy_cost > 0,"Benchmark should account for PSU conversion losses and estimated electricity cost"):
+  quit(1)
+  return
+ var high_load_build: Dictionary = {"cpu":catalog.get_item("cpu_r9_7950x"),"gpu":catalog.get_item("gpu_rtx4090"),"psu":catalog.get_item("psu_1000")}
+ var high_load_compatibility: Dictionary = compatibility.validate(high_load_build)
+ var high_load_benchmark: Dictionary = benchmark.run_benchmark(high_load_build)
+ if not _check(high_load_compatibility.compatible and float(high_load_compatibility.psu_load_percent) > 85.0 and not high_load_compatibility.warnings.is_empty(),"A PSU near its rated capacity should trigger a power-headroom warning"):
+  quit(1)
+  return
+ if not _check(float(high_load_benchmark.psu_load_percent) > 85.0 and high_load_benchmark.psu_headroom_watts == 130 and _has_fault(high_load_benchmark,"БП загружен"),"Benchmark diagnostics should expose PSU load, headroom and high-load fault"):
+  quit(1)
+  return
  build.motherboard = catalog.get_item("mb_b650")
  if not _check(not compatibility.validate(build).compatible,"Expected CPU socket mismatch"):
    quit(1)
