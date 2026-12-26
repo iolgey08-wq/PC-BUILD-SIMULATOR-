@@ -37,13 +37,13 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var gpu_watts := int(gpu.get("tdp",0))
  var estimated_power := cpu_watts + gpu_watts + 250
  var fan_count := _fan_count(build.get("fan",[]))
- var airflow_bonus := min(8,fan_count * 2)
+ var airflow_bonus: int = mini(8,fan_count * 2)
  var cooler: Dictionary = build.get("cooler",{})
- var cooler_capacity := int(cooler.get("max_tdp",65)) if not cooler.is_empty() else 65
- var cooler_bonus := min(14.0,5.0 + float(cooler_capacity) * 0.035) if not cooler.is_empty() else 0.0
- var cpu_thermal_overload := max(0,cpu_watts - cooler_capacity)
- var estimated_cpu_temp := 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35
- var estimated_gpu_temp := 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65
+ var cooler_capacity: int = int(cooler.get("max_tdp",65)) if not cooler.is_empty() else 65
+ var cooler_bonus: float = minf(14.0,5.0 + float(cooler_capacity) * 0.035) if not cooler.is_empty() else 0.0
+ var cpu_thermal_overload: int = maxi(0,cpu_watts - cooler_capacity)
+ var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35
+ var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65
  return {
   "gaming":gaming,
   "productivity":productivity,
