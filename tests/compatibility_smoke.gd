@@ -1004,29 +1004,30 @@ func _initialize() -> void:
  game_state_autoload.set("current_build",original_cable_build)
  var visual_parent := Node3D.new()
  workshop_guard._add_component_details(visual_parent,"gpu")
- var triple_fan_visual_count := visual_parent.get_child_count()
  var triple_gpu_rotors := 0
- for gpu_visual_child in visual_parent.get_children():
-  if gpu_visual_child.name.begins_with("AnimatedGPUFanRotor_"):
-   triple_gpu_rotors += 1
+ var triple_gpu_blade_nodes := 0
  var first_gpu_rotor: Node3D
  for gpu_visual_child in visual_parent.get_children():
   if gpu_visual_child.name.begins_with("AnimatedGPUFanRotor_"):
-   first_gpu_rotor = gpu_visual_child
-   break
+   triple_gpu_rotors += 1
+   triple_gpu_blade_nodes += gpu_visual_child.get_child_count()
+   if first_gpu_rotor == null:
+    first_gpu_rotor = gpu_visual_child
  var initial_gpu_rotation := first_gpu_rotor.rotation.y if first_gpu_rotor != null else 0.0
  workshop_guard._process(0.1)
- if not _check(triple_fan_visual_count >= 20 and triple_gpu_rotors == 3 and first_gpu_rotor != null and not is_equal_approx(first_gpu_rotor.rotation.y,initial_gpu_rotation),"GPU visual should include three individually animated fan rotors with detailed blades"):
+ if not _check(triple_gpu_rotors == 3 and triple_gpu_blade_nodes == 18 and first_gpu_rotor != null and not is_equal_approx(first_gpu_rotor.rotation.y,initial_gpu_rotation),"GPU visual should include three individually animated fan rotors with five blades and a hub each"):
   quit(1)
   return
  visual_parent.free()
  var compact_gpu_visual := Node3D.new()
  workshop_guard._add_component_details(compact_gpu_visual,"gpu",catalog.get_item("gpu_rtx4060ti_16"))
  var compact_gpu_rotors := 0
+ var compact_gpu_blade_nodes := 0
  for compact_visual_child in compact_gpu_visual.get_children():
   if compact_visual_child.name.begins_with("AnimatedGPUFanRotor_"):
    compact_gpu_rotors += 1
- if not _check(compact_gpu_visual.get_child_count() < triple_fan_visual_count and compact_gpu_rotors == 2,"Short, lower-power graphics cards should use a dual-fan visual with two animated rotors"):
+   compact_gpu_blade_nodes += compact_visual_child.get_child_count()
+ if not _check(compact_gpu_rotors == 2 and compact_gpu_blade_nodes == 12,"Short, lower-power graphics cards should use a dual-fan visual with two animated five-blade rotors"):
   quit(1)
   return
  compact_gpu_visual.free()
