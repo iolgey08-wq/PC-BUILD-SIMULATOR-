@@ -3,6 +3,8 @@ name: Project Validation
 on:
   workflow_dispatch:
   push:
+    branches: [main, feature/thermal-simulation]
+  pull_request:
     branches: [main]
 
 concurrency:
@@ -12,6 +14,7 @@ concurrency:
 jobs:
   validate-project:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     container:
       image: barichello/godot-ci:4.4.1
     steps:
