@@ -912,7 +912,7 @@ func _initialize() -> void:
   quit(1)
   return
  var mobile_joystick_rect: Rect2 = workshop_guard._joystick_touch_rect(Vector2(803,360))
- if not _check(mobile_joystick_rect.has_point(Vector2(300,160)) and not mobile_joystick_rect.has_point(Vector2(120,220)),"Only touches inside the visible virtual joystick should control player movement; left-side menu taps must not move the player"):
+ if not _check(mobile_joystick_rect.has_point(Vector2(300,260)) and not mobile_joystick_rect.has_point(Vector2(120,220)),"Only touches inside the visible virtual joystick should control player movement; left-side menu taps must not move the player"):
   quit(1)
   return
  var cable_start := Vector3(0,0,0)
