@@ -228,7 +228,7 @@ func _make_part(item: Dictionary) -> StaticBody3D:
  mat.roughness = 0.3
  mesh.material_override = mat
  body.add_child(mesh)
- _add_component_details(body,str(item.get("category","")))
+ _add_component_details(body,str(item.get("category","")),item)
  var collision := CollisionShape3D.new()
  var shape := BoxShape3D.new()
  shape.size = size
@@ -781,7 +781,7 @@ func jump() -> void:
  if player.is_on_floor():
   player.velocity.y = 5.5
 
-func _add_component_details(parent: Node3D, category: String) -> void:
+func _add_component_details(parent: Node3D, category: String, item: Dictionary = {}) -> void:
  match category:
   "motherboard":
    # CPU socket and VRM heatsinks.
@@ -807,21 +807,38 @@ func _add_component_details(parent: Node3D, category: String) -> void:
    _detail_box(parent,Vector3(0.235,0.045,0.12),Vector3(0.025,0.03,0.12),Color(0.12,0.14,0.18))
    _detail_box(parent,Vector3(-0.22,0.045,-0.2),Vector3(0.09,0.045,0.055),Color(0.24,0.28,0.34))
   "gpu":
-   # Triple-fan cooler shroud with metallic hubs and RGB accents.
-   for fan_index in range(3):
-    var fan_x := -0.22 + float(fan_index) * 0.22
-    _detail_cylinder(parent,Vector3(fan_x,0.085,0),0.078,0.025,Color(0.035,0.045,0.065))
+   # Fan count, shroud finish and lighting adapt to the selected card.
+   var gpu_length := int(item.get("length",320))
+   var gpu_tdp := int(item.get("tdp",250))
+   var fan_count := 2 if gpu_length < 285 or gpu_tdp < 200 else 3
+   var fan_start := -0.22 if fan_count == 3 else -0.12
+   var fan_step := 0.22 if fan_count == 3 else 0.24
+   var fan_radius := 0.078 if fan_count == 3 else 0.084
+   var gpu_brand := str(item.get("brand","")).to_lower()
+   var shroud_color := Color(0.13,0.16,0.22)
+   if gpu_brand.contains("asus"):
+    shroud_color = Color(0.17,0.19,0.25)
+   elif gpu_brand.contains("msi"):
+    shroud_color = Color(0.2,0.12,0.14)
+   elif gpu_brand.contains("sapphire") or gpu_brand.contains("powercolor"):
+    shroud_color = Color(0.12,0.18,0.2)
+   elif gpu_brand.contains("intel"):
+    shroud_color = Color(0.1,0.2,0.28)
+   for fan_index in range(fan_count):
+    var fan_x := fan_start + float(fan_index) * fan_step
+    _detail_cylinder(parent,Vector3(fan_x,0.085,0),fan_radius,0.025,Color(0.035,0.045,0.065))
     _detail_cylinder(parent,Vector3(fan_x,0.101,0),0.027,0.008,_rgb_color())
-    for blade_index in range(4):
-     var blade_angle := float(blade_index) * PI / 2.0
+    for blade_index in range(5):
+     var blade_angle := TAU * float(blade_index) / 5.0
      var blade := MeshInstance3D.new()
      var blade_mesh := BoxMesh.new()
      blade_mesh.size = Vector3(0.012,0.006,0.052)
      blade.mesh = blade_mesh
-     blade.position = Vector3(fan_x + cos(blade_angle) * 0.038,0.101,sin(blade_angle) * 0.038)
+     blade.position = Vector3(fan_x + cos(blade_angle) * fan_radius * 0.48,0.101,sin(blade_angle) * fan_radius * 0.48)
      blade.rotation.y = -blade_angle
      parent.add_child(blade)
-   _detail_box(parent,Vector3(0,0.08,0),Vector3(0.18,0.025,0.19),Color(0.13,0.16,0.22))
+   _detail_box(parent,Vector3(0,0.08,0),Vector3(0.18,0.025,0.19),shroud_color)
+   _detail_box(parent,Vector3(0,0.096,0.096),Vector3(0.42,0.006,0.012),_rgb_color())
    # Backplate, PCIe edge connector and display-output bracket.
    _detail_box(parent,Vector3(0,0.025,0),Vector3(0.62,0.018,0.19),Color(0.16,0.18,0.22))
    _detail_box(parent,Vector3(0,0.045,-0.108),Vector3(0.48,0.008,0.012),Color(0.78,0.62,0.22))
@@ -846,18 +863,44 @@ func _add_component_details(parent: Node3D, category: String) -> void:
    for chip_index in range(4):
     _detail_box(parent,Vector3(-0.045 + float(chip_index) * 0.03,0.015,0.041),Vector3(0.018,0.035,0.006),Color(0.13,0.15,0.19))
   "storage":
-   _detail_box(parent,Vector3(0,0.065,0),Vector3(0.16,0.012,0.13),Color(0.08,0.1,0.15))
-   _detail_box(parent,Vector3(0.08,0.075,0),Vector3(0.05,0.01,0.06),Color(0.16,0.75,0.82))
+   var drive_interface := str(item.get("interface","NVMe"))
+   if drive_interface == "NVMe":
+    _detail_box(parent,Vector3(0,0.065,0),Vector3(0.16,0.012,0.13),Color(0.08,0.1,0.15))
+    for chip_index in range(2):
+     _detail_box(parent,Vector3(-0.035 + float(chip_index) * 0.07,0.074,0),Vector3(0.045,0.008,0.055),Color(0.16,0.75,0.82))
+    _detail_box(parent,Vector3(0.105,0.064,0),Vector3(0.018,0.01,0.12),Color(0.78,0.62,0.22))
+   else:
+    var is_hdd := str(item.get("form_factor","")).begins_with("3.5")
+    var drive_size := Vector3(0.2,0.06,0.16) if is_hdd else Vector3(0.18,0.035,0.13)
+    _detail_box(parent,Vector3(0,0.06,0),drive_size,Color(0.12,0.15,0.2) if is_hdd else Color(0.16,0.18,0.22))
+    _detail_box(parent,Vector3(0,0.06 + drive_size.y * 0.52,0),Vector3(0.1,0.006,0.035),Color(0.16,0.75,0.82))
+    _detail_box(parent,Vector3(0.105,0.06,0),Vector3(0.018,0.02,0.1),Color(0.78,0.62,0.22))
+    for screw_index in range(4):
+     var screw_x := -0.08 if screw_index < 2 else 0.08
+     var screw_z := -0.055 if screw_index % 2 == 0 else 0.055
+     _detail_cylinder(parent,Vector3(screw_x,0.06 + drive_size.y * 0.55,screw_z),0.008,0.006,Color(0.72,0.75,0.8))
   "cooler":
-   # Tower heatsink fins, heat pipes and an illuminated fan hub.
-   _detail_box(parent,Vector3(0,0.105,0),Vector3(0.3,0.08,0.24),Color(0.24,0.27,0.32))
-   for fin_index in range(7):
-    var fin_x := -0.13 + float(fin_index) * 0.043
-    _detail_box(parent,Vector3(fin_x,0.16,0),Vector3(0.012,0.035,0.22),Color(0.58,0.62,0.68))
-   for pipe_index in range(3):
-    _detail_cylinder(parent,Vector3(-0.07 + float(pipe_index) * 0.07,0.06,0.13),0.012,0.22,Color(0.72,0.55,0.24))
-   _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.12,0.15,0.2))
-   _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,_rgb_color())
+   if str(item.get("cooler_type","air")) == "aio":
+    # AIO pump head, illuminated cap, braided hose connectors and radiator fins.
+    _detail_box(parent,Vector3(0,0.105,0),Vector3(0.31,0.045,0.24),Color(0.12,0.15,0.2))
+    for fin_index in range(10):
+     var fin_x := -0.14 + float(fin_index) * 0.031
+     _detail_box(parent,Vector3(fin_x,0.135,0),Vector3(0.008,0.012,0.21),Color(0.58,0.62,0.68))
+    _detail_cylinder(parent,Vector3(0,0.075,0),0.075,0.04,Color(0.08,0.1,0.15))
+    _detail_cylinder(parent,Vector3(0,0.1,0),0.042,0.012,_rgb_color())
+    _detail_cylinder(parent,Vector3(-0.1,0.06,0.1),0.012,0.12,Color(0.08,0.1,0.14))
+    _detail_cylinder(parent,Vector3(0.1,0.06,0.1),0.012,0.12,Color(0.08,0.1,0.14))
+    _detail_box(parent,Vector3(0,0.15,-0.09),Vector3(0.12,0.008,0.018),Color(0.78,0.62,0.22))
+   else:
+    # Tower heatsink fins, heat pipes and an illuminated fan hub.
+    _detail_box(parent,Vector3(0,0.105,0),Vector3(0.3,0.08,0.24),Color(0.24,0.27,0.32))
+    for fin_index in range(7):
+     var fin_x := -0.13 + float(fin_index) * 0.043
+     _detail_box(parent,Vector3(fin_x,0.16,0),Vector3(0.012,0.035,0.22),Color(0.58,0.62,0.68))
+    for pipe_index in range(3):
+     _detail_cylinder(parent,Vector3(-0.07 + float(pipe_index) * 0.07,0.06,0.13),0.012,0.22,Color(0.72,0.55,0.24))
+    _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.12,0.15,0.2))
+    _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,_rgb_color())
   "fan":
    _detail_cylinder(parent,Vector3(0,0.08,0),0.15,0.04,Color(0.08,0.1,0.16))
    _detail_cylinder(parent,Vector3(0,0.105,0),0.045,0.012,_rgb_color())

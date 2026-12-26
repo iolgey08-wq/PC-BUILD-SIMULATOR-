@@ -901,16 +901,40 @@ func _initialize() -> void:
  game_state_autoload.set("current_build",original_build_for_storage_positions)
  var visual_parent := Node3D.new()
  workshop_guard._add_component_details(visual_parent,"gpu")
- if not _check(visual_parent.get_child_count() >= 20,"GPU visual should include a triple-fan cooler with detailed blades"):
+ var triple_fan_visual_count := visual_parent.get_child_count()
+ if not _check(triple_fan_visual_count >= 20,"GPU visual should include a triple-fan cooler with detailed blades"):
+  quit(1)
+  return
+ visual_parent.free()
+ var compact_gpu_visual := Node3D.new()
+ workshop_guard._add_component_details(compact_gpu_visual,"gpu",catalog.get_item("gpu_rtx4060ti_16"))
+ if not _check(compact_gpu_visual.get_child_count() < triple_fan_visual_count,"Short, lower-power graphics cards should use a dual-fan visual instead of a triple-fan shroud"):
+  quit(1)
+  return
+ compact_gpu_visual.free()
+ visual_parent = Node3D.new()
+ workshop_guard._add_component_details(visual_parent,"cooler",catalog.get_item("cooler_pa120"))
+ var air_cooler_detail_count := visual_parent.get_child_count()
+ if not _check(air_cooler_detail_count >= 10,"Air cooler visual should include a fin stack and heat pipes"):
   quit(1)
   return
  visual_parent.free()
  visual_parent = Node3D.new()
- workshop_guard._add_component_details(visual_parent,"cooler")
- if not _check(visual_parent.get_child_count() >= 10,"CPU cooler visual should include a fin stack and heat pipes"):
+ workshop_guard._add_component_details(visual_parent,"cooler",catalog.get_item("aio_arctic_360"))
+ if not _check(visual_parent.get_child_count() > air_cooler_detail_count,"AIO cooler visuals should use a pump head, radiator fins and hose connectors"):
   quit(1)
   return
  visual_parent.free()
+ var nvme_visual := Node3D.new()
+ workshop_guard._add_component_details(nvme_visual,"storage",catalog.get_item("ssd_1tb"))
+ var nvme_detail_count := nvme_visual.get_child_count()
+ nvme_visual.free()
+ var sata_visual := Node3D.new()
+ workshop_guard._add_component_details(sata_visual,"storage",catalog.get_item("ssd_mx500_1tb"))
+ if not _check(sata_visual.get_child_count() > nvme_detail_count,"SATA drives should have a distinct enclosure, connector and mounting-screw visual"):
+  quit(1)
+  return
+ sata_visual.free()
  visual_parent = Node3D.new()
  workshop_guard._add_component_details(visual_parent,"cpu")
  if not _check(visual_parent.get_child_count() >= 12,"CPU visual should include visible contact pads"):
