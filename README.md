@@ -6,7 +6,7 @@ Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 - First-person 3D neon workshop with touch movement and camera look.
 - Mobile on-screen movement, look, jump and interaction controls; desktop WASD/mouse support.
 - Visible PSU cable routing, free-positioned workshop furniture with saved layout, monitor/keyboard/mouse placement, configurable RGB lighting and purchasable room expansion.
-- Individual component removal returns each installed part to the workbench; RAM, fans and drives can be removed one at a time.
+- Individual component removal returns each installed part to the workbench; RAM, fans and drives can be removed one at a time. Installing CPU, GPU, RAM, storage, fans and other internal parts now uses a short eased insertion-and-alignment animation.
 - Maintenance gameplay: simulate long-term wear, clean dust and replace thermal paste; dust and paste condition affect CPU/GPU temperature estimates and appear in the build report.
 - Actionable cooling diagnostics identify a missing or undersized CPU cooler, insufficient case-fan airflow, high CPU/GPU temperatures and thermal throttling, with concrete upgrade or maintenance recommendations.
 - Component condition: CPU, GPU and drives degrade with simulated use; diagnostics flag worn parts, benchmark performance reflects their condition, and paid repairs restore component health.
