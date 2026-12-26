@@ -3,7 +3,7 @@
 Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 
 ## Implemented in the current prototype
-- First-person 3D neon workshop with touch movement and camera look.
+- First-person 3D neon workshop with touch movement and camera look; four graphics presets now scale 3D anti-aliasing, shadow distance/bias and camera visibility range.
 - Mobile on-screen movement, look, jump and interaction controls; desktop WASD/mouse support.
 - Visible PSU cable routing, free-positioned workshop furniture with saved layout, 90-degree in-hand rotation for furniture and peripherals, snapped placement that searches for free floor space and prevents furniture overlap, monitor/keyboard/mouse placement, configurable RGB lighting and purchasable room expansion.
 - Replacing a PC case rebuilds only the chassis shell and preserves installed components. Individual component removal returns each installed part to the workbench; RAM, fans and drives can be removed one at a time. Installing CPU, GPU, RAM, storage, fans and other internal parts now uses a short eased insertion-and-alignment animation.
@@ -27,7 +27,7 @@ Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 Open the project in Godot 4.4.1. During development, GitHub Actions runs:
 1. Godot project import.
 2. Headless game startup smoke test.
-3. Compatibility, cooling, workload-specific career-contract, damaged-save resilience and gameplay smoke tests.
+3. Compatibility, cooling, workload-specific career-contract, damaged-save resilience, graphics-preset and gameplay smoke tests.
 
 The current CI container runs Godot 4.4.1 for project import, startup and gameplay smoke tests only. Android export will be re-enabled as a separate final step after gameplay, content and validation are complete; that final pipeline will provision Java 17, Android API 34 and export templates.
 
