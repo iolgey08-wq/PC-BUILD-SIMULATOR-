@@ -27,7 +27,7 @@ Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 Open the project in Godot 4.4.1. During development, GitHub Actions runs:
 1. Godot project import.
 2. Headless game startup smoke test.
-3. Compatibility test suite.
+3. Compatibility, cooling, workload-specific career-contract and gameplay smoke tests.
 
 The current CI container runs Godot 4.4.1 for project import, startup and gameplay smoke tests only. Android export will be re-enabled as a separate final step after gameplay, content and validation are complete; that final pipeline will provision Java 17, Android API 34 and export templates.
 
