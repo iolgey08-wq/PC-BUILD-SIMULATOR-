@@ -200,7 +200,7 @@ const ITEMS := [
  {"id":"mouse_mxmaster3s","name":"Logitech MX Master 3S","brand":"Logitech","category":"mouse","price":105},
  {"id":"mouse_aerox5","name":"SteelSeries Aerox 5 Wireless","brand":"SteelSeries","category":"mouse","price":125},
  {"id":"desk_pro_workbench","name":"Профессиональный регулируемый верстак с инструментами","brand":"Workshop","category":"furniture","price":520},
- {"id":"cabinet_parts_wall","name":"Настенная система хранения комплектующих","brand":"Workshop","category":"furniture","price":260}
+ {"id":"cabinet_parts_wall","name":"Настенная система хранения комплектующих","brand":"Workshop","category":"furniture","price":260},
  {"id":"cpu_r5_7500f","name":"AMD Ryzen 5 7500F","brand":"AMD","category":"cpu","cpu_eps_8pin_required":1,"socket":"AM5","ram":"DDR5","tdp":65,"price":175,"performance":9000},
  {"id":"cpu_r7_5700x","name":"AMD Ryzen 7 5700X","brand":"AMD","category":"cpu","cpu_eps_8pin_required":1,"socket":"AM4","ram":"DDR4","tdp":65,"price":185,"performance":8500},
  {"id":"cpu_r9_5950x","name":"AMD Ryzen 9 5950X","brand":"AMD","category":"cpu","cpu_eps_8pin_required":1,"socket":"AM4","ram":"DDR4","tdp":105,"price":390,"performance":15100},
