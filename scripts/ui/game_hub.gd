@@ -180,7 +180,9 @@ func show_overclock() -> void:
  cpu_slider.max_value = 15.0
  cpu_slider.step = 1.0
  cpu_slider.value = cpu_value
- cpu_slider.editable = cpu_supported
+ if not cpu_supported:
+  cpu_slider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  cpu_slider.focus_mode = Control.FOCUS_NONE
  panel.add_child(cpu_slider)
  var gpu_label := Label.new()
  gpu_label.text = "РАЗГОН GPU: %.0f%% %s" % [gpu_value,"" if gpu_supported else "• ВИДЕОКАРТА НЕ УСТАНОВЛЕНА"]
@@ -191,7 +193,9 @@ func show_overclock() -> void:
  gpu_slider.max_value = 20.0
  gpu_slider.step = 1.0
  gpu_slider.value = gpu_value
- gpu_slider.editable = gpu_supported
+ if not gpu_supported:
+  gpu_slider.mouse_filter = Control.MOUSE_FILTER_IGNORE
+  gpu_slider.focus_mode = Control.FOCUS_NONE
  panel.add_child(gpu_slider)
  var estimate := Label.new()
  estimate.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
