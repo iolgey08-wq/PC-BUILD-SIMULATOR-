@@ -518,6 +518,9 @@ func _refresh_cables() -> void:
  if is_instance_valid(cable_node):
   cable_node.queue_free()
  cable_node = null
+ var installed_psu = GameState.current_build.get("psu",{})
+ if not (installed_psu is Dictionary) or installed_psu.is_empty():
+  return
  var mesh := ImmediateMesh.new()
  var material := StandardMaterial3D.new()
  material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -525,36 +528,40 @@ func _refresh_cables() -> void:
  material.emission_enabled = true
  material.emission = Color(0.02,0.45,0.85)
  material.emission_energy_multiplier = 1.2
- var installed_psu = GameState.current_build.get("psu",{})
- if not (installed_psu is Dictionary) or installed_psu.is_empty():
-  return
- var connected_targets: Array[Vector3] = []
- for key in ["motherboard","gpu","cpu"]:
-  var component = GameState.current_build.get(key,{})
-  if component is Dictionary and not component.is_empty():
-   connected_targets.append(slots.get(key,Vector3.ZERO))
+ var cable_paths: Array[Array] = []
+ var board = GameState.current_build.get("motherboard",{})
+ var cpu = GameState.current_build.get("cpu",{})
+ var gpu = GameState.current_build.get("gpu",{})
+ if board is Dictionary and not board.is_empty():
+  # 24-pin motherboard power and CPU EPS power.
+  cable_paths.append([slots.psu + Vector3(0.18,0.08,0.08),Vector3(0.42,0.12,0.28),Vector3(0.42,0.12,0.28),Vector3(0.28,0.35,0.12),Vector3(0.28,0.35,0.12),Vector3(0.23,0.35,0.12)])
+  if cpu is Dictionary and not cpu.is_empty():
+   cable_paths.append([slots.psu + Vector3(0.12,0.08,0.08),Vector3(-0.38,0.1,0.3),Vector3(-0.38,0.1,0.3),Vector3(-0.2,0.72,-0.12),Vector3(-0.2,0.72,-0.12),slots.cpu + Vector3(-0.12,0.08,-0.12)])
+ if gpu is Dictionary and not gpu.is_empty() and int(gpu.get("tdp",0)) >= 150:
+  # Dedicated PCIe power lead to the outer edge of the graphics card.
+  cable_paths.append([slots.psu + Vector3(0.2,0.1,0.08),Vector3(0.48,-0.1,0.3),Vector3(0.48,-0.1,0.3),Vector3(0.38,-0.05,0.18),Vector3(0.38,-0.05,0.18),slots.gpu + Vector3(0.28,0.06,0.0)])
  var storage_value = GameState.current_build.get("storage",[])
- if storage_value is Dictionary and not storage_value.is_empty():
-  connected_targets.append(slots.get("storage",Vector3.ZERO))
- elif storage_value is Array:
-  for storage_index in range(storage_value.size()):
-   if storage_value[storage_index] is Dictionary:
-    connected_targets.append(_multi_slot_position("storage",storage_index))
- if connected_targets.is_empty():
+ var storage_items: Array = _component_array(storage_value)
+ for storage_index in range(storage_items.size()):
+  var drive = storage_items[storage_index]
+  if not (drive is Dictionary):
+   continue
+  var drive_interface := str(drive.get("interface",""))
+  if drive_interface.is_empty():
+   drive_interface = "SATA" if str(drive.get("id","")).begins_with("hdd") else "NVMe"
+  if drive_interface == "SATA":
+   var drive_position := _multi_slot_position("storage",storage_index,drive)
+   cable_paths.append([slots.psu + Vector3(0.18,0.06,0.08),Vector3(0.4,-0.28,0.32),Vector3(0.4,-0.28,0.32),drive_position + Vector3(0.0,0.04,0.08)])
+ mesh.surface_begin(Mesh.PRIMITIVE_LINES,material)
+ for path in cable_paths:
+  for segment in range(0,path.size()-1,2):
+   mesh.surface_add_vertex(path[segment])
+   mesh.surface_add_vertex(path[segment+1])
+ mesh.surface_end()
+ if cable_paths.is_empty():
   return
  cable_node = MeshInstance3D.new()
  cable_node.name = "Power Cable Routing"
- mesh.surface_begin(Mesh.PRIMITIVE_LINES,material)
- var start: Vector3 = slots.psu + Vector3(0.18,0.08,0.08)
- for finish in connected_targets:
-  var bend := Vector3(0.42,0.0,0.22)
-  mesh.surface_add_vertex(start)
-  mesh.surface_add_vertex(start + bend)
-  mesh.surface_add_vertex(start + bend)
-  mesh.surface_add_vertex(finish + bend)
-  mesh.surface_add_vertex(finish + bend)
-  mesh.surface_add_vertex(finish)
- mesh.surface_end()
  cable_node.mesh = mesh
  case_root.add_child(cable_node)
 
