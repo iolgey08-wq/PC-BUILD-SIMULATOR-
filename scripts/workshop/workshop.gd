@@ -792,7 +792,7 @@ func _refresh_cables() -> void:
     cable_paths.append(_make_cable_path(slots.psu + Vector3(0.16,0.1,0.08),slots.cpu + Vector3(-0.04,0.08,-0.12),str(routes.get("eps","clean"))))
  if gpu is Dictionary and not gpu.is_empty() and int(gpu.get("tdp",0)) >= 150:
   # Dedicated PCIe power lead to the outer edge of the graphics card.
-  cable_paths.append(_make_cable_path(slots.psu + Vector3(0.2,0.1,0.08),slots.gpu + Vector3(0.28,0.06,0.0),str(routes.get("pcie","clean")))
+  cable_paths.append(_make_cable_path(slots.psu + Vector3(0.2,0.1,0.08),slots.gpu + Vector3(0.28,0.06,0.0),str(routes.get("pcie","clean"))))
  var storage_value = GameState.current_build.get("storage",[])
  var storage_items: Array = _component_array(storage_value)
  for storage_index in range(storage_items.size()):
