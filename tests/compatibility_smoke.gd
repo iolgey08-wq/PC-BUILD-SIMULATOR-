@@ -54,6 +54,24 @@ func _initialize() -> void:
   return
  save_manager.free()
  var score = benchmark.run_benchmark(build)
+ var tuned_build: Dictionary = build.duplicate(true)
+ tuned_build.overclock = {"cpu":5.0,"gpu":8.0}
+ var tuned_score: Dictionary = benchmark.run_benchmark(tuned_build)
+ if not _check(tuned_score.overall > score.overall and tuned_score.estimated_power_watts > score.estimated_power_watts and tuned_score.overclock_stable,"Moderate CPU/GPU overclocking should improve performance while increasing power draw safely"):
+  quit(1)
+  return
+ var extreme_build: Dictionary = build.duplicate(true)
+ extreme_build.overclock = {"cpu":15.0,"gpu":20.0}
+ var extreme_score: Dictionary = benchmark.run_benchmark(extreme_build)
+ if not _check(not extreme_score.overclock_stable and extreme_score.overall < tuned_score.overall and _has_fault(extreme_score,"слишком сильно"),"Extreme overclocking should trigger instability diagnostics and reduce the result"):
+  quit(1)
+  return
+ var reset_build: Dictionary = build.duplicate(true)
+ reset_build.overclock = {"cpu":0.0,"gpu":0.0}
+ var reset_score: Dictionary = benchmark.run_benchmark(reset_build)
+ if not _check(reset_score.overall == score.overall and reset_score.estimated_power_watts == score.estimated_power_watts,"Resetting overclock should restore stock performance and power draw"):
+  quit(1)
+  return
  if not _check(score.overall > 5500,"Expected starter PC benchmark to pass entry gaming order"):
    quit(1)
    return

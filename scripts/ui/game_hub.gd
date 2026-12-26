@@ -155,8 +155,74 @@ func show_benchmark() -> void:
  info.text = "Общий балл: %d (%s)\nИгры: %d\nРабота: %d\nFPS: %d / %d / %d (1080p / 1440p / 4K)\nПотребление компонентов: %d Вт\nИз розетки: %d Вт • БП: %.0f%% нагрузки\nЭлектроэнергия: ~€%.2f / мес. (4 ч/день, €0.35/кВт·ч)\nТемпературы: CPU %d°C • GPU %d°C\n*Расчётная игровая оценка" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p,r.estimated_fps_1440p,r.estimated_fps_4k,r.estimated_power_watts,r.wall_power_watts,r.psu_load_percent,r.monthly_energy_cost,r.estimated_cpu_temp,r.estimated_gpu_temp]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  panel.add_child(info)
+ button("РАЗГОН CPU / GPU",show_overclock)
  button("ОТКРЫТЬ МАСТЕРСКУЮ",func(): start_workshop("benchmark",true))
  button("НАЗАД",show_home)
+
+func show_overclock() -> void:
+ var tuning: Dictionary = GameState.current_build.get("overclock",{"cpu":0.0,"gpu":0.0})
+ var cpu: Dictionary = GameState.current_build.get("cpu",{})
+ var gpu: Dictionary = GameState.current_build.get("gpu",{})
+ var motherboard: Dictionary = GameState.current_build.get("motherboard",{})
+ var motherboard_id: String = str(motherboard.get("id","")).to_lower()
+ var cpu_brand: String = str(cpu.get("brand","")).to_lower()
+ var cpu_supported: bool = not cpu.is_empty() and (cpu_brand.contains("amd") or motherboard_id.contains("mb_z") or motherboard_id.contains("mb_x"))
+ var gpu_supported: bool = not gpu.is_empty()
+ header("РАЗГОН И СТРЕСС-ТЕСТ","Повышай частоты постепенно. Слишком высокий разгон снижает стабильность.")
+ var cpu_value := clampf(float(tuning.get("cpu",0.0)),0.0,15.0) if cpu_supported else 0.0
+ var gpu_value := clampf(float(tuning.get("gpu",0.0)),0.0,20.0) if gpu_supported else 0.0
+ var cpu_label := Label.new()
+ cpu_label.text = "РАЗГОН CPU: %.0f%% %s" % [cpu_value,"" if cpu_supported else "• НЕДОСТУПЕН ДЛЯ ЭТОЙ ПЛАТЫ/CPU"]
+ cpu_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ panel.add_child(cpu_label)
+ var cpu_slider := HSlider.new()
+ cpu_slider.min_value = 0.0
+ cpu_slider.max_value = 15.0
+ cpu_slider.step = 1.0
+ cpu_slider.value = cpu_value
+ cpu_slider.editable = cpu_supported
+ panel.add_child(cpu_slider)
+ var gpu_label := Label.new()
+ gpu_label.text = "РАЗГОН GPU: %.0f%% %s" % [gpu_value,"" if gpu_supported else "• ВИДЕОКАРТА НЕ УСТАНОВЛЕНА"]
+ gpu_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ panel.add_child(gpu_label)
+ var gpu_slider := HSlider.new()
+ gpu_slider.min_value = 0.0
+ gpu_slider.max_value = 20.0
+ gpu_slider.step = 1.0
+ gpu_slider.value = gpu_value
+ gpu_slider.editable = gpu_supported
+ panel.add_child(gpu_slider)
+ var estimate := Label.new()
+ estimate.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ panel.add_child(estimate)
+ var refresh_estimate := func() -> void:
+  GameState.current_build["overclock"] = {"cpu":cpu_slider.value,"gpu":gpu_slider.value}
+  var result: Dictionary = Benchmark.run_benchmark(GameState.current_build)
+  cpu_label.text = "РАЗГОН CPU: %.0f%%" % cpu_slider.value if cpu_supported else "РАЗГОН CPU: НЕДОСТУПЕН"
+  gpu_label.text = "РАЗГОН GPU: %.0f%%" % gpu_slider.value if gpu_supported else "РАЗГОН GPU: НЕТ ВИДЕОКАРТЫ"
+  estimate.text = "%s\nПроизводительность: %d • Игры: %d\nТемпературы: CPU %d°C / GPU %d°C\nПотребление: %d Вт • Из розетки: %d Вт" % [str(result.overclock_stability),result.overall,result.gaming,result.estimated_cpu_temp,result.estimated_gpu_temp,result.estimated_power_watts,result.wall_power_watts]
+ cpu_slider.value_changed.connect(func(_value: float): refresh_estimate.call())
+ gpu_slider.value_changed.connect(func(_value: float): refresh_estimate.call())
+ refresh_estimate.call()
+ button("СБРОСИТЬ РАЗГОН",func():
+  cpu_slider.value = 0.0
+  gpu_slider.value = 0.0
+  refresh_estimate.call()
+ )
+ button("СОХРАНИТЬ И ЗАПУСТИТЬ СТРЕСС-ТЕСТ",func():
+  refresh_estimate.call()
+  var result: Dictionary = Benchmark.run_benchmark(GameState.current_build)
+  SaveManager.save_game()
+  header("РЕЗУЛЬТАТ СТРЕСС-ТЕСТА",str(result.overclock_stability))
+  var report := Label.new()
+  report.text = "CPU: %.0f%% • GPU: %.0f%%\nОбщий балл: %d\nТемпературы: CPU %d°C / GPU %d°C\n%s" % [result.cpu_overclock_percent,result.gpu_overclock_percent,result.overall,result.estimated_cpu_temp,result.estimated_gpu_temp,"\n".join(result.fault_details)]
+  report.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  panel.add_child(report)
+  button("ИЗМЕНИТЬ РАЗГОН",show_overclock)
+  button("К БЕНЧМАРКУ",show_benchmark)
+ )
+ button("НАЗАД",show_benchmark)
 
 func show_shop(category: String = "all") -> void:
  header("МАГАЗИН","Баланс: %s • Открыто: %d/%d • Уровень %d" % [("∞" if GameState.current_mode == "sandbox" else "€%d" % SaveManager.data.money),Catalog.all_items().size() if GameState.current_mode == "sandbox" else Catalog.unlocked_item_count(int(SaveManager.data.level)),Catalog.all_items().size(),int(SaveManager.data.level)])

@@ -52,3 +52,5 @@ Customer review scoring: build contracts compare achieved benchmark performance 
 Power diagnostics use the selected PSU's catalogue efficiency to estimate wall draw. The benchmark keeps component power separate from wall consumption, exposes PSU load/headroom and estimates a monthly energy bill from the stated play-time and electricity-price assumptions.
 
 - Career achievements: six persistent milestones track first/ten orders, career level three, 50 reputation stars, five-star customer reviews and ten maintenance contracts. Each achievement pays a one-time cash reward, appears in a dedicated career screen with live progress, and is announced when a contract is completed. Existing saves migrate with an empty achievement list.
+
+- CPU/GPU overclocking and stress testing: a dedicated tuning screen offers bounded frequency offsets, live performance/temperature/power estimates, reset-to-stock controls and a stress-test report. Moderate overclocking increases performance and power draw; aggressive settings or excessive load temperatures trigger instability warnings and a benchmark penalty. Tuning is stored with the current PC build.

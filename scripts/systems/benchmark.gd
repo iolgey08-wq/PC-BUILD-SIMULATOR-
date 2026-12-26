@@ -10,8 +10,11 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var cpu_health: float = clampf(float(health.get("cpu",100.0)),0.0,100.0)
  var gpu_health: float = clampf(float(health.get("gpu",100.0)),0.0,100.0)
  var storage_health: float = clampf(float(health.get("storage",100.0)),0.0,100.0)
- var cpu_score := int(float(cpu.get("performance",0)) * (0.55 + cpu_health * 0.0045))
- var gpu_score := int(float(gpu.get("performance",0)) * (0.55 + gpu_health * 0.0045))
+ var tuning: Dictionary = build.get("overclock",{})
+ var cpu_overclock: float = clampf(float(tuning.get("cpu",0.0)),0.0,15.0) if not cpu.is_empty() else 0.0
+ var gpu_overclock: float = clampf(float(tuning.get("gpu",0.0)),0.0,20.0) if not gpu.is_empty() else 0.0
+ var cpu_score := int(float(cpu.get("performance",0)) * (0.55 + cpu_health * 0.0045) * (1.0 + cpu_overclock * 0.006))
+ var gpu_score := int(float(gpu.get("performance",0)) * (0.55 + gpu_health * 0.0045) * (1.0 + gpu_overclock * 0.008))
  var ram_score := 0
  if ram_value is Dictionary:
   ram_score = int(ram_value.get("performance",0))
@@ -39,8 +42,8 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var productivity := int(cpu_score * 0.62 + ram_score * 0.22 + storage_score * 0.16)
  var overall := int(gaming * 0.65 + productivity * 0.35)
  var fps := int(gaming / 75.0)
- var cpu_watts := int(cpu.get("tdp",0))
- var gpu_watts := int(gpu.get("tdp",0))
+ var cpu_watts := int(round(float(cpu.get("tdp",0)) * (1.0 + cpu_overclock * 0.018)))
+ var gpu_watts := int(round(float(gpu.get("tdp",0)) * (1.0 + gpu_overclock * 0.020)))
  var estimated_power := cpu_watts + gpu_watts + 250
  var psu: Dictionary = build.get("psu",{})
  var psu_capacity: int = int(psu.get("wattage",0))
@@ -61,6 +64,12 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var paste_penalty: float = (1.0 - paste_quality) * 15.0
  var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35 + dust_penalty + paste_penalty + (100.0 - cpu_health) * 0.06
  var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65 + dust_penalty + (100.0 - gpu_health) * 0.05
+ var cpu_overclock_risk: bool = cpu_overclock > 10.0
+ var gpu_overclock_risk: bool = gpu_overclock > 14.0
+ var overclock_unstable: bool = cpu_overclock_risk or gpu_overclock_risk or estimated_cpu_temp > 95.0 or estimated_gpu_temp > 92.0
+ if overclock_unstable:
+  gaming = int(float(gaming) * 0.82)
+  productivity = int(float(productivity) * 0.88)
  var cpu_throttle: float = clampf((estimated_cpu_temp - 85.0) / 40.0,0.0,0.3)
  var gpu_throttle: float = clampf((estimated_gpu_temp - 85.0) / 35.0,0.0,0.3)
  gaming = int(float(gaming) * (1.0 - gpu_throttle * 0.75 - cpu_throttle * 0.25))
@@ -68,6 +77,12 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  overall = int(float(gaming) * 0.65 + float(productivity) * 0.35)
  fps = int(gaming / 75.0)
  var fault_details: Array[String] = []
+ if cpu_overclock_risk:
+  fault_details.append("CPU overclock: частота повышена слишком сильно — возможна нестабильность")
+ if gpu_overclock_risk:
+  fault_details.append("GPU overclock: слишком высокий разгон видеокарты — снизь частоту")
+ if overclock_unstable and not cpu_overclock_risk and not gpu_overclock_risk:
+  fault_details.append("Overclock stability: температура под нагрузкой слишком высокая — усили охлаждение")
  if psu_capacity > 0 and psu_load_percent > 85.0:
   fault_details.append("PSU load: блок питания загружен на %.0f%% — проверь запас мощности" % psu_load_percent)
  if not cpu.is_empty() and cpu_health < 70.0:
@@ -102,6 +117,10 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "estimated_fps_1440p":int(fps * 0.68),
   "estimated_fps_4k":int(fps * 0.42),
   "estimated_power_watts":estimated_power,
+  "cpu_overclock_percent":cpu_overclock,
+  "gpu_overclock_percent":gpu_overclock,
+  "overclock_stable":not overclock_unstable,
+  "overclock_stability":"СТАБИЛЬНО" if not overclock_unstable else "НЕСТАБИЛЬНО",
   "wall_power_watts":wall_power,
   "psu_capacity_watts":psu_capacity,
   "psu_load_percent":psu_load_percent,
