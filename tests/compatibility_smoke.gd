@@ -53,6 +53,22 @@ func _initialize() -> void:
   if not _check(int(item.get("price",0)) > 0 and not str(item.get("name","")).is_empty() and not str(item.get("category","")).is_empty(),"Every catalogue product must define a name, category and positive price"):
    quit(1)
    return
+ var required_catalogue_metadata := {
+  "cpu":["socket","ram","tdp","performance","cpu_eps_8pin_required"],
+  "motherboard":["socket","ram","form","pcie_x16_slots","cpu_eps_8pin_slots","m2_slots","sata_ports","max_memory_gb","max_memory_speed_mhz"],
+  "gpu":["length","tdp","power_8pin","power_12vhpwr","performance"],
+  "ram":["ram","capacity_gb","speed_mhz","performance"],
+  "psu":["wattage","efficiency","pcie_8pin_count","native_12vhpwr","cpu_eps_8pin_count"],
+  "case":["form","max_gpu","max_air_cooler_height_mm","max_radiator_mm"],
+  "cooler":["cooler_type","height_mm","radiator_mm","max_tdp"],
+  "fan":["airflow_cfm"]
+ }
+ for hardware_item in catalog.all_items():
+  var hardware_category := str(hardware_item.get("category",""))
+  for metadata_key in required_catalogue_metadata.get(hardware_category,[]):
+   if not _check(hardware_item.has(metadata_key),"Catalogue item %s is missing required %s metadata" % [str(hardware_item.get("id","unknown")),metadata_key]):
+    quit(1)
+    return
  var storage_catalog_count := 0
  for catalogue_item in catalog.all_items():
   if str(catalogue_item.get("category","")) == "storage":
@@ -60,10 +76,10 @@ func _initialize() -> void:
    if not _check(int(catalogue_item.get("capacity_gb",0)) > 0 and int(catalogue_item.get("read_mbps",0)) > 0 and int(catalogue_item.get("write_mbps",0)) > 0 and not str(catalogue_item.get("form_factor","")).is_empty(),"Every storage product must define capacity, sequential speeds and physical form factor"):
     quit(1)
     return
- if not _check(storage_catalog_count == 23,"All 23 storage products should expose complete physical and performance metadata"):
+ if not _check(storage_catalog_count == 27,"All 27 storage products should expose complete physical and performance metadata"):
   quit(1)
   return
- if not _check(catalog.all_items().size() == 237 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300 and catalog.get_item("cpu_ultra9_285k").socket == "LGA1851","Expanded catalogue should include the new flagship hardware specifications and Intel LGA1851 platform"):
+ if not _check(catalog.all_items().size() == 270 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300 and catalog.get_item("cpu_ultra9_285k").socket == "LGA1851","Expanded catalogue should include the new flagship hardware specifications and Intel LGA1851 platform"):
   quit(1)
   return
  var storage_metrics_build: Dictionary = {"storage":[catalog.get_item("ssd_1tb"),catalog.get_item("hdd_4tb")]}
@@ -88,6 +104,18 @@ func _initialize() -> void:
   return
  var malformed_benchmark_result: Dictionary = benchmark.run_benchmark({"cpu":"invalid","gpu":42,"psu":[],"cooler":"bad","maintenance":"bad","overclock":17})
  if not _check(malformed_benchmark_result.has("overall") and malformed_benchmark_result.has("estimated_cpu_temp"),"Benchmark must safely handle malformed optional component data from a damaged save"):
+  quit(1)
+  return
+ var expanded_am5_build: Dictionary = {"cpu":catalog.get_item("cpu_r5_7600x"),"motherboard":catalog.get_item("mb_b650e_tuf"),"gpu":catalog.get_item("gpu_rtx4070_twin"),"ram":[catalog.get_item("ram_32_ddr5_6400_gskill")],"storage":[catalog.get_item("ssd_kc3000_2tb")],"case":catalog.get_item("case_fractal_north_xl"),"psu":catalog.get_item("psu_rm850e"),"cooler":catalog.get_item("cooler_nh_d15_g2"),"fan":[catalog.get_item("fan_arctic_p14")]}
+ if not _check(compatibility.validate(expanded_am5_build).compatible,"New Ryzen 7000, B650E, DDR5, RTX 4070 and NVMe parts should form a compatible AM5 build"):
+  quit(1)
+  return
+ var expanded_intel_build: Dictionary = {"cpu":catalog.get_item("cpu_i7_14700k"),"motherboard":catalog.get_item("mb_z790_strix"),"gpu":catalog.get_item("gpu_rx7900gre"),"ram":[catalog.get_item("ram_64_ddr5_6400")],"storage":[catalog.get_item("ssd_sn850x_1tb")],"case":catalog.get_item("case_fractal_north_xl"),"psu":catalog.get_item("psu_rm850e"),"cooler":catalog.get_item("aio_arctic_360"),"fan":[catalog.get_item("fan_noctua_a12x25")]}
+ if not _check(compatibility.validate(expanded_intel_build).compatible,"New Intel 14th-gen, Z790, Radeon RX 7900 GRE and 360mm AIO parts should form a compatible build"):
+  quit(1)
+  return
+ var expanded_am4_build: Dictionary = {"cpu":catalog.get_item("cpu_r5_5600"),"motherboard":catalog.get_item("mb_b550m_mortar"),"gpu":catalog.get_item("gpu_rtx4060ti_16"),"ram":[catalog.get_item("ram_32_ddr4_3600")],"storage":[catalog.get_item("ssd_mx500_1tb")],"case":catalog.get_item("case_hyte_y60"),"psu":catalog.get_item("psu_focus_gx650"),"cooler":catalog.get_item("cooler_pa120"),"fan":[catalog.get_item("fan_arctic_p14")]}
+ if not _check(compatibility.validate(expanded_am4_build).compatible,"New Ryzen 5000, B550M, DDR4 and SATA SSD parts should form a compatible AM4 build"):
   quit(1)
   return
  var next_gen_build := {"cpu":catalog.get_item("cpu_r7_9700x"),"motherboard":catalog.get_item("mb_b850"),"gpu":catalog.get_item("gpu_rtx5070ti"),"ram":[catalog.get_item("ram_48_ddr5")],"storage":[catalog.get_item("ssd_sata_2tb")],"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_850"),"cooler":catalog.get_item("aio_240"),"fan":[catalog.get_item("fan_t30")]}
