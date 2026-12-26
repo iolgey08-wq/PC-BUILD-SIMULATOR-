@@ -286,7 +286,7 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  world.toast.connect(func(msg: String): message.text = msg)
  if not bool(SaveManager.data.get("tutorial_completed",false)):
   show_tutorial(overlay)
- world.build_changed.connect(func(): status.text = "УСТАНОВЛЕНО: %d / 8" % installed_count())
+ world.build_changed.connect(func(): status.text = "УСТАНОВЛЕНО: %d деталей" % installed_count())
 
 
 func show_tutorial(parent: Control) -> void:
