@@ -3,7 +3,7 @@ name: Project Validation
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, feature/thermal-simulation]
   pull_request:
     branches: [main]
 
