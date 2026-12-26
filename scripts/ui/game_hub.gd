@@ -369,6 +369,9 @@ func report_build(message: Label) -> void:
    message.text += " • ТЕРМОПАСТА %d%%" % int(float(thermal.paste_quality) * 100.0)
   if int(thermal.thermal_throttle_percent) > 0:
    message.text += " • ТРОТТЛИНГ %d%%" % int(thermal.thermal_throttle_percent)
+  if not thermal.damaged_components.is_empty():
+   message.text += " • НЕИСПРАВНОСТЬ: " + ", ".join(thermal.damaged_components)
+  message.text += " • ЗДОРОВЬЕ CPU/GPU/SSD: %d%%/%d%%/%d%%" % [int(thermal.cpu_health),int(thermal.gpu_health),int(thermal.storage_health)]
   if not result.warnings.is_empty():
    message.text += " • " + "; ".join(result.warnings)
  else:
