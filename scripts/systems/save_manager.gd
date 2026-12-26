@@ -2,13 +2,21 @@ extends Node
 const SAVE_PATH := "user://pc_build_simulator_save.json"
 const TEMP_PATH := "user://pc_build_simulator_save.tmp"
 const BACKUP_PATH := "user://pc_build_simulator_save.bak"
+const CAREER_ACHIEVEMENTS := [
+ {"id":"first_order","title":"Первый клиент","description":"Выполни первый заказ","stat":"completed_orders","target":1,"reward":150},
+ {"id":"ten_orders","title":"Мастерская на потоке","description":"Выполни десять заказов","stat":"completed_orders","target":10,"reward":500},
+ {"id":"level_three","title":"Профессиональный уровень","description":"Достигни третьего уровня карьеры","stat":"level","target":3,"reward":600},
+ {"id":"reputation_fifty","title":"Хорошая репутация","description":"Получи 50 звёзд репутации","stat":"reputation","target":50,"reward":750},
+ {"id":"five_star_five","title":"Безупречный сервис","description":"Получи пять пятизвёздочных отзывов","stat":"five_star_orders","target":5,"reward":500},
+ {"id":"service_ten","title":"Сервисный эксперт","description":"Выполни десять заказов на обслуживание","stat":"maintenance_orders_completed","target":10,"reward":800}
+]
 var data: Dictionary = {}
 
 func _ready() -> void:
  load_game()
 
 func defaults() -> Dictionary:
- return {"money":2500,"level":1,"experience":0,"inventory":[],"workshop_layout":[],"unlocked_workshop":1,"completed_orders":0,"reputation":0,"customer_rating_total":0,"customer_rating_count":0,"last_customer_rating":0,"last_customer_review":"","five_star_orders":0,"career_rewards_earned":0,"builds":[],"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false,"tutorial_completed":false}
+ return {"money":2500,"level":1,"experience":0,"inventory":[],"workshop_layout":[],"unlocked_workshop":1,"completed_orders":0,"reputation":0,"customer_rating_total":0,"customer_rating_count":0,"last_customer_rating":0,"last_customer_review":"","five_star_orders":0,"career_rewards_earned":0,"maintenance_orders_completed":0,"unlocked_achievements":[],"achievement_rewards_earned":0,"builds":[],"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false,"tutorial_completed":false}
 
 func _read_save(path: String) -> Variant:
  if not FileAccess.file_exists(path):
@@ -26,7 +34,7 @@ func _merge_defaults() -> void:
   if not data.has(key):
    var fallback = default_data[key]
    data[key] = fallback.duplicate(true) if fallback is Dictionary or fallback is Array else fallback
- for key in ["inventory","workshop_layout","builds"]:
+ for key in ["inventory","workshop_layout","builds","unlocked_achievements"]:
   if not (data.get(key) is Array):
    data[key] = default_data[key].duplicate(true)
  if not (data.get("settings") is Dictionary):
@@ -82,7 +90,7 @@ func save_game() -> void:
   push_error("Не удалось заменить файл сохранения: " + str(replace_error))
   return
 
-func record_customer_review(review: Dictionary) -> void:
+func record_customer_review(review: Dictionary, is_maintenance: bool = false) -> Array[Dictionary]:
  var rating: int = clampi(int(review.get("rating",3)),1,5)
  data.customer_rating_total = int(data.get("customer_rating_total",0)) + rating
  data.customer_rating_count = int(data.get("customer_rating_count",0)) + 1
@@ -90,7 +98,31 @@ func record_customer_review(review: Dictionary) -> void:
  data.last_customer_review = str(review.get("review",""))
  if rating == 5:
   data.five_star_orders = int(data.get("five_star_orders",0)) + 1
+ if is_maintenance:
+  data.maintenance_orders_completed = int(data.get("maintenance_orders_completed",0)) + 1
+ var newly_unlocked: Array[Dictionary] = update_career_achievements()
  save_game()
+ return newly_unlocked
+
+func update_career_achievements() -> Array[Dictionary]:
+ var unlocked_ids: Array = data.get("unlocked_achievements",[])
+ var newly_unlocked: Array[Dictionary] = []
+ for achievement in CAREER_ACHIEVEMENTS:
+  var achievement_id := str(achievement.get("id",""))
+  if unlocked_ids.has(achievement_id):
+   continue
+  var stat_name := str(achievement.get("stat",""))
+  var progress: int = int(data.get(stat_name,0))
+  var target: int = int(achievement.get("target",1))
+  if progress < target:
+   continue
+  unlocked_ids.append(achievement_id)
+  var reward: int = int(achievement.get("reward",0))
+  data.money = int(data.get("money",0)) + reward
+  data.achievement_rewards_earned = int(data.get("achievement_rewards_earned",0)) + reward
+  newly_unlocked.append(achievement.duplicate(true))
+ data.unlocked_achievements = unlocked_ids
+ return newly_unlocked
 
 func add_money(amount: int) -> void:
  data.money = int(data.get("money",0)) + amount

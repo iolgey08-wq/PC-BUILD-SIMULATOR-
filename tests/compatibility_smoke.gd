@@ -36,6 +36,22 @@ func _initialize() -> void:
  if not _check(save_manager.level_up_reward(2) == 500 and save_manager.level_up_reward(5) == 950,"Career level milestones should award increasing cash bonuses"):
   quit(1)
   return
+ save_manager.data = save_manager.defaults()
+ save_manager.data.completed_orders = 10
+ save_manager.data.level = 3
+ save_manager.data.reputation = 50
+ save_manager.data.five_star_orders = 5
+ save_manager.data.maintenance_orders_completed = 10
+ var earned_achievements: Array[Dictionary] = save_manager.update_career_achievements()
+ if not _check(earned_achievements.size() == SaveManagerScript.CAREER_ACHIEVEMENTS.size() if false else earned_achievements.size() == 6,"Career statistics should unlock all six milestone achievements"):
+  quit(1)
+  return
+ if not _check(int(save_manager.data.achievement_rewards_earned) == 3300 and int(save_manager.data.money) == 5800,"Achievement rewards should be paid once and tracked separately"):
+  quit(1)
+  return
+ if not _check(save_manager.update_career_achievements().is_empty(),"Unlocked career achievements must not pay out twice"):
+  quit(1)
+  return
  save_manager.free()
  var score = benchmark.run_benchmark(build)
  if not _check(score.overall > 5500,"Expected starter PC benchmark to pass entry gaming order"):

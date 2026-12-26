@@ -89,7 +89,7 @@ func show_career() -> void:
  var xp_required: int = current_level * 500
  var next_unlock: int = Catalog.next_unlock_level(current_level)
  var unlock_text: String = "Весь ассортимент открыт" if next_unlock == 0 else "Следующие товары откроются на уровне %d" % next_unlock
- info.text = "Уровень: %d\nОпыт: %d / %d\nЗаказов выполнено: %d\nРепутация мастерской: %d ★\nОценка клиентов: %s (%d отзывов)\nПятизвёздочных заказов: %d\nОткрыто товаров: %d / %d\nНаграды за уровни: €%d\n%s\nБаланс: €%d" % [current_level,int(SaveManager.data.experience),xp_required,SaveManager.data.completed_orders,int(SaveManager.data.get("reputation",0)),average_rating,review_count,int(SaveManager.data.get("five_star_orders",0)),Catalog.unlocked_item_count(current_level),Catalog.all_items().size(),int(SaveManager.data.get("career_rewards_earned",0)),unlock_text,SaveManager.data.money]
+ info.text = "Уровень: %d\nОпыт: %d / %d\nЗаказов выполнено: %d\nРепутация мастерской: %d ★\nОценка клиентов: %s (%d отзывов)\nПятизвёздочных заказов: %d\nДостижения: %d / %d • Бонусы €%d\nОткрыто товаров: %d / %d\nНаграды за уровни: €%d\n%s\nБаланс: €%d" % [current_level,int(SaveManager.data.experience),xp_required,SaveManager.data.completed_orders,int(SaveManager.data.get("reputation",0)),average_rating,review_count,int(SaveManager.data.get("five_star_orders",0)),SaveManager.data.get("unlocked_achievements",[]).size(),SaveManager.CAREER_ACHIEVEMENTS.size(),int(SaveManager.data.get("achievement_rewards_earned",0)),Catalog.unlocked_item_count(current_level),Catalog.all_items().size(),int(SaveManager.data.get("career_rewards_earned",0)),unlock_text,SaveManager.data.money]
  if review_count > 0:
   info.text += "\nПоследний отзыв (%d/5): %s" % [int(SaveManager.data.get("last_customer_rating",0)),str(SaveManager.data.get("last_customer_review",""))]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -97,7 +97,31 @@ func show_career() -> void:
  button("РАБОЧИЙ ДЕНЬ / ЗАКАЗЫ",show_orders)
  button("МОЯ МАСТЕРСКАЯ",func(): start_workshop("career"))
  button("УЛУЧШИТЬ МАСТЕРСКУЮ",upgrade_workshop)
+ button("ДОСТИЖЕНИЯ",show_achievements)
  button("НАЗАД",show_home)
+
+func show_achievements() -> void:
+ header("ДОСТИЖЕНИЯ","Карьерные цели и денежные награды")
+ var scroll := ScrollContainer.new()
+ scroll.custom_minimum_size = Vector2(320,390)
+ panel.add_child(scroll)
+ var list := VBoxContainer.new()
+ list.add_theme_constant_override("separation",8)
+ scroll.add_child(list)
+ var unlocked_ids: Array = SaveManager.data.get("unlocked_achievements",[])
+ for achievement in SaveManager.CAREER_ACHIEVEMENTS:
+  var achievement_id := str(achievement.get("id",""))
+  var stat_name := str(achievement.get("stat",""))
+  var current: int = int(SaveManager.data.get(stat_name,0))
+  var target: int = int(achievement.get("target",1))
+  var reward: int = int(achievement.get("reward",0))
+  var is_unlocked: bool = unlocked_ids.has(achievement_id)
+  var item := Label.new()
+  var state_text := "ВЫПОЛНЕНО" if is_unlocked else "%d / %d" % [mini(current,target),target]
+  item.text = "%s %s\n%s\n%s • Награда €%d" % ["🏆" if is_unlocked else "🔒",str(achievement.get("title","")),str(achievement.get("description","")),state_text,reward]
+  item.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+  list.add_child(item)
+ button("НАЗАД В КАРЬЕРУ",show_career)
 
 func show_orders() -> void:
  var order := GameState.generate_order()
@@ -499,10 +523,12 @@ func submit_order(message: Label) -> void:
   SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
   var maintenance_reputation_gain := GameState.order_reputation_reward(GameState.active_order)
   SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + maintenance_reputation_gain
-  SaveManager.record_customer_review(maintenance_review)
+  var maintenance_achievements: Array[Dictionary] = SaveManager.record_customer_review(maintenance_review,true)
   GameState.active_order = {}
   SaveManager.save_game()
   message.text = "ЗАКАЗ ВЫПОЛНЕН! %d/5 ★ • +%d ★ РЕПУТАЦИИ • Бонус €%d • Награда €%d\n%s" % [int(maintenance_review.rating),maintenance_reputation_gain,maintenance_bonus,maintenance_reward,str(maintenance_review.review)]
+  for achievement in maintenance_achievements:
+   message.text += "\n🏆 ДОСТИЖЕНИЕ: %s • +€%d" % [str(achievement.get("title","")),int(achievement.get("reward",0))]
   return
  if not GameState.build_complete_for_order():
   message.text = "В заказе не хватает обязательных компонентов"
@@ -528,10 +554,12 @@ func submit_order(message: Label) -> void:
  SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
  var build_reputation_gain := GameState.order_reputation_reward(GameState.active_order)
  SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + build_reputation_gain
- SaveManager.record_customer_review(build_review)
+ var build_achievements: Array[Dictionary] = SaveManager.record_customer_review(build_review)
  GameState.active_order = {}
  SaveManager.save_game()
  message.text = "ЗАКАЗ ВЫПОЛНЕН! %d/5 ★ • +%d ★ РЕПУТАЦИИ • Бонус €%d • Награда €%d\n%s" % [int(build_review.rating),build_reputation_gain,build_bonus,paid_reward,str(build_review.review)]
+ for achievement in build_achievements:
+  message.text += "\n🏆 ДОСТИЖЕНИЕ: %s • +€%d" % [str(achievement.get("title","")),int(achievement.get("reward",0))]
 
 func save_current_build() -> void:
  SaveManager.data.builds.append(GameState.current_build.duplicate(true))
