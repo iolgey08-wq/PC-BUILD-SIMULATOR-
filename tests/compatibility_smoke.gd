@@ -382,5 +382,25 @@ func _initialize() -> void:
  if not _check(game_state.maintenance_order_reward(200,"light") == 200 and game_state.maintenance_order_reward(200,"severe") == 320,"Maintenance rewards should scale with contract difficulty"):
   quit(1)
   return
+ var dust_condition: Dictionary = game_state.maintenance_condition_for_task("standard","clean_dust")
+ var paste_condition: Dictionary = game_state.maintenance_condition_for_task("standard","replace_paste")
+ var cpu_condition: Dictionary = game_state.maintenance_condition_for_task("standard","repair_cpu")
+ var gpu_condition: Dictionary = game_state.maintenance_condition_for_task("standard","repair_gpu")
+ var storage_condition: Dictionary = game_state.maintenance_condition_for_task("standard","repair_storage")
+ if not _check(is_equal_approx(float(dust_condition.dust),58.0) and is_equal_approx(float(dust_condition.paste_quality),1.0),"Dust-cleaning jobs should isolate dust as the active fault"):
+  quit(1)
+  return
+ if not _check(is_equal_approx(float(paste_condition.dust),0.0) and is_equal_approx(float(paste_condition.paste_quality),0.25),"Thermal-paste jobs should isolate degraded paste as the active fault"):
+  quit(1)
+  return
+ if not _check(is_equal_approx(float(cpu_condition.health.cpu),58.0) and is_equal_approx(float(cpu_condition.health.gpu),100.0) and is_equal_approx(float(cpu_condition.health.storage),100.0),"CPU repair jobs should damage only the CPU"):
+  quit(1)
+  return
+ if not _check(is_equal_approx(float(gpu_condition.health.gpu),64.0) and is_equal_approx(float(gpu_condition.health.cpu),100.0),"GPU repair jobs should damage only the GPU"):
+  quit(1)
+  return
+ if not _check(is_equal_approx(float(storage_condition.health.storage),72.0) and is_equal_approx(float(storage_condition.health.cpu),100.0),"Storage repair jobs should damage only the storage drive"):
+  quit(1)
+  return
  print("PC Build Simulator smoke tests passed")
  quit()
