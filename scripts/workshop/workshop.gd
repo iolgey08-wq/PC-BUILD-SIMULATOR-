@@ -488,10 +488,17 @@ func _refresh_cables() -> void:
  if not (installed_psu is Dictionary) or installed_psu.is_empty():
   return
  var connected_targets: Array[Vector3] = []
- for key in ["motherboard","gpu","storage","cpu"]:
+ for key in ["motherboard","gpu","cpu"]:
   var component = GameState.current_build.get(key,{})
   if component is Dictionary and not component.is_empty():
    connected_targets.append(slots.get(key,Vector3.ZERO))
+ var storage_value = GameState.current_build.get("storage",[])
+ if storage_value is Dictionary and not storage_value.is_empty():
+  connected_targets.append(slots.get("storage",Vector3.ZERO))
+ elif storage_value is Array:
+  for storage_index in range(storage_value.size()):
+   if storage_value[storage_index] is Dictionary:
+    connected_targets.append(_multi_slot_position("storage",storage_index))
  if connected_targets.is_empty():
   return
  cable_node = MeshInstance3D.new()
