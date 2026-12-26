@@ -296,6 +296,7 @@ func _initialize() -> void:
  if not _check(game_state.build_cost() >= single_ram_cost * 2 + int(catalog.get_item("ssd_1tb").price) + int(catalog.get_item("ssd_2tb").price),"Build cost should include all storage drives"):
   quit(1)
   return
+ game_state.active_order = {"type":"maintenance","severity":"standard","task":"clean_dust"}
  game_state.prepare_maintenance_build()
  if not _check(compatibility.validate(game_state.current_build).compatible,"Prebuilt customer PC should be compatible before maintenance"):
   quit(1)
@@ -336,6 +337,26 @@ func _initialize() -> void:
   quit(1)
   return
  if not _check(not game_state.maintenance_task_complete("repair_cpu",{"cpu":"invalid","maintenance":{"health":{"cpu":100.0}}}),"Repair order must reject malformed component slots"):
+  quit(1)
+  return
+ game_state.active_order = {"type":"maintenance","severity":"light"}
+ game_state.prepare_maintenance_build()
+ var light_profile: Dictionary = game_state.current_build.maintenance
+ if not _check(is_equal_approx(float(light_profile.dust),32.0) and is_equal_approx(float(light_profile.health.cpu),78.0),"Light maintenance contracts should generate less damaged customer PCs"):
+  quit(1)
+  return
+ game_state.active_order = {"type":"maintenance","severity":"severe"}
+ game_state.prepare_maintenance_build()
+ var severe_profile: Dictionary = game_state.current_build.maintenance
+ if not _check(float(severe_profile.dust) > float(light_profile.dust) and float(severe_profile.health.cpu) < float(light_profile.health.cpu) and float(severe_profile.paste_quality) < float(light_profile.paste_quality),"Severe maintenance contracts should generate more damaged customer PCs"):
+  quit(1)
+  return
+ if not _check(compatibility.validate(game_state.current_build).compatible,"Customer PC profiles must preserve hardware compatibility"):
+  quit(1)
+  return
+ var severe_order: Dictionary = {"reward":200}
+ var severe_multiplier: float = float(game_state.MAINTENANCE_PROFILES.severe.reward_multiplier)
+ if not _check(int(round(float(severe_order.reward) * severe_multiplier)) == 320,"Severe contract reward multiplier should pay more for harder work"):
   quit(1)
   return
  print("PC Build Simulator smoke tests passed")
