@@ -449,7 +449,7 @@ func _component_array(value: Variant) -> Array:
 
 func _multi_slot_position(category: String, index: int) -> Vector3:
  if category == "ram":
-  return Vector3(0.25 + float(index % 4) * 0.075,0.3,0.0)
+  return Vector3(0.23,0.3,-0.15 + float(index % 4) * 0.1)
  var fan_positions := [
   Vector3(-0.4,0.72,0.2),
   Vector3(0.4,0.72,0.2),
