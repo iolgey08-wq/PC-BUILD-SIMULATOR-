@@ -8,12 +8,14 @@ Android-first 3D PC building simulator foundation built with Godot 4.4.1.
 - Visible PSU cable routing, free-positioned workshop furniture with saved layout, monitor/keyboard/mouse placement, configurable RGB lighting and purchasable room expansion.
 - Individual component removal returns each installed part to the workbench; RAM, fans and drives can be removed one at a time.
 - Maintenance gameplay: simulate long-term wear, clean dust and replace thermal paste; dust and paste condition affect CPU/GPU temperature estimates and appear in the build report.
+- Actionable cooling diagnostics identify a missing or undersized CPU cooler, insufficient case-fan airflow, high CPU/GPU temperatures and thermal throttling, with concrete upgrade or maintenance recommendations.
 - Component condition: CPU, GPU and drives degrade with simulated use; diagnostics flag worn parts, benchmark performance reflects their condition, and paid repairs restore component health.
 - The repair station lists CPU, GPU and storage health separately; each damaged component can be repaired individually for a cost based on its wear, without charging for healthy parts.
 - Career contracts now include customer-PC maintenance jobs: dust cleaning, thermal-paste replacement, CPU repair, GPU repair and storage recovery. Each contract loads a prebuilt damaged customer PC and pays only after its specific maintenance objective is met.
 - Procedurally generated workshop, workbench, chassis and component placeholders.
 - Data-driven starter catalogue with 79 example products across CPUs, motherboards, GPUs, RAM, SSDs, PSUs, cases, coolers, fans, monitors, keyboard, mouse and furniture.
 - Compatibility checks for CPU socket and memory controller, RAM generation, GPU clearance, motherboard/case form factor and PSU wattage, with automated smoke tests.
+- Benchmark reports include cooling capacity and installed case-fan count alongside estimated temperatures and throttling, and tests cover missing/weak cooling recommendations.
 - Career hub, free build, client order flow, sandbox, shop, inventory and benchmark screens.
 - Local JSON save data for money, XP, level, purchased inventory, settings and saved PC builds. Camera sensitivity, optional FPS counter and RGB hue are configurable.
 - GitHub Actions workflow currently runs headless project and compatibility validation; APK export is intentionally deferred until the game is feature-complete.
