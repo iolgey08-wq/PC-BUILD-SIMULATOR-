@@ -135,7 +135,7 @@ func show_benchmark() -> void:
  button("НАЗАД",show_home)
 
 func show_shop(category: String = "all") -> void:
- header("МАГАЗИН","Баланс: %s • %d товаров" % [("∞" if GameState.current_mode == "sandbox" else "€%d" % SaveManager.data.money),Catalog.all_items().size()])
+ header("МАГАЗИН","Баланс: %s • Открыто: %d/%d • Уровень %d" % [("∞" if GameState.current_mode == "sandbox" else "€%d" % SaveManager.data.money),Catalog.all_items().size() if GameState.current_mode == "sandbox" else Catalog.unlocked_item_count(int(SaveManager.data.level)),Catalog.all_items().size(),int(SaveManager.data.level)])
  var filters := HFlowContainer.new()
  filters.add_theme_constant_override("h_separation",4)
  filters.add_theme_constant_override("v_separation",4)
@@ -156,7 +156,7 @@ func show_shop(category: String = "all") -> void:
   if category != "all" and str(item.category) != category: continue
   var b := Button.new()
   var required_level: int = Catalog.required_level(item)
-  var locked: bool = int(SaveManager.data.get("level",1)) < required_level
+  var locked: bool = GameState.current_mode != "sandbox" and int(SaveManager.data.get("level",1)) < required_level
   b.text = ("%s — 🔒 УРОВЕНЬ %d" % [item.name,required_level]) if locked else "%s — €%d" % [item.name,item.price]
   b.custom_minimum_size = Vector2(295,42)
   b.disabled = locked
@@ -166,7 +166,7 @@ func show_shop(category: String = "all") -> void:
 
 func buy_item(item: Dictionary) -> void:
  var required_level: int = Catalog.required_level(item)
- if int(SaveManager.data.get("level",1)) < required_level:
+ if GameState.current_mode != "sandbox" and int(SaveManager.data.get("level",1)) < required_level:
   header("КОМПЛЕКТУЮЩАЯ ЗАБЛОКИРОВАНА","Для покупки нужен уровень %d. Выполняй заказы, чтобы получить опыт." % required_level)
   button("НАЗАД В МАГАЗИН",show_shop)
   button("В МЕНЮ",show_home)
