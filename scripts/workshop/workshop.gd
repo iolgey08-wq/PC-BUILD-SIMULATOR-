@@ -565,18 +565,38 @@ func jump() -> void:
 func _add_component_details(parent: Node3D, category: String) -> void:
  match category:
   "motherboard":
+   # CPU socket and VRM heatsinks.
    _detail_box(parent,Vector3(-0.08,0.045,0),Vector3(0.16,0.025,0.16),Color(0.55,0.58,0.62))
-   _detail_box(parent,Vector3(0.19,0.045,-0.12),Vector3(0.025,0.025,0.25),Color(0.72,0.55,0.18))
-   _detail_box(parent,Vector3(0.19,0.045,0.13),Vector3(0.025,0.025,0.22),Color(0.72,0.55,0.18))
+   _detail_box(parent,Vector3(-0.08,0.061,0),Vector3(0.105,0.008,0.105),Color(0.18,0.22,0.29))
    _detail_box(parent,Vector3(-0.2,0.045,-0.14),Vector3(0.12,0.025,0.18),Color(0.18,0.2,0.24))
    _detail_box(parent,Vector3(-0.2,0.045,0.14),Vector3(0.12,0.025,0.18),Color(0.18,0.2,0.24))
-   _detail_box(parent,Vector3(0,0.045,0.19),Vector3(0.4,0.018,0.025),Color(0.78,0.62,0.22))
+   # Four DIMM slots along the right edge of the CPU socket.
+   for dimm_index in range(4):
+    _detail_box(parent,Vector3(0.105,0.047,-0.16 + float(dimm_index) * 0.095),Vector3(0.018,0.012,0.078),Color(0.08,0.1,0.14))
+    _detail_box(parent,Vector3(0.105,0.055,-0.16 + float(dimm_index) * 0.095),Vector3(0.009,0.004,0.06),Color(0.78,0.62,0.22))
+   # PCI Express x16 and auxiliary expansion slots.
+   _detail_box(parent,Vector3(0.0,0.047,0.105),Vector3(0.43,0.012,0.025),Color(0.08,0.1,0.14))
+   _detail_box(parent,Vector3(0.0,0.055,0.105),Vector3(0.37,0.004,0.012),Color(0.78,0.62,0.22))
+   _detail_box(parent,Vector3(0.0,0.047,0.17),Vector3(0.31,0.01,0.014),Color(0.12,0.14,0.18))
+   _detail_box(parent,Vector3(0.0,0.047,0.205),Vector3(0.31,0.01,0.014),Color(0.12,0.14,0.18))
+   # M.2 storage sockets, chipset heatsink and SATA connectors.
+   _detail_box(parent,Vector3(-0.02,0.048,-0.2),Vector3(0.2,0.012,0.035),Color(0.12,0.15,0.2))
+   _detail_box(parent,Vector3(-0.02,0.056,-0.2),Vector3(0.13,0.004,0.018),Color(0.78,0.62,0.22))
+   _detail_box(parent,Vector3(0.15,0.047,0.21),Vector3(0.075,0.018,0.07),Color(0.18,0.2,0.25))
+   _detail_box(parent,Vector3(0.2,0.047,-0.04),Vector3(0.025,0.025,0.13),Color(0.72,0.55,0.18))
+   # 24-pin power header and rear I/O shroud.
+   _detail_box(parent,Vector3(0.235,0.045,0.12),Vector3(0.025,0.03,0.12),Color(0.12,0.14,0.18))
+   _detail_box(parent,Vector3(-0.22,0.045,-0.2),Vector3(0.09,0.045,0.055),Color(0.24,0.28,0.34))
   "gpu":
    _detail_cylinder(parent,Vector3(-0.16,0.085,0),0.075,0.025,Color(0.08,0.1,0.14))
    _detail_cylinder(parent,Vector3(0.16,0.085,0),0.075,0.025,Color(0.08,0.1,0.14))
    _detail_cylinder(parent,Vector3(-0.16,0.101,0),0.025,0.008,Color(0.18,0.72,0.92))
    _detail_cylinder(parent,Vector3(0.16,0.101,0),0.025,0.008,Color(0.18,0.72,0.92))
    _detail_box(parent,Vector3(0,0.08,0),Vector3(0.18,0.025,0.19),Color(0.13,0.16,0.22))
+   # Backplate, PCIe edge connector and display-output bracket.
+   _detail_box(parent,Vector3(0,0.025,0),Vector3(0.62,0.018,0.19),Color(0.16,0.18,0.22))
+   _detail_box(parent,Vector3(0,0.045,-0.108),Vector3(0.48,0.008,0.012),Color(0.78,0.62,0.22))
+   _detail_box(parent,Vector3(-0.32,0.08,0),Vector3(0.018,0.11,0.2),Color(0.72,0.75,0.8))
   "cpu":
    _detail_box(parent,Vector3(0,0.04,0),Vector3(0.15,0.018,0.15),Color(0.72,0.76,0.82))
    _detail_box(parent,Vector3(0,0.051,0),Vector3(0.08,0.004,0.08),Color(0.18,0.22,0.29))
