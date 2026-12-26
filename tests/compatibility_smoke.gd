@@ -899,6 +899,26 @@ func _initialize() -> void:
    return
   unique_storage_positions.append(drive_position)
  game_state_autoload.set("current_build",original_build_for_storage_positions)
+ var original_cable_build: Dictionary = game_state_autoload.get("current_build").duplicate(true)
+ game_state_autoload.set("current_build",{})
+ var default_cable_routes: Dictionary = workshop_guard.cable_route_settings()
+ if not _check(default_cable_routes.get("24pin") == "clean" and default_cable_routes.get("eps") == "clean" and default_cable_routes.get("pcie") == "clean" and default_cable_routes.get("sata") == "clean","New builds should initialize all four power cable routes to a clean default"):
+  quit(1)
+  return
+ var cable_start := Vector3(0,0,0)
+ var cable_end := Vector3(1,1,1)
+ var direct_cable_path: Array = workshop_guard._make_cable_path(cable_start,cable_end,"direct")
+ var clean_cable_path: Array = workshop_guard._make_cable_path(cable_start,cable_end,"clean")
+ var hidden_cable_path: Array = workshop_guard._make_cable_path(cable_start,cable_end,"hidden")
+ if not _check(direct_cable_path.size() == 4 and clean_cable_path.size() == 6 and hidden_cable_path.size() == 6 and is_equal_approx(float(hidden_cable_path[1].z),-0.42),"Direct, clean and hidden cable presets should generate distinct route geometry"):
+  quit(1)
+  return
+ workshop_guard.cycle_cable_route("pcie")
+ var changed_cable_routes: Dictionary = workshop_guard.cable_route_settings()
+ if not _check(changed_cable_routes.get("pcie") == "hidden" and changed_cable_routes.get("24pin") == "clean","Players should be able to change one cable route without altering the others"):
+  quit(1)
+  return
+ game_state_autoload.set("current_build",original_cable_build)
  var visual_parent := Node3D.new()
  workshop_guard._add_component_details(visual_parent,"gpu")
  var triple_fan_visual_count := visual_parent.get_child_count()

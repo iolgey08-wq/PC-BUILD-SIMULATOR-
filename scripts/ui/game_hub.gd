@@ -438,10 +438,59 @@ func start_workshop(mode: String, preserve_build := false) -> void:
   top.add_child(order_progress)
  var back := Button.new()
  back.text = "В МЕНЮ"
- back.position = Vector2(18,88)
- back.custom_minimum_size = Vector2(120,44)
+ back.position = Vector2(18,82)
+ back.custom_minimum_size = Vector2(120,42)
  back.pressed.connect(leave_workshop)
  overlay.add_child(back)
+ var action_scroll := ScrollContainer.new()
+ action_scroll.position = Vector2(18,132)
+ action_scroll.size = Vector2(225,180)
+ action_scroll.custom_minimum_size = Vector2(225,180)
+ overlay.add_child(action_scroll)
+ var action_list := VBoxContainer.new()
+ action_list.add_theme_constant_override("separation",5)
+ action_scroll.add_child(action_list)
+ var report := Button.new()
+ report.text = "ПРОВЕРИТЬ СБОРКУ"
+ report.custom_minimum_size = Vector2(210,42)
+ report.pressed.connect(func(): report_build(message))
+ action_list.add_child(report)
+ if mode == "orders":
+  var submit := Button.new()
+  submit.text = "СДАТЬ ЗАКАЗ"
+  submit.custom_minimum_size = Vector2(210,42)
+  submit.pressed.connect(func(): submit_order(message))
+  action_list.add_child(submit)
+ var save_build := Button.new()
+ save_build.text = "СОХРАНИТЬ СБОРКУ"
+ save_build.custom_minimum_size = Vector2(210,42)
+ save_build.pressed.connect(save_current_build)
+ action_list.add_child(save_build)
+ var clean_button := Button.new()
+ clean_button.text = "ОЧИСТИТЬ ОТ ПЫЛИ (€15)"
+ clean_button.custom_minimum_size = Vector2(210,42)
+ clean_button.pressed.connect(func(): world.clean_dust())
+ action_list.add_child(clean_button)
+ var paste_button := Button.new()
+ paste_button.text = "ЗАМЕНИТЬ ТЕРМОПАСТУ (€25)"
+ paste_button.custom_minimum_size = Vector2(210,42)
+ paste_button.pressed.connect(func(): world.replace_thermal_paste())
+ action_list.add_child(paste_button)
+ var wear_button := Button.new()
+ wear_button.text = "ДЛИТЕЛЬНАЯ ЭКСПЛУАТАЦИЯ"
+ wear_button.custom_minimum_size = Vector2(210,42)
+ wear_button.pressed.connect(func(): world.simulate_usage())
+ action_list.add_child(wear_button)
+ var repair_button := Button.new()
+ repair_button.text = "ДИАГНОСТИКА / РЕМОНТ"
+ repair_button.custom_minimum_size = Vector2(210,42)
+ repair_button.pressed.connect(func(): _show_repair_menu(message))
+ action_list.add_child(repair_button)
+ var cable_button := Button.new()
+ cable_button.text = "КАБЕЛЬ-МЕНЕДЖМЕНТ"
+ cable_button.custom_minimum_size = Vector2(210,42)
+ cable_button.pressed.connect(show_cable_management)
+ action_list.add_child(cable_button)
  var action := Button.new()
  action.text = "ВЗЯТЬ / УСТАНОВИТЬ"
  action.custom_minimum_size = Vector2(190,54)
@@ -463,59 +512,16 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  rotate_button.position = Vector2(-310,-140)
  rotate_button.pressed.connect(func(): world.rotate_held())
  overlay.add_child(rotate_button)
- var save_build := Button.new()
- save_build.text = "СОХРАНИТЬ СБОРКУ"
- save_build.position = Vector2(18,250)
- save_build.custom_minimum_size = Vector2(175,44)
- save_build.pressed.connect(save_current_build)
- overlay.add_child(save_build)
- var clean_button := Button.new()
- clean_button.text = "ОЧИСТИТЬ ОТ ПЫЛИ (€15)"
- clean_button.position = Vector2(18,304)
- clean_button.custom_minimum_size = Vector2(210,44)
- clean_button.pressed.connect(func(): world.clean_dust())
- overlay.add_child(clean_button)
- var paste_button := Button.new()
- paste_button.text = "ЗАМЕНИТЬ ТЕРМОПАСТУ (€25)"
- paste_button.position = Vector2(18,358)
- paste_button.custom_minimum_size = Vector2(220,44)
- paste_button.pressed.connect(func(): world.replace_thermal_paste())
- overlay.add_child(paste_button)
- var wear_button := Button.new()
- wear_button.text = "ДЛИТЕЛЬНАЯ ЭКСПЛУАТАЦИЯ"
- wear_button.position = Vector2(18,412)
- wear_button.custom_minimum_size = Vector2(225,44)
- wear_button.pressed.connect(func(): world.simulate_usage())
- overlay.add_child(wear_button)
- var repair_button := Button.new()
- repair_button.text = "ДИАГНОСТИКА / РЕМОНТ"
- repair_button.position = Vector2(18,466)
- repair_button.custom_minimum_size = Vector2(225,44)
- repair_button.pressed.connect(func(): _show_repair_menu(message))
- overlay.add_child(repair_button)
- var report := Button.new()
- report.text = "ПРОВЕРИТЬ СБОРКУ"
- report.position = Vector2(18,142)
- report.custom_minimum_size = Vector2(175,44)
- report.pressed.connect(func(): report_build(message))
- overlay.add_child(report)
- if mode == "orders":
-  var submit := Button.new()
-  submit.text = "СДАТЬ ЗАКАЗ"
-  submit.position = Vector2(18,196)
-  submit.custom_minimum_size = Vector2(175,44)
-  submit.pressed.connect(func(): submit_order(message))
-  overlay.add_child(submit)
  var joystick_outer := ColorRect.new()
  joystick_outer.color = Color(0.2,0.65,0.9,0.22)
  joystick_outer.size = Vector2(116,116)
- joystick_outer.position = Vector2(28,-144)
+ joystick_outer.position = Vector2(250,-144)
  joystick_outer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
  overlay.add_child(joystick_outer)
  joystick_inner = ColorRect.new()
  joystick_inner.color = Color(0.4,0.82,1,0.32)
  joystick_inner.size = Vector2(48,48)
- joystick_inner.position = Vector2(62,-110)
+ joystick_inner.position = Vector2(284,-110)
  joystick_inner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
  overlay.add_child(joystick_inner)
  world.toast.connect(func(msg: String): message.text = msg)
@@ -527,6 +533,42 @@ func start_workshop(mode: String, preserve_build := false) -> void:
    order_progress.text = "Клиент: «" + str(GameState.active_order.get("customer_symptom","")) + "»\n" + GameState.maintenance_task_status(str(GameState.active_order.get("task","")),GameState.current_build)
  )
 
+
+func show_cable_management() -> void:
+ if not is_instance_valid(world):
+  return
+ var popup := PopupPanel.new()
+ popup.title = "КАБЕЛЬ-МЕНЕДЖМЕНТ"
+ var content := VBoxContainer.new()
+ content.custom_minimum_size = Vector2(280,255)
+ content.add_theme_constant_override("separation",7)
+ popup.add_child(content)
+ var explanation := Label.new()
+ explanation.text = "Выбери, как проложить каждый силовой кабель. Маршруты сохраняются вместе со сборкой."
+ explanation.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ content.add_child(explanation)
+ var route_labels := {"24pin":"ПИТАНИЕ МАТЕРИНСКОЙ ПЛАТЫ","eps":"ПИТАНИЕ CPU / EPS","pcie":"ПИТАНИЕ ВИДЕОКАРТЫ","sata":"ПИТАНИЕ SATA"}
+ var mode_labels := {"direct":"КОРОТКИЙ","clean":"АККУРАТНЫЙ","hidden":"ЗА ПОДДОН"}
+ for route_key in ["24pin","eps","pcie","sata"]:
+  var route_key_copy := route_key
+  var route_button := Button.new()
+  route_button.custom_minimum_size = Vector2(270,40)
+  var update_route_button := func() -> void:
+   var routes: Dictionary = world.cable_route_settings()
+   route_button.text = "%s: %s" % [route_labels[route_key_copy],str(mode_labels.get(routes.get(route_key_copy,"clean"),"АККУРАТНЫЙ"))]
+  update_route_button.call()
+  route_button.pressed.connect(func():
+   world.cycle_cable_route(route_key_copy)
+   update_route_button.call()
+  )
+  content.add_child(route_button)
+ var close_button := Button.new()
+ close_button.text = "ГОТОВО"
+ close_button.custom_minimum_size = Vector2(270,40)
+ close_button.pressed.connect(func(): popup.queue_free())
+ content.add_child(close_button)
+ add_child(popup)
+ popup.popup_centered(Vector2i(320,300))
 
 func show_tutorial(parent: Control) -> void:
  var shade := ColorRect.new()

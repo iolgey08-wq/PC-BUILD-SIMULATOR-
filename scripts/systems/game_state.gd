@@ -13,7 +13,7 @@ const ORDER_TEMPLATES := [
  {"title":"Тихий домашний компьютер","budget":1050,"minimum_score":4300,"benchmark_profile":"balanced","max_cpu_temp":78,"max_gpu_temp":78,"max_power_watts":550,"required":["cpu","motherboard","ram","storage","psu","case","cooler"]}
 ]
 func new_build() -> void:
- current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[],"maintenance":{"dust":0.0,"paste_quality":1.0}}
+ current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[],"cable_routes":{"24pin":"clean","eps":"clean","pcie":"clean","sata":"clean"},"maintenance":{"dust":0.0,"paste_quality":1.0}}
 const MAINTENANCE_ORDERS := [
  {"title":"Срочная очистка игрового ПК","task":"clean_dust","description":"Клиент жалуется на перегрев из-за пыли. Очисти систему охлаждения.","reward":140},
  {"title":"Обслуживание системы охлаждения","task":"replace_paste","description":"Температуры процессора выросли. Замени термопасту.","reward":165},

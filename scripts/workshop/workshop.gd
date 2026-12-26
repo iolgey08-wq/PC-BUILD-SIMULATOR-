@@ -724,6 +724,46 @@ func _multi_slot_position(category: String, index: int, item: Dictionary = {}) -
  ]
  return fan_positions[index % fan_positions.size()]
 
+func cable_route_settings() -> Dictionary:
+ var routes := {"24pin":"clean","eps":"clean","pcie":"clean","sata":"clean"}
+ var saved_routes: Variant = GameState.current_build.get("cable_routes",{})
+ if saved_routes is Dictionary:
+  for route_key in routes:
+   var saved_mode := str(saved_routes.get(route_key,"clean"))
+   if ["direct","clean","hidden"].has(saved_mode):
+    routes[route_key] = saved_mode
+ return routes
+
+func cycle_cable_route(route_key: String) -> void:
+ if not ["24pin","eps","pcie","sata"].has(route_key):
+  return
+ var routes := cable_route_settings()
+ var modes := ["direct","clean","hidden"]
+ var current_index := modes.find(str(routes.get(route_key,"clean")))
+ routes[route_key] = modes[(current_index + 1) % modes.size()] if current_index >= 0 else "clean"
+ GameState.current_build["cable_routes"] = routes
+ if is_instance_valid(case_root):
+  _refresh_cables()
+ build_changed.emit()
+
+func _make_cable_path(start: Vector3, finish: Vector3, route: String) -> Array:
+ var points: Array[Vector3] = [start]
+ match route:
+  "direct":
+   points.append(start.lerp(finish,0.5) + Vector3(0,0.025,0))
+  "hidden":
+   points.append(Vector3(start.x,start.y,-0.42))
+   points.append(Vector3(finish.x,finish.y,-0.42))
+  _:
+   points.append(Vector3(start.x,0.16,0.34))
+   points.append(Vector3(finish.x,0.16,0.34))
+ points.append(finish)
+ var segments: Array = []
+ for point_index in range(points.size() - 1):
+  segments.append(points[point_index])
+  segments.append(points[point_index + 1])
+ return segments
+
 func _refresh_cables() -> void:
  if is_instance_valid(cable_node):
   cable_node.queue_free()
@@ -739,19 +779,20 @@ func _refresh_cables() -> void:
  material.emission = Color(0.02,0.45,0.85)
  material.emission_energy_multiplier = 1.2
  var cable_paths: Array[Array] = []
+ var routes: Dictionary = cable_route_settings()
  var board = GameState.current_build.get("motherboard",{})
  var cpu = GameState.current_build.get("cpu",{})
  var gpu = GameState.current_build.get("gpu",{})
  if board is Dictionary and not board.is_empty():
-  # 24-pin motherboard power and CPU EPS power.
-  cable_paths.append([slots.psu + Vector3(0.18,0.08,0.08),Vector3(0.42,0.12,0.28),Vector3(0.42,0.12,0.28),Vector3(0.28,0.35,0.12),Vector3(0.28,0.35,0.12),Vector3(0.23,0.35,0.12)])
+  # 24-pin motherboard power and CPU EPS power use independent player-selected routes.
+  cable_paths.append(_make_cable_path(slots.psu + Vector3(0.18,0.08,0.08),Vector3(0.23,0.35,0.12),str(routes.get("24pin","clean"))))
   if cpu is Dictionary and not cpu.is_empty():
-   cable_paths.append([slots.psu + Vector3(0.12,0.08,0.08),Vector3(-0.38,0.1,0.3),Vector3(-0.38,0.1,0.3),Vector3(-0.2,0.72,-0.12),Vector3(-0.2,0.72,-0.12),slots.cpu + Vector3(-0.12,0.08,-0.12)])
+   cable_paths.append(_make_cable_path(slots.psu + Vector3(0.12,0.08,0.08),slots.cpu + Vector3(-0.12,0.08,-0.12),str(routes.get("eps","clean"))))
    if int(cpu.get("cpu_eps_8pin_required",1)) >= 2:
-    cable_paths.append([slots.psu + Vector3(0.16,0.1,0.08),Vector3(-0.32,0.18,0.34),Vector3(-0.32,0.18,0.34),Vector3(-0.12,0.76,-0.16),Vector3(-0.12,0.76,-0.16),slots.cpu + Vector3(-0.04,0.08,-0.12)])
+    cable_paths.append(_make_cable_path(slots.psu + Vector3(0.16,0.1,0.08),slots.cpu + Vector3(-0.04,0.08,-0.12),str(routes.get("eps","clean"))))
  if gpu is Dictionary and not gpu.is_empty() and int(gpu.get("tdp",0)) >= 150:
   # Dedicated PCIe power lead to the outer edge of the graphics card.
-  cable_paths.append([slots.psu + Vector3(0.2,0.1,0.08),Vector3(0.48,-0.1,0.3),Vector3(0.48,-0.1,0.3),Vector3(0.38,-0.05,0.18),Vector3(0.38,-0.05,0.18),slots.gpu + Vector3(0.28,0.06,0.0)])
+  cable_paths.append(_make_cable_path(slots.psu + Vector3(0.2,0.1,0.08),slots.gpu + Vector3(0.28,0.06,0.0),str(routes.get("pcie","clean")))
  var storage_value = GameState.current_build.get("storage",[])
  var storage_items: Array = _component_array(storage_value)
  for storage_index in range(storage_items.size()):
@@ -763,7 +804,7 @@ func _refresh_cables() -> void:
    drive_interface = "SATA" if str(drive.get("id","")).begins_with("hdd") else "NVMe"
   if drive_interface == "SATA":
    var drive_position := _multi_slot_position("storage",storage_index,drive)
-   cable_paths.append([slots.psu + Vector3(0.18,0.06,0.08),Vector3(0.4,-0.28,0.32),Vector3(0.4,-0.28,0.32),drive_position + Vector3(0.0,0.04,0.08)])
+   cable_paths.append(_make_cable_path(slots.psu + Vector3(0.18,0.06,0.08),drive_position + Vector3(0.0,0.04,0.08),str(routes.get("sata","clean"))))
  mesh.surface_begin(Mesh.PRIMITIVE_LINES,material)
  for path in cable_paths:
   for segment in range(0,path.size()-1,2):
