@@ -307,7 +307,15 @@ func _process(delta: float) -> void:
    continue
   var spin_axis: Vector3 = rotor.get_meta("spin_axis",Vector3.UP)
   var spin_speed: float = float(rotor.get_meta("spin_speed",5.0))
-  rotor.rotate(spin_axis,spin_speed * delta)
+  var rotor_rotation: Vector3 = rotor.rotation
+  if spin_axis == Vector3.RIGHT:
+   rotor_rotation.x += spin_speed * delta
+  elif spin_axis == Vector3.UP:
+   rotor_rotation.y += spin_speed * delta
+  else:
+   rotor.rotate(spin_axis,spin_speed * delta)
+  if spin_axis == Vector3.RIGHT or spin_axis == Vector3.UP:
+   rotor.rotation = rotor_rotation
   active_rotors.append(rotor)
  rotating_fans = active_rotors
 
