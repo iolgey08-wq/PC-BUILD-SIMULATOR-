@@ -68,7 +68,7 @@ func _initialize() -> void:
   quit(1)
   return
  var malformed_benchmark_result: Dictionary = benchmark.run_benchmark({"cpu":"invalid","gpu":42,"psu":[],"cooler":"bad","maintenance":"bad","overclock":17})
- if not _check(malformed_benchmark_result.has("overall") and malformed_benchmark_result.has("estimated_cpu_temp"),"Benchmark must safely handle malformed optional component data from a damaged save")
+ if not _check(malformed_benchmark_result.has("overall") and malformed_benchmark_result.has("estimated_cpu_temp"),"Benchmark must safely handle malformed optional component data from a damaged save"):
   quit(1)
   return
  var next_gen_build := {"cpu":catalog.get_item("cpu_r7_9700x"),"motherboard":catalog.get_item("mb_b850"),"gpu":catalog.get_item("gpu_rtx5070ti"),"ram":[catalog.get_item("ram_48_ddr5")],"storage":[catalog.get_item("ssd_sata_2tb")],"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_850"),"cooler":catalog.get_item("aio_240"),"fan":[catalog.get_item("fan_t30")]}
