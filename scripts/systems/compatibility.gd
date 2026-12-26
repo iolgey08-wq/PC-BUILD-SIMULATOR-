@@ -11,8 +11,9 @@ func validate(build: Dictionary) -> Dictionary:
  var psu: Dictionary = _component_dictionary(build.get("psu",{}))
  for component_key in ["cpu","motherboard","gpu","case","psu","cooler"]:
   var raw_component = build.get(component_key,{})
-  if raw_component != null and not (raw_component is Dictionary) and raw_component != "":
-   errors.append("Некорректная запись компонента: " + component_key.to_upper())
+  if raw_component != null and not (raw_component is Dictionary):
+   if not (raw_component is String and raw_component.is_empty()):
+    errors.append("Некорректная запись компонента: " + component_key.to_upper())
  if cpu.is_empty(): errors.append("Не установлен процессор")
  if board.is_empty(): errors.append("Не установлена материнская плата")
  if case_item.is_empty(): errors.append("Не выбран корпус")
