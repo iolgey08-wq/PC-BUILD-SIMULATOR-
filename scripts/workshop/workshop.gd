@@ -84,7 +84,7 @@ func _build_case_visual() -> void:
   ring_mesh.outer_radius = 0.17
   fan_ring.mesh = ring_mesh
   fan_ring.position = Vector3(0.558,fan_y,0.12)
-  fan_ring.rotation.z = PI / 2.0
+  fan_ring.rotation.y = PI / 2.0
   var ring_material := StandardMaterial3D.new()
   ring_material.albedo_color = _rgb_color()
   ring_material.emission_enabled = true
@@ -92,11 +92,22 @@ func _build_case_visual() -> void:
   ring_material.emission_energy_multiplier = 1.4
   fan_ring.material_override = ring_material
   case_root.add_child(fan_ring)
-  _detail_cylinder(case_root,Vector3(0.56,fan_y,0.12),0.055,0.025,Color(0.12,0.15,0.2))
+  var fan_hub := MeshInstance3D.new()
+  var hub_mesh := CylinderMesh.new()
+  hub_mesh.top_radius = 0.055
+  hub_mesh.bottom_radius = 0.055
+  hub_mesh.height = 0.025
+  fan_hub.mesh = hub_mesh
+  fan_hub.position = Vector3(0.56,fan_y,0.12)
+  fan_hub.rotation.z = PI / 2.0
+  var hub_material := StandardMaterial3D.new()
+  hub_material.albedo_color = Color(0.12,0.15,0.2)
+  fan_hub.material_override = hub_material
+  case_root.add_child(fan_hub)
  # Front intake mesh, top ventilation and rear exhaust grille.
  for grille_index in range(9):
   var grille_y := -0.68 + float(grille_index) * 0.17
-  _detail_box(case_root,Vector3(0.0,grille_y,0.455),Vector3(0.72,0.012,0.012),Color(0.16,0.2,0.27))
+  _detail_box(case_root,Vector3(0.56,grille_y,0.12),Vector3(0.012,0.012,0.72),Color(0.16,0.2,0.27))
  for vent_index in range(7):
   var vent_x := -0.38 + float(vent_index) * 0.126
   _detail_box(case_root,Vector3(vent_x,0.91,0.0),Vector3(0.045,0.012,0.55),Color(0.12,0.15,0.21))
