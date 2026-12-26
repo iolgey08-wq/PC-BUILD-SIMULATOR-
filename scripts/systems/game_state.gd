@@ -73,6 +73,16 @@ func maintenance_condition_for_task(severity: String, task: String) -> Dictionar
    health = {"cpu":float(profile.cpu),"gpu":float(profile.gpu),"storage":float(profile.storage)}
  return {"dust":dust,"paste_quality":paste,"health":health}
 
+func maintenance_customer_symptom(task: String, severity: String) -> String:
+ var tone := "" if severity == "light" else "" if severity == "standard" else "Ситуация срочная: "
+ match task:
+  "clean_dust": return tone + "компьютер стал громче шуметь, а корпус давно не чистили."
+  "replace_paste": return tone + "после нагрузки процессор быстро нагревается и снижает частоты."
+  "repair_cpu": return tone + "система зависает даже при обычной работе, подозреваю процессор."
+  "repair_gpu": return tone + "в играх появились просадки и артефакты изображения."
+  "repair_storage": return tone + "загрузка системы стала долгой, файлы открываются с задержкой."
+ return "Клиент просит провести полную диагностику компьютера."
+
 func generate_order() -> Dictionary:
  if randf() < 0.35:
   active_order = MAINTENANCE_ORDERS.pick_random().duplicate(true)
@@ -88,6 +98,7 @@ func generate_order() -> Dictionary:
   var hardware_profile: Dictionary = maintenance_hardware_profile(hardware_id)
   active_order.hardware_profile = hardware_id
   active_order.hardware_profile_label = str(hardware_profile.label)
+  active_order.customer_symptom = maintenance_customer_symptom(str(active_order.get("task","")),severity)
  else:
   active_order = ORDER_TEMPLATES.pick_random().duplicate(true)
   active_order.type = "build"
