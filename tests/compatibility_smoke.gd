@@ -420,10 +420,12 @@ func _initialize() -> void:
  workshop_guard.case_root.free()
  var desk_fixture := StaticBody3D.new()
  desk_fixture.set_meta("item",{"id":"desk_basic","category":"furniture"})
+ desk_fixture.set_meta("placement_id","placed_desk")
  desk_fixture.position = Vector3.ZERO
  workshop_guard.add_child(desk_fixture)
  var chair_fixture := StaticBody3D.new()
  chair_fixture.set_meta("item",{"id":"chair_basic","category":"furniture"})
+ chair_fixture.set_meta("placement_id","placed_chair")
  workshop_guard.add_child(chair_fixture)
  if not _check(not workshop_guard._can_place_furniture_at({"id":"desk_basic","category":"furniture"},Vector3(0,0.48,0),0.0),"Furniture placement must reject overlapping footprints"):
   quit(1)
@@ -431,6 +433,15 @@ func _initialize() -> void:
  if not _check(workshop_guard._can_place_furniture_at({"id":"desk_basic","category":"furniture"},Vector3(3,0.48,0),0.0),"Furniture placement must allow a separate free area"):
   quit(1)
   return
+ var inventory_furniture := StaticBody3D.new()
+ inventory_furniture.set_meta("item",{"id":"desk_basic","category":"furniture"})
+ inventory_furniture.position = Vector3(3,0.48,0)
+ workshop_guard.add_child(inventory_furniture)
+ if not _check(workshop_guard._can_place_furniture_at({"id":"desk_basic","category":"furniture"},Vector3(3,0.48,0),0.0),"Unplaced inventory furniture must not block workshop floor placement"):
+  quit(1)
+  return
+ workshop_guard.remove_child(inventory_furniture)
+ inventory_furniture.free()
  var free_position: Vector3 = workshop_guard._find_free_furniture_position({"id":"desk_basic","category":"furniture"},Vector3.ZERO,0.0)
  if not _check(free_position != Vector3.INF and workshop_guard._can_place_furniture_at({"id":"desk_basic","category":"furniture"},free_position,0.0),"Automatic placement should find a nearby free position"):
   quit(1)
