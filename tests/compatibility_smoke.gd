@@ -475,10 +475,25 @@ func _initialize() -> void:
   if not _check(not game_state.order_benchmark_profile_label(order_template).is_empty(),"Every generated career contract should explain its benchmark workload"):
    quit(1)
    return
- if not _check(game_state.ORDER_TEMPLATES.size() >= 8 and career_profiles.has("gaming") and career_profiles.has("rendering") and career_profiles.has("balanced") and career_profiles.has("stress"),"Career should offer varied contracts with gaming, rendering, balanced and stress-test workloads"):
+ if not _check(game_state.ORDER_TEMPLATES.size() >= 8 and career_profiles.has("gaming") and career_profiles.has("render") and career_profiles.has("balanced") and career_profiles.has("stress"),"Career should offer varied contracts with gaming, rendering, balanced and stress-test workloads"):
   quit(1)
   return
  if not _check(game_state.order_benchmark_profile({"benchmark_profile":"unknown"}) == "balanced","Unknown contract benchmark profiles must safely fall back to balanced"):
+  quit(1)
+  return
+ if not _check(game_state.order_benchmark_profile({"benchmark_profile":"rendering"}) == "render","Legacy rendering profile labels must normalize to the benchmark render key"):
+  quit(1)
+  return
+ var thermal_limits := {"max_cpu_temp":80,"max_gpu_temp":82,"max_power_watts":700}
+ var within_thermal_limits: Dictionary = game_state.validate_order_thermals(thermal_limits,{"estimated_cpu_temp":75,"estimated_gpu_temp":79,"estimated_power_watts":650})
+ if not _check(bool(within_thermal_limits.passed) and within_thermal_limits.errors.is_empty(),"A build inside all client thermal and power limits should pass"):
+  quit(1)
+  return
+ var outside_thermal_limits: Dictionary = game_state.validate_order_thermals(thermal_limits,{"estimated_cpu_temp":84,"estimated_gpu_temp":88,"estimated_power_watts":760})
+ if not _check(not bool(outside_thermal_limits.passed) and outside_thermal_limits.errors.size() == 3,"A build exceeding CPU, GPU and power limits should fail with all three reasons"):
+  quit(1)
+  return
+ if not _check(game_state.order_thermal_requirements(thermal_limits).size() == 3,"Career contract briefing should expose every extra thermal and power target"):
   quit(1)
   return
  game_state.active_order = {"required":["cpu","motherboard"]}

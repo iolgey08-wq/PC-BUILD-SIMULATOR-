@@ -130,7 +130,9 @@ func show_orders() -> void:
  if str(order.get("type","build")) == "maintenance":
   info.text = "%s\n\nЖалоба клиента: «%s»\n\nСложность: %s\nКонфигурация: %s\nНаграда: €%d\nТип: обслуживание готового компьютера\n\nТребование: %s" % [str(order.get("description","")),str(order.get("customer_symptom","")),str(order.get("severity_label","СТАНДАРТНАЯ")),str(order.get("hardware_profile_label","Intel • DDR4")),int(order.get("reward",0)),str(order.get("task","")).to_upper()]
  else:
-  info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nПрофиль тестирования: %s\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,GameState.order_benchmark_profile_label(order),", ".join(order.required)]
+  var requirement_lines := GameState.order_thermal_requirements(order)
+  var requirement_text := "" if requirement_lines.is_empty() else "\nДополнительные требования: " + " • ".join(requirement_lines)
+  info.text = "Бюджет: €%d\nНаграда: €%d\nМин. балл: %d\nПрофиль тестирования: %s%s\nСлоты: %s" % [order.budget,order.reward,order.minimum_score,GameState.order_benchmark_profile_label(order),requirement_text,", ".join(order.required)]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  panel.add_child(info)
@@ -156,7 +158,7 @@ func show_benchmark(profile: String = "balanced") -> void:
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  panel.add_child(info)
  button("ИГРОВОЙ ПРОФИЛЬ",func(): show_benchmark("gaming"))
- button("РЕНДЕРИНГ / РАБОЧИЕ ЗАДАЧИ",func(): show_benchmark("rendering"))
+ button("РЕНДЕРИНГ / РАБОЧИЕ ЗАДАЧИ",func(): show_benchmark("render"))
  button("СТРЕСС-ТЕСТ CPU + GPU",func(): show_benchmark("stress"))
  button("СБАЛАНСИРОВАННЫЙ ТЕСТ",func(): show_benchmark("balanced"))
  button("РАЗГОН CPU / GPU",show_overclock)
@@ -618,6 +620,10 @@ func submit_order(message: Label) -> void:
  var result := Benchmark.run_benchmark(GameState.current_build,order_profile)
  if int(result.overall) < int(GameState.active_order.get("minimum_score",0)):
   message.text = "Мало производительности: %d / %d" % [result.overall,GameState.active_order.minimum_score]
+  return
+ var thermal_check: Dictionary = GameState.validate_order_thermals(GameState.active_order,result)
+ if not bool(thermal_check.passed):
+  message.text = "Не выполнены требования клиента: " + "; ".join(thermal_check.errors)
   return
  var build_base_reward := int(GameState.active_order.get("reward",0))
  var build_review: Dictionary = GameState.customer_review_for_order(GameState.active_order,GameState.current_build,result,compatibility)

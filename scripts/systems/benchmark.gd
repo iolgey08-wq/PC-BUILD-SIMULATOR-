@@ -5,7 +5,8 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
  var gpu: Dictionary = build.get("gpu",{})
  var ram_value = build.get("ram",{})
  var storage_value = build.get("storage",{})
- var profile_key := profile if profile in ["balanced","gaming","render","stress"] else "balanced"
+ var normalized_profile := "render" if profile == "rendering" else profile
+ var profile_key := normalized_profile if normalized_profile in ["balanced","gaming","render","stress"] else "balanced"
  var profile_names := {"balanced":"Сбалансированный","gaming":"Игровой","render":"Рендеринг","stress":"Стресс-тест"}
  var cpu_load_factor: float = 1.18 if profile_key == "stress" else 1.12 if profile_key == "render" else 0.95 if profile_key == "gaming" else 1.0
  var gpu_load_factor: float = 1.18 if profile_key == "stress" else 0.88 if profile_key == "render" else 1.0

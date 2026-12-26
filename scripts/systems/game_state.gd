@@ -4,13 +4,13 @@ var current_build: Dictionary = {}
 var active_order: Dictionary = {}
 const ORDER_TEMPLATES := [
  {"title":"Игровой ПК для Full HD","budget":950,"minimum_score":5500,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case"]},
- {"title":"Компактная рабочая станция","budget":1200,"minimum_score":5200,"benchmark_profile":"rendering","required":["cpu","motherboard","ram","storage","psu","case"]},
+ {"title":"Компактная рабочая станция","budget":1200,"minimum_score":5200,"benchmark_profile":"render","max_cpu_temp":88,"max_power_watts":900,"required":["cpu","motherboard","ram","storage","psu","case"]},
  {"title":"Мощный игровой компьютер","budget":1900,"minimum_score":9000,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case"]},
  {"title":"Киберспортивный ПК для высокой частоты кадров","budget":1250,"minimum_score":7800,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
- {"title":"Станция для 3D-рендеринга","budget":2600,"minimum_score":14500,"benchmark_profile":"rendering","required":["cpu","motherboard","ram","storage","psu","case","cooler"]},
+ {"title":"Станция для 3D-рендеринга","budget":2600,"minimum_score":14500,"benchmark_profile":"render","required":["cpu","motherboard","ram","storage","psu","case","cooler"]},
  {"title":"Игровая система для 1440p","budget":1750,"minimum_score":11800,"benchmark_profile":"gaming","required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
- {"title":"Флагманская игровая сборка 4K","budget":3200,"minimum_score":21000,"benchmark_profile":"stress","required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
- {"title":"Тихий домашний компьютер","budget":1050,"minimum_score":4300,"benchmark_profile":"balanced","required":["cpu","motherboard","ram","storage","psu","case","cooler"]}
+ {"title":"Флагманская игровая сборка 4K","budget":3200,"minimum_score":21000,"benchmark_profile":"stress","max_gpu_temp":84,"max_power_watts":1100,"required":["cpu","gpu","motherboard","ram","storage","psu","case","cooler"]},
+ {"title":"Тихий домашний компьютер","budget":1050,"minimum_score":4300,"benchmark_profile":"balanced","max_cpu_temp":78,"max_gpu_temp":78,"max_power_watts":550,"required":["cpu","motherboard","ram","storage","psu","case","cooler"]}
 ]
 func new_build() -> void:
  current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[],"maintenance":{"dust":0.0,"paste_quality":1.0}}
@@ -153,12 +153,41 @@ func maintenance_customer_symptom(task: String, severity: String) -> String:
 
 func order_benchmark_profile(order: Dictionary) -> String:
  var profile := str(order.get("benchmark_profile","balanced"))
- return profile if ["balanced","gaming","rendering","stress"].has(profile) else "balanced"
+ return "render" if profile == "rendering" else profile if ["balanced","gaming","render","stress"].has(profile) else "balanced"
+
+func order_thermal_requirements(order: Dictionary) -> Array[String]:
+ var requirements: Array[String] = []
+ if order.has("max_cpu_temp"):
+  requirements.append("CPU ≤ %d°C" % int(order.max_cpu_temp))
+ if order.has("max_gpu_temp"):
+  requirements.append("GPU ≤ %d°C" % int(order.max_gpu_temp))
+ if order.has("max_power_watts"):
+  requirements.append("Потребление ≤ %d Вт" % int(order.max_power_watts))
+ return requirements
+
+func validate_order_thermals(order: Dictionary, benchmark_result: Dictionary) -> Dictionary:
+ var errors: Array[String] = []
+ if order.has("max_cpu_temp"):
+  var cpu_limit := float(order.max_cpu_temp)
+  var cpu_temp := float(benchmark_result.get("estimated_cpu_temp",0.0))
+  if cpu_temp > cpu_limit:
+   errors.append("CPU %d°C / лимит %d°C" % [int(round(cpu_temp)),int(round(cpu_limit))])
+ if order.has("max_gpu_temp"):
+  var gpu_limit := float(order.max_gpu_temp)
+  var gpu_temp := float(benchmark_result.get("estimated_gpu_temp",0.0))
+  if gpu_temp > gpu_limit:
+   errors.append("GPU %d°C / лимит %d°C" % [int(round(gpu_temp)),int(round(gpu_limit))])
+ if order.has("max_power_watts"):
+  var power_limit := int(order.max_power_watts)
+  var power_draw := int(benchmark_result.get("estimated_power_watts",0))
+  if power_draw > power_limit:
+   errors.append("Потребление %d Вт / лимит %d Вт" % [power_draw,power_limit])
+ return {"passed":errors.is_empty(),"errors":errors}
 
 func order_benchmark_profile_label(order: Dictionary) -> String:
  match order_benchmark_profile(order):
   "gaming": return "ИГРОВОЙ • УПОР НА GPU"
-  "rendering": return "РЕНДЕРИНГ • УПОР НА CPU"
+  "render": return "РЕНДЕРИНГ • УПОР НА CPU"
   "stress": return "СТРЕСС-ТЕСТ • МАКСИМАЛЬНАЯ НАГРУЗКА"
   _: return "СБАЛАНСИРОВАННЫЙ"
 
