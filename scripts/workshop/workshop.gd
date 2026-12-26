@@ -407,10 +407,14 @@ func _install_held() -> void:
   furniture_count += 1
   held.reparent(self)
   var room_extent := 9.0 + float(int(SaveManager.data.get("unlocked_workshop",1)) - 1) * 2.5
-  var furniture_position := player.global_position + (-player.global_transform.basis.z * 2.0)
-  furniture_position.x = clampf(furniture_position.x,-room_extent + 1.0,room_extent - 1.0)
-  furniture_position.z = clampf(furniture_position.z,-room_extent + 1.0,room_extent - 1.0)
-  furniture_position.y = 0.48
+  var desired_position := to_local(player.global_position + (-player.global_transform.basis.z * 2.0))
+  desired_position.x = clampf(desired_position.x,-room_extent + 1.0,room_extent - 1.0)
+  desired_position.z = clampf(desired_position.z,-room_extent + 1.0,room_extent - 1.0)
+  desired_position.y = 0.48
+  var furniture_position := _find_free_furniture_position(item,desired_position,player.rotation.y + held_rotation_offset)
+  if furniture_position == Vector3.INF:
+   toast.emit("Нет свободного места для этой мебели")
+   return
   held.position = furniture_position
   held.rotation = Vector3(0.0,player.rotation.y + held_rotation_offset,0.0)
   _save_workshop_placement(item,furniture_position,held.rotation.y,held)
@@ -556,6 +560,48 @@ func _animate_component_install(part: StaticBody3D, target_position: Vector3) ->
   if is_instance_valid(part):
    part.rotation = Vector3.ZERO
  )
+
+func _furniture_half_extents(item: Dictionary, rotation_y: float = 0.0) -> Vector2:
+ var half := Vector2(0.34,0.34)
+ if str(item.get("id","")).begins_with("desk"):
+  half = Vector2(0.62,0.42)
+ elif str(item.get("id","")).begins_with("chair"):
+  half = Vector2(0.34,0.34)
+ var cosine := absf(cos(rotation_y))
+ var sine := absf(sin(rotation_y))
+ return Vector2(half.x * cosine + half.y * sine,half.x * sine + half.y * cosine)
+
+func _can_place_furniture_at(item: Dictionary, position: Vector3, rotation_y: float, ignore_node: Node = null) -> bool:
+ var candidate_half := _furniture_half_extents(item,rotation_y)
+ var margin := 0.12
+ for child in get_children():
+  if child == ignore_node or not (child is StaticBody3D) or not child.has_meta("item"):
+   continue
+  var other_item: Dictionary = child.get_meta("item",{})
+  if str(other_item.get("category","")) != "furniture":
+   continue
+  var other_position: Vector3 = child.position
+  var other_rotation := float(child.rotation.y)
+  var other_half := _furniture_half_extents(other_item,other_rotation)
+  if absf(position.x - other_position.x) < candidate_half.x + other_half.x + margin and absf(position.z - other_position.z) < candidate_half.y + other_half.y + margin:
+   return false
+ return true
+
+func _find_free_furniture_position(item: Dictionary, desired: Vector3, rotation_y: float) -> Vector3:
+ var room_extent := 9.0 + float(int(SaveManager.data.get("unlocked_workshop",1)) - 1) * 2.5
+ var snapped := Vector3(roundf(desired.x * 2.0) / 2.0,0.48,roundf(desired.z * 2.0) / 2.0)
+ for ring in range(9):
+  for x_step in range(-ring,ring + 1):
+   for z_step in range(-ring,ring + 1):
+    if ring > 0 and abs(x_step) != ring and abs(z_step) != ring:
+     continue
+    var candidate := snapped + Vector3(float(x_step) * 0.5,0.0,float(z_step) * 0.5)
+    var half := _furniture_half_extents(item,rotation_y)
+    if absf(candidate.x) + half.x > room_extent - 0.35 or absf(candidate.z) + half.y > room_extent - 0.35:
+     continue
+    if _can_place_furniture_at(item,candidate,rotation_y):
+     return candidate
+ return Vector3.INF
 
 func _save_workshop_placement(item: Dictionary, world_position: Vector3, rotation_y: float = 0.0, placed_node: StaticBody3D = null) -> void:
  var layout: Array = SaveManager.data.get("workshop_layout",[])
