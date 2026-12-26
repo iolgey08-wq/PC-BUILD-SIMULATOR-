@@ -810,15 +810,7 @@ func show_saved_builds() -> void:
    var build: Dictionary = SaveManager.data.builds[index]
    var metadata: Dictionary = build.get("_meta",{})
    var build_name := str(metadata.get("name","Сборка %d" % (index + 1)))
-   var count := 0
-   for key in build:
-    if str(key) == "_meta":
-     continue
-    var value = build[key]
-    if value is Dictionary and not value.is_empty():
-     count += 1
-    elif value is Array:
-     count += value.size()
+   var count := GameState.installed_component_count(build)
    var benchmark_result: Dictionary = Benchmark.run_benchmark(build)
    var row := HBoxContainer.new()
    row.add_theme_constant_override("separation",6)

@@ -288,6 +288,16 @@ func maintenance_task_complete(task: String, build: Dictionary) -> bool:
    var health: Dictionary = maintenance.get("health",{})
    return float(health.get(category,100.0)) >= 99.99
  return false
+func installed_component_count(build: Dictionary) -> int:
+ var count := 0
+ for category in ["cpu","motherboard","gpu","ram","storage","psu","case","cooler","fan"]:
+  var value: Variant = build.get(category,{})
+  if value is Dictionary and not value.is_empty():
+   count += 1
+  elif value is Array:
+   count += value.size()
+ return count
+
 func build_cost() -> int:
  var total := 0
  for value in current_build.values():

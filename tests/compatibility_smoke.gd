@@ -141,6 +141,11 @@ func _initialize() -> void:
   return
  var named_build: Dictionary = expanded_am5_build.duplicate(true)
  named_build["_meta"] = {"name":"Test AM5 build","saved_at":"2026-12-26T00:00:00"}
+ var named_build_component_count := game_state_autoload.installed_component_count(named_build)
+ var plain_build_component_count := game_state_autoload.installed_component_count(expanded_am5_build)
+ if not _check(named_build_component_count == plain_build_component_count,"Saved build metadata and cable routing settings must not be counted as installed PC components"):
+  quit(1)
+  return
  var named_build_compatibility: Dictionary = compatibility.validate(named_build)
  var plain_build_benchmark: Dictionary = benchmark.run_benchmark(expanded_am5_build)
  var named_build_benchmark: Dictionary = benchmark.run_benchmark(named_build)
