@@ -118,7 +118,7 @@ func _build_case_visual() -> void:
   fan_ring.material_override = ring_material
   shell.add_child(fan_ring)
   var fan_rotor := Node3D.new()
-  fan_rotor.name = "RotatingCaseFan"
+  fan_rotor.name = "RotatingCaseFan_%d" % fan_index
   fan_rotor.position = Vector3(0.56,fan_y,0.12)
   fan_rotor.set_meta("spin_axis",Vector3.RIGHT)
   fan_rotor.set_meta("spin_speed",4.2)
@@ -914,7 +914,7 @@ func _add_component_details(parent: Node3D, category: String, item: Dictionary =
     var fan_x := fan_start + float(fan_index) * fan_step
     _detail_cylinder(parent,Vector3(fan_x,0.085,0),fan_radius,0.025,Color(0.035,0.045,0.065))
     var fan_rotor := Node3D.new()
-    fan_rotor.name = "AnimatedGPUFanRotor"
+    fan_rotor.name = "AnimatedGPUFanRotor_%d" % fan_index
     fan_rotor.position = Vector3(fan_x,0.101,0)
     fan_rotor.set_meta("spin_axis",Vector3.UP)
     fan_rotor.set_meta("spin_speed",7.5)

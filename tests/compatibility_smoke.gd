@@ -878,7 +878,7 @@ func _initialize() -> void:
  var case_shell: Node3D = workshop_guard.case_root.get_node("CaseShell")
  var first_case_rotor: Node3D
  for shell_child in case_shell.get_children():
-  if shell_child.name == "RotatingCaseFan":
+  if shell_child.name.begins_with("RotatingCaseFan_"):
    animated_case_fans += 1
    if first_case_rotor == null:
     first_case_rotor = shell_child
@@ -1003,11 +1003,11 @@ func _initialize() -> void:
  var triple_fan_visual_count := visual_parent.get_child_count()
  var triple_gpu_rotors := 0
  for gpu_visual_child in visual_parent.get_children():
-  if gpu_visual_child.name == "AnimatedGPUFanRotor":
+  if gpu_visual_child.name.begins_with("AnimatedGPUFanRotor_"):
    triple_gpu_rotors += 1
  var first_gpu_rotor: Node3D
  for gpu_visual_child in visual_parent.get_children():
-  if gpu_visual_child.name == "AnimatedGPUFanRotor":
+  if gpu_visual_child.name.begins_with("AnimatedGPUFanRotor_"):
    first_gpu_rotor = gpu_visual_child
    break
  var initial_gpu_rotation := first_gpu_rotor.rotation.y if first_gpu_rotor != null else 0.0
@@ -1020,7 +1020,7 @@ func _initialize() -> void:
  workshop_guard._add_component_details(compact_gpu_visual,"gpu",catalog.get_item("gpu_rtx4060ti_16"))
  var compact_gpu_rotors := 0
  for compact_visual_child in compact_gpu_visual.get_children():
-  if compact_visual_child.name == "AnimatedGPUFanRotor":
+  if compact_visual_child.name.begins_with("AnimatedGPUFanRotor_"):
    compact_gpu_rotors += 1
  if not _check(compact_gpu_visual.get_child_count() < triple_fan_visual_count and compact_gpu_rotors == 2,"Short, lower-power graphics cards should use a dual-fan visual with two animated rotors"):
   quit(1)
