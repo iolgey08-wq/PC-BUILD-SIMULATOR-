@@ -2,6 +2,7 @@ extends Node3D
 signal build_changed
 signal toast(message: String)
 const SPEED := 4.0
+const JUMP_VELOCITY := 6.5
 const LOOK := 0.0035
 var player: CharacterBody3D
 var camera: Camera3D
@@ -231,6 +232,10 @@ func _input(event: InputEvent) -> void:
    move_axis = ((event.position - joystick_origin) / 70.0).limit_length(1.0)
   elif event.index == look_id:
    _rotate_view(event.relative)
+func jump() -> void:
+ if player != null and player.is_on_floor():
+  player.velocity.y = JUMP_VELOCITY
+
 func _rotate_view(relative: Vector2) -> void:
  player.rotate_y(-relative.x * LOOK * look_sensitivity)
  pitch = clampf(pitch - relative.y * LOOK * look_sensitivity,-1.2,1.2)
