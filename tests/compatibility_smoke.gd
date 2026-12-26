@@ -497,6 +497,9 @@ func _initialize() -> void:
    return
  var workshop_script = load("res://scripts/workshop/workshop.gd")
  var workshop_guard = workshop_script.new()
+ if not _check(workshop_guard._quality_msaa_mode("low") == Viewport.MSAA_DISABLED and workshop_guard._quality_msaa_mode("medium") == Viewport.MSAA_2X and workshop_guard._quality_msaa_mode("high") == Viewport.MSAA_4X and workshop_guard._quality_msaa_mode("ultra") == Viewport.MSAA_8X,"Graphics presets should map to progressively stronger 3D anti-aliasing modes"):
+  quit(1)
+  return
  if not _check(not workshop_guard._has_installed_component("invalid") and not workshop_guard._has_installed_component(42),"Repair helpers must reject malformed component slots"):
   quit(1)
   return
@@ -826,5 +829,10 @@ func _initialize() -> void:
   quit(1)
   return
  visual_parent.free()
+ workshop_guard.free()
+ game_state.free()
+ compatibility.free()
+ catalog.free()
+ benchmark.free()
  print("PC Build Simulator smoke tests passed")
  quit()

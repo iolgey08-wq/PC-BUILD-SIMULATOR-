@@ -303,8 +303,10 @@ func show_inventory() -> void:
 
 func show_settings() -> void:
  header("НАСТРОЙКИ","Графика, управление и интерфейс")
+ var current_quality := str(SaveManager.data.settings.get("quality","medium"))
  for quality in ["low","medium","high","ultra"]:
-  button("ГРАФИКА: " + quality.to_upper(),func(): set_quality(quality))
+  var selected_mark := " ✓" if current_quality == quality else ""
+  button("ГРАФИКА: " + quality.to_upper() + selected_mark,func(): set_quality(quality))
  button("ЧУВСТВИТЕЛЬНОСТЬ: %.1f" % float(SaveManager.data.settings.get("sensitivity",1.0)),cycle_sensitivity)
  button("СЧЁТЧИК FPS: " + ("ВКЛ" if bool(SaveManager.data.settings.get("show_fps",false)) else "ВЫКЛ"),toggle_fps)
  button("ЦВЕТ RGB-ПОДСВЕТКИ",cycle_rgb)
@@ -329,6 +331,8 @@ func cycle_rgb() -> void:
  show_settings()
 
 func set_quality(value: String) -> void:
+ if not ["low","medium","high","ultra"].has(value):
+  return
  SaveManager.data.settings.quality = value
  SaveManager.save_game()
  show_settings()

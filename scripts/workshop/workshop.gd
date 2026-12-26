@@ -27,8 +27,16 @@ func _setting(key: String, fallback: Variant) -> Variant:
  if settings is Dictionary:
   return settings.get(key,fallback)
  return fallback
+
+func _quality_msaa_mode(quality: String) -> int:
+ match quality:
+  "medium": return Viewport.MSAA_2X
+  "high": return Viewport.MSAA_4X
+  "ultra": return Viewport.MSAA_8X
+  _: return Viewport.MSAA_DISABLED
 func _ready() -> void:
  look_sensitivity = float(_setting("sensitivity",1.0))
+ get_viewport().msaa_3d = _quality_msaa_mode(str(_setting("quality","medium")))
  if GameState.current_build.is_empty():
   GameState.new_build()
  if GameState.current_build.case.is_empty():
@@ -49,10 +57,15 @@ func _build_room() -> void:
  add_child(env_node)
  var light := DirectionalLight3D.new()
  light.rotation_degrees = Vector3(-55,-25,0)
- light.light_energy = 1.2
  var quality := str(_setting("quality","medium"))
- light.shadow_enabled = quality in ["high","ultra"]
- light.directional_shadow_max_distance = 40.0 if quality == "ultra" else 22.0
+ var quality_rank := ["low","medium","high","ultra"].find(quality)
+ if quality_rank < 0:
+  quality_rank = 1
+ light.light_energy = [1.0,1.05,1.1,1.2][quality_rank]
+ light.shadow_enabled = quality_rank >= 1
+ light.directional_shadow_max_distance = [0.0,18.0,32.0,48.0][quality_rank]
+ light.shadow_bias = [0.08,0.06,0.045,0.035][quality_rank]
+ light.shadow_normal_bias = [2.0,1.6,1.2,0.9][quality_rank]
  add_child(light)
  var extent := 9.0 + float(int(SaveManager.data.get("unlocked_workshop",1)) - 1) * 2.5
  _box(Vector3(0,-0.15,0),Vector3(extent * 2,0.3,extent * 2),Color(0.09,0.12,0.18),true)
