@@ -41,11 +41,20 @@ func _initialize() -> void:
   if not _check(int(item.get("price",0)) > 0 and not str(item.get("name","")).is_empty() and not str(item.get("category","")).is_empty(),"Every catalogue product must define a name, category and positive price"):
    quit(1)
    return
- if not _check(catalog.all_items().size() == 91 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300,"Expanded catalogue should include the new flagship hardware specifications"):
+ if not _check(catalog.all_items().size() == 139 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300,"Expanded catalogue should include the new flagship hardware specifications"):
   quit(1)
   return
  var next_gen_build := {"cpu":catalog.get_item("cpu_r7_9700x"),"motherboard":catalog.get_item("mb_b850"),"gpu":catalog.get_item("gpu_rtx5070ti"),"ram":[catalog.get_item("ram_48_ddr5")],"storage":[catalog.get_item("ssd_sata_2tb")],"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_850"),"cooler":catalog.get_item("aio_240"),"fan":[catalog.get_item("fan_t30")]}
  if not _check(compatibility.validate(next_gen_build).compatible,"New AM5, DDR5, SATA SSD and high-end GPU catalogue parts should form a compatible build"):
+  quit(1)
+  return
+ var flagship_build := {"cpu":catalog.get_item("cpu_r9_9950x3d"),"motherboard":catalog.get_item("mb_x870e_taichi"),"gpu":catalog.get_item("gpu_rtx5080"),"ram":[catalog.get_item("ram_96_ddr5")],"storage":[catalog.get_item("ssd_4tb_990evo")],"case":catalog.get_item("case_phanteks_nv7"),"psu":catalog.get_item("psu_1000_atx31"),"cooler":catalog.get_item("aio_420"),"fan":[catalog.get_item("fan_lianli_sl")]}
+ if not _check(compatibility.validate(flagship_build).compatible,"Flagship AM5, RTX 5080, NVMe and high-capacity PSU configuration should be compatible"):
+  quit(1)
+  return
+ var weak_power_build: Dictionary = flagship_build.duplicate(true)
+ weak_power_build.psu = catalog.get_item("psu_550")
+ if not _check(not compatibility.validate(weak_power_build).compatible,"A high-end GPU build must reject an undersized power supply"):
   quit(1)
   return
  var save_manager_script = load("res://scripts/systems/save_manager.gd")
