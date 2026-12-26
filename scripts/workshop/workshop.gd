@@ -545,7 +545,7 @@ func _refresh_cables() -> void:
  cable_node = MeshInstance3D.new()
  cable_node.name = "Power Cable Routing"
  mesh.surface_begin(Mesh.PRIMITIVE_LINES,material)
- var start := slots.psu + Vector3(0.18,0.08,0.08)
+ var start: Vector3 = slots.psu + Vector3(0.18,0.08,0.08)
  for finish in connected_targets:
   var bend := Vector3(0.42,0.0,0.22)
   mesh.surface_add_vertex(start)
