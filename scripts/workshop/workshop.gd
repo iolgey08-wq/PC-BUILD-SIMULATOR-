@@ -718,6 +718,8 @@ func _refresh_cables() -> void:
   cable_paths.append([slots.psu + Vector3(0.18,0.08,0.08),Vector3(0.42,0.12,0.28),Vector3(0.42,0.12,0.28),Vector3(0.28,0.35,0.12),Vector3(0.28,0.35,0.12),Vector3(0.23,0.35,0.12)])
   if cpu is Dictionary and not cpu.is_empty():
    cable_paths.append([slots.psu + Vector3(0.12,0.08,0.08),Vector3(-0.38,0.1,0.3),Vector3(-0.38,0.1,0.3),Vector3(-0.2,0.72,-0.12),Vector3(-0.2,0.72,-0.12),slots.cpu + Vector3(-0.12,0.08,-0.12)])
+   if int(cpu.get("cpu_eps_8pin_required",1)) >= 2:
+    cable_paths.append([slots.psu + Vector3(0.16,0.1,0.08),Vector3(-0.32,0.18,0.34),Vector3(-0.32,0.18,0.34),Vector3(-0.12,0.76,-0.16),Vector3(-0.12,0.76,-0.16),slots.cpu + Vector3(-0.04,0.08,-0.12)])
  if gpu is Dictionary and not gpu.is_empty() and int(gpu.get("tdp",0)) >= 150:
   # Dedicated PCIe power lead to the outer edge of the graphics card.
   cable_paths.append([slots.psu + Vector3(0.2,0.1,0.08),Vector3(0.48,-0.1,0.3),Vector3(0.48,-0.1,0.3),Vector3(0.38,-0.05,0.18),Vector3(0.38,-0.05,0.18),slots.gpu + Vector3(0.28,0.06,0.0)])

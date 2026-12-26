@@ -53,7 +53,7 @@ func _initialize() -> void:
   if not _check(int(item.get("price",0)) > 0 and not str(item.get("name","")).is_empty() and not str(item.get("category","")).is_empty(),"Every catalogue product must define a name, category and positive price"):
    quit(1)
    return
- if not _check(catalog.all_items().size() == 201 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300,"Expanded catalogue should include the new flagship hardware specifications"):
+ if not _check(catalog.all_items().size() == 237 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300 and catalog.get_item("cpu_ultra9_285k").socket == "LGA1851","Expanded catalogue should include the new flagship hardware specifications and Intel LGA1851 platform"):
   quit(1)
   return
  var next_gen_build := {"cpu":catalog.get_item("cpu_r7_9700x"),"motherboard":catalog.get_item("mb_b850"),"gpu":catalog.get_item("gpu_rtx5070ti"),"ram":[catalog.get_item("ram_48_ddr5")],"storage":[catalog.get_item("ssd_sata_2tb")],"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_850"),"cooler":catalog.get_item("aio_240"),"fan":[catalog.get_item("fan_t30")]}
@@ -82,13 +82,33 @@ func _initialize() -> void:
  if not _check(memory_speed_result.compatible and memory_speed_result.memory_speed_mhz == 7200 and _has_warning(memory_speed_result,"сниженной частоте"),"RAM speed above board specification should warn about downclocking without blocking the build"):
   quit(1)
   return
+ var eps_build: Dictionary = {"cpu":catalog.get_item("cpu_r9_9950x3d"),"motherboard":catalog.get_item("mb_x870e_hero"),"gpu":catalog.get_item("gpu_rtx4070s"),"ram":[catalog.get_item("ram_32_ddr5")],"storage":[catalog.get_item("ssd_1tb")],"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_850"),"cooler":catalog.get_item("cooler_pa120")}
+ var eps_ok: Dictionary = compatibility.validate(eps_build)
+ if not _check(eps_ok.compatible and eps_ok.cpu_eps_8pin_required == 2 and eps_ok.psu_cpu_eps_8pin_count == 2,"High-power CPU, dual-EPS motherboard and PSU should pass CPU power validation"):
+  quit(1)
+  return
+ var eps_weak_board: Dictionary = eps_build.duplicate(true)
+ eps_weak_board.motherboard = eps_weak_board.motherboard.duplicate(true)
+ eps_weak_board.motherboard.cpu_eps_8pin_slots = 1
+ if not _check(not compatibility.validate(eps_weak_board).compatible and _has_compatibility_error(compatibility.validate(eps_weak_board),"CPU EPS"),"Motherboard with insufficient CPU EPS sockets must reject a high-power CPU"):
+  quit(1)
+  return
+ var eps_weak_psu: Dictionary = eps_build.duplicate(true)
+ eps_weak_psu.psu = eps_weak_psu.psu.duplicate(true)
+ eps_weak_psu.psu.cpu_eps_8pin_count = 1
+ if not _check(not compatibility.validate(eps_weak_psu).compatible and _has_compatibility_error(compatibility.validate(eps_weak_psu),"CPU EPS"),"PSU with insufficient CPU EPS cables must reject a high-power CPU"):
+  quit(1)
+  return
+ var lga1851_build: Dictionary = {"cpu":catalog.get_item("cpu_ultra9_285k"),"motherboard":catalog.get_item("mb_z890_aorus_elite"),"gpu":catalog.get_item("gpu_rtx5070"),"ram":[catalog.get_item("ram_32_ddr5")],"storage":[catalog.get_item("ssd_2tb_990evo_plus")],"case":catalog.get_item("case_phanteks_nv5"),"psu":catalog.get_item("psu_vertex_gx1200"),"cooler":catalog.get_item("aio_lianli_galahad2")}
+ if not _check(compatibility.validate(lga1851_build).compatible,"New Intel LGA1851 platform should pass socket, memory and power checks"):
+  quit(1)
+  return
  var native_connector_result: Dictionary = compatibility.validate(flagship_build)
  if not _check(native_connector_result.compatible and native_connector_result.gpu_power_12vhpwr and native_connector_result.psu_native_12vhpwr,"Native 12VHPWR power supply should connect to a modern flagship GPU"):
   quit(1)
   return
  var adapter_build: Dictionary = {"cpu":catalog.get_item("cpu_r5_7600"),"motherboard":catalog.get_item("mb_b650"),"gpu":catalog.get_item("gpu_rtx4070ti"),"ram":catalog.get_item("ram_32_ddr5"),"storage":catalog.get_item("ssd_1tb"),"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_750"),"cooler":catalog.get_item("cooler_pa120")}
  var adapter_result: Dictionary = compatibility.validate(adapter_build)
- print("GPU adapter test: ", adapter_result)
  if not _check(adapter_result.compatible and _has_warning(adapter_result,"переходник"),"Three available PCIe cables should support a 12VHPWR GPU through its adapter with a warning"):
   quit(1)
   return
