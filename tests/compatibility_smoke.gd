@@ -111,14 +111,6 @@ func _initialize() -> void:
  if not _check(catalog.all_items().size() == 270 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300 and catalog.get_item("cpu_ultra9_285k").socket == "LGA1851","Expanded catalogue should include the new flagship hardware specifications and Intel LGA1851 platform"):
   quit(1)
   return
- var named_build: Dictionary = expanded_am5_build.duplicate(true)
- named_build["_meta"] = {"name":"Test AM5 build","saved_at":"2026-12-26T00:00:00"}
- var named_build_compatibility: Dictionary = compatibility.validate(named_build)
- var plain_build_benchmark: Dictionary = benchmark.run_benchmark(expanded_am5_build)
- var named_build_benchmark: Dictionary = benchmark.run_benchmark(named_build)
- if not _check(named_build_compatibility.compatible and int(named_build_benchmark.overall) == int(plain_build_benchmark.overall),"Saved build names and timestamps must not affect compatibility or benchmark results"):
-  quit(1)
-  return
  var storage_metrics_build: Dictionary = {"storage":[catalog.get_item("ssd_1tb"),catalog.get_item("hdd_4tb")]}
  var storage_metrics_result: Dictionary = benchmark.run_benchmark(storage_metrics_build)
  if not _check(int(storage_metrics_result.storage_capacity_gb) == 5000 and int(storage_metrics_result.storage_read_mbps) == 5000 and int(storage_metrics_result.storage_write_mbps) == 4200 and int(storage_metrics_result.storage_devices) == 2,"Benchmark should report combined storage capacity and the fastest installed sequential read/write speeds"):
@@ -145,6 +137,14 @@ func _initialize() -> void:
   return
  var expanded_am5_build: Dictionary = {"cpu":catalog.get_item("cpu_r5_7600x"),"motherboard":catalog.get_item("mb_b650e_tuf"),"gpu":catalog.get_item("gpu_rtx4070_twin"),"ram":[catalog.get_item("ram_32_ddr5_6400_gskill")],"storage":[catalog.get_item("ssd_kc3000_2tb")],"case":catalog.get_item("case_fractal_north_xl"),"psu":catalog.get_item("psu_rm850e"),"cooler":catalog.get_item("cooler_nh_d15_g2"),"fan":[catalog.get_item("fan_arctic_p14")]}
  if not _check(compatibility.validate(expanded_am5_build).compatible,"New Ryzen 7000, B650E, DDR5, RTX 4070 and NVMe parts should form a compatible AM5 build"):
+  quit(1)
+  return
+ var named_build: Dictionary = expanded_am5_build.duplicate(true)
+ named_build["_meta"] = {"name":"Test AM5 build","saved_at":"2026-12-26T00:00:00"}
+ var named_build_compatibility: Dictionary = compatibility.validate(named_build)
+ var plain_build_benchmark: Dictionary = benchmark.run_benchmark(expanded_am5_build)
+ var named_build_benchmark: Dictionary = benchmark.run_benchmark(named_build)
+ if not _check(named_build_compatibility.compatible and int(named_build_benchmark.overall) == int(plain_build_benchmark.overall),"Saved build names and timestamps must not affect compatibility or benchmark results"):
   quit(1)
   return
  var ram_purchase_preview: Dictionary = compatibility.preview_item(expanded_am5_build,catalog.get_item("ram_64_ddr5_6400"))
