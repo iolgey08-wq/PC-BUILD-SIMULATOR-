@@ -711,13 +711,20 @@ func simulate_usage() -> void:
  build_changed.emit()
  toast.emit("Износ смоделирован • CPU %d°C / GPU %d°C • состояние CPU/GPU: %d%%/%d%%" % [thermal.estimated_cpu_temp,thermal.estimated_gpu_temp,int(thermal.cpu_health),int(thermal.gpu_health)])
 
+func _has_installed_component(value: Variant) -> bool:
+ if value is Dictionary:
+  return not value.is_empty()
+ if value is Array:
+  return not value.is_empty()
+ return false
+
 func get_repair_options() -> Array[Dictionary]:
  var maintenance: Dictionary = GameState.current_build.get("maintenance",{})
  var health: Dictionary = maintenance.get("health",{})
  var options: Array[Dictionary] = []
  for category in ["cpu","gpu","storage"]:
   var installed = GameState.current_build.get(category,{})
-  if installed.is_empty():
+  if not _has_installed_component(installed):
    continue
   var condition := clampf(float(health.get(category,100.0)),0.0,100.0)
   var cost := int(ceil((100.0 - condition) * 0.8))
@@ -729,7 +736,7 @@ func repair_component(category: String) -> void:
   toast.emit("Неизвестная категория ремонта")
   return
  var installed = GameState.current_build.get(category,{})
- if installed.is_empty():
+ if not _has_installed_component(installed):
   toast.emit("Эта деталь не установлена")
   return
  var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0,"health":{}}).duplicate(true)
