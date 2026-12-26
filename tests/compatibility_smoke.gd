@@ -403,5 +403,17 @@ func _initialize() -> void:
  if not _check(is_equal_approx(float(storage_condition.health.storage),72.0) and is_equal_approx(float(storage_condition.health.cpu),100.0),"Storage repair jobs should damage only the storage drive"):
   quit(1)
   return
+ var visual_parent := Node3D.new()
+ workshop_guard._add_component_details(visual_parent,"gpu")
+ if not _check(visual_parent.get_child_count() >= 20,"GPU visual should include a triple-fan cooler with detailed blades"):
+  quit(1)
+  return
+ visual_parent.free()
+ visual_parent = Node3D.new()
+ workshop_guard._add_component_details(visual_parent,"cooler")
+ if not _check(visual_parent.get_child_count() >= 10,"CPU cooler visual should include a fin stack and heat pipes"):
+  quit(1)
+  return
+ visual_parent.free()
  print("PC Build Simulator smoke tests passed")
  quit()
