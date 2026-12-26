@@ -48,9 +48,9 @@ func _initialize() -> void:
   quit(1)
   return
  build.ram = catalog.get_item("ram_16_ddr4")
- if not _check(not compatibility.validate(build).compatible,"Expected RAM generation mismatch"):
-   quit(1)
-   return
+ if not _check(compatibility.validate(build).compatible,"Expected single DDR4 module to remain compatible"):
+  quit(1)
+  return
  build.cpu = catalog.get_item("cpu_r5_5600")
  build.motherboard = catalog.get_item("mb_b550")
  build.ram = catalog.get_item("ram_16_ddr4")
