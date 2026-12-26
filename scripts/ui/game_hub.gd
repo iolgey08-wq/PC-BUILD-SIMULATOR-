@@ -7,6 +7,7 @@ var world: Variant
 var overlay: Control
 var fps_label: Label
 var fps_update_timer := 0.0
+var joystick_inner: ColorRect
 
 func _ready() -> void:
  ui = CanvasLayer.new()
@@ -34,6 +35,8 @@ func _process(delta: float) -> void:
   if fps_update_timer >= 0.25:
    fps_update_timer = 0.0
    fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
+ if is_instance_valid(joystick_inner) and is_instance_valid(world):
+  joystick_inner.position = Vector2(62,-110) + world.move_axis * 32.0
 
 func clear_panel() -> void:
  for child in panel.get_children(): child.queue_free()
@@ -274,7 +277,7 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  joystick_outer.position = Vector2(28,-144)
  joystick_outer.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
  overlay.add_child(joystick_outer)
- var joystick_inner := ColorRect.new()
+ joystick_inner = ColorRect.new()
  joystick_inner.color = Color(0.4,0.82,1,0.32)
  joystick_inner.size = Vector2(48,48)
  joystick_inner.position = Vector2(62,-110)
