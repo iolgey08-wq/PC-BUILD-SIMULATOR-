@@ -969,9 +969,18 @@ func _initialize() -> void:
   quit(1)
   return
  var mobile_joystick_rect: Rect2 = workshop_guard._joystick_touch_rect(Vector2(803,360))
- if not _check(mobile_joystick_rect.has_point(Vector2(300,260)) and not mobile_joystick_rect.has_point(Vector2(120,220)),"Only touches inside the visible virtual joystick should control player movement; left-side menu taps must not move the player"):
+ var compact_joystick_rect: Rect2 = workshop_guard._joystick_touch_rect(Vector2(360,640))
+ if not _check(mobile_joystick_rect.has_point(Vector2(300,260)) and not mobile_joystick_rect.has_point(Vector2(120,220)) and compact_joystick_rect.has_point(Vector2(300,550)),"Virtual joystick hitbox should align with its visible control on both tablet and narrow phone viewports"):
   quit(1)
   return
+ if not _check(not workshop_guard._is_look_touch(Vector2(300,260),Vector2(803,360)) and not workshop_guard._is_look_touch(Vector2(120,220),Vector2(803,360)) and workshop_guard._is_look_touch(Vector2(600,220),Vector2(803,360)) and workshop_guard._is_look_touch(Vector2(355,550),Vector2(360,640)),"Touch routing should prioritize the visible joystick, ignore left-side menu taps and reserve the right side for camera look"):
+  quit(1)
+  return
+ var game_hub_guard = load("res://scripts/ui/game_hub.gd").new()
+ if not _check(game_hub_guard._joystick_inner_position(Vector2.ZERO) == Vector2(277,-108) and game_hub_guard._joystick_inner_position(Vector2(1,0)) == Vector2(309,-108),"Virtual joystick knob must remain centered inside the outer control and follow movement direction"):
+  quit(1)
+  return
+ game_hub_guard.free()
  var cable_start := Vector3(0,0,0)
  var cable_end := Vector3(1,1,1)
  var direct_cable_path: Array = workshop_guard._make_cable_path(cable_start,cable_end,"direct")

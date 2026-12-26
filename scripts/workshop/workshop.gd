@@ -345,14 +345,13 @@ func _input(event: InputEvent) -> void:
  elif event is InputEventScreenTouch:
   if event.pressed:
    var viewport_size := get_viewport().get_visible_rect().size
-   if event.position.x < viewport_size.x * 0.45:
-    if _joystick_touch_rect(viewport_size).has_point(event.position):
-     joystick_id = event.index
-     joystick_origin = event.position
-    else:
-     return
-   else:
+   if _joystick_touch_rect(viewport_size).has_point(event.position):
+    joystick_id = event.index
+    joystick_origin = event.position
+   elif _is_look_touch(event.position,viewport_size):
     look_id = event.index
+   else:
+    return
   else:
    if event.index == joystick_id:
     joystick_id = -1
@@ -365,6 +364,9 @@ func _input(event: InputEvent) -> void:
    _rotate_view(event.relative)
 func _joystick_touch_rect(viewport_size: Vector2) -> Rect2:
  return Rect2(Vector2(245.0,viewport_size.y - 140.0),Vector2(108.0,108.0))
+
+func _is_look_touch(position: Vector2, viewport_size: Vector2) -> bool:
+ return not _joystick_touch_rect(viewport_size).has_point(position) and position.x >= maxf(viewport_size.x * 0.45,245.0)
 
 func _rotate_view(relative: Vector2) -> void:
  player.rotate_y(-relative.x * LOOK * look_sensitivity)

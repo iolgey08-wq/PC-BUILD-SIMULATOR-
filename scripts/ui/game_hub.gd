@@ -38,7 +38,10 @@ func _process(delta: float) -> void:
    fps_update_timer = 0.0
    fps_label.text = "FPS: %d" % Engine.get_frames_per_second()
  if is_instance_valid(joystick_inner) and is_instance_valid(world):
-  joystick_inner.position = Vector2(62,-110) + world.move_axis * 32.0
+  joystick_inner.position = _joystick_inner_position(world.move_axis)
+
+func _joystick_inner_position(axis: Vector2) -> Vector2:
+ return Vector2(277,-108) + axis.limit_length(1.0) * 32.0
 
 func clear_panel() -> void:
  for child in panel.get_children(): child.queue_free()
