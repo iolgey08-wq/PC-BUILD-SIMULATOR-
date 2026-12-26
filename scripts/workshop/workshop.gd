@@ -681,6 +681,40 @@ func _add_component_details(parent: Node3D, category: String) -> void:
    _detail_box(parent,Vector3(0,0.03,0.035),Vector3(0.012,0.008,0.07),Color(0.08,0.1,0.14))
    _detail_cylinder(parent,Vector3(0,0.033,0.005),0.014,0.012,_rgb_color())
 
+
+func clean_dust() -> void:
+ var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0}).duplicate(true)
+ var dust_level := clampf(float(maintenance.get("dust",0.0)),0.0,100.0)
+ if dust_level <= 0.0:
+  toast.emit("Система охлаждения уже очищена")
+  return
+ if GameState.current_mode != "sandbox" and not SaveManager.spend_money(15):
+  toast.emit("Недостаточно средств: очистка стоит €15")
+  return
+ maintenance["dust"] = 0.0
+ GameState.current_build["maintenance"] = maintenance
+ toast.emit("Очистка завершена • пыль удалена • температуры улучшены")
+ build_changed.emit()
+
+func replace_thermal_paste() -> void:
+ var cpu: Dictionary = GameState.current_build.get("cpu",{})
+ var cooler: Dictionary = GameState.current_build.get("cooler",{})
+ if cpu.is_empty() or cooler.is_empty():
+  toast.emit("Для замены термопасты установи процессор и кулер")
+  return
+ var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0}).duplicate(true)
+ var quality := clampf(float(maintenance.get("paste_quality",1.0)),0.0,1.0)
+ if quality >= 0.999:
+  toast.emit("Термопаста в хорошем состоянии")
+  return
+ if GameState.current_mode != "sandbox" and not SaveManager.spend_money(25):
+  toast.emit("Недостаточно средств: термопаста стоит €25")
+  return
+ maintenance["paste_quality"] = 1.0
+ GameState.current_build["maintenance"] = maintenance
+ toast.emit("Термопаста заменена • эффективность охлаждения восстановлена")
+ build_changed.emit()
+
 func _detail_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
  var detail := MeshInstance3D.new()
  var box := BoxMesh.new()
