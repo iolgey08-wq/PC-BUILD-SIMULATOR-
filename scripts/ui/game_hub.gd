@@ -293,6 +293,8 @@ func report_build(message: Label) -> void:
  var result := Compatibility.validate(GameState.current_build)
  if result.compatible:
   message.text = "СОВМЕСТИМО • €%d • ~%d Вт" % [GameState.build_cost(),result.recommended_watts]
+  if not result.warnings.is_empty():
+   message.text += " • " + "; ".join(result.warnings)
  else:
   message.text = "ПРОВЕРКА: " + "; ".join(result.errors)
 
