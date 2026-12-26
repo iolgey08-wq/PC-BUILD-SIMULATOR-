@@ -31,28 +31,12 @@ func validate(build: Dictionary) -> Dictionary:
   for ram_item in ram_items:
    if ram_item is Dictionary and ram_item.get("ram","") != board.get("ram",""):
     errors.append("Тип памяти не поддерживается материнской платой")
- var nvme_count := 0
- var sata_count := 0
  for storage_item in storage_items:
   if not (storage_item is Dictionary):
    errors.append("Некорректная запись накопителя")
-   continue
-  if str(storage_item.get("category","storage")) != "storage":
+  elif str(storage_item.get("category","storage")) != "storage":
    errors.append("В слот накопителя установлен неподходящий компонент")
-  var drive_interface := str(storage_item.get("interface",""))
-  if drive_interface.is_empty():
-   drive_interface = "SATA" if str(storage_item.get("id","")).begins_with("hdd") else "NVMe"
-  if drive_interface == "NVMe":
-   nvme_count += 1
-  elif drive_interface == "SATA":
-   sata_count += 1
-  else:
-   errors.append("Неизвестный интерфейс накопителя: " + drive_interface)
- if not board.is_empty():
-  if nvme_count > int(board.get("m2_slots",2)):
-   errors.append("Недостаточно слотов M.2: нужно %d, доступно %d" % [nvme_count,int(board.get("m2_slots",2))])
-  if sata_count > int(board.get("sata_ports",4)):
-   errors.append("Недостаточно портов SATA: нужно %d, доступно %d" % [sata_count,int(board.get("sata_ports",4))])
+ errors.append_array(storage_slot_errors(board,storage_items))
  if not gpu.is_empty() and not case_item.is_empty() and int(gpu.get("length",0)) > int(case_item.get("max_gpu",0)):
   errors.append("Видеокарта не помещается в корпус")
  if not board.is_empty() and not case_item.is_empty():
@@ -70,6 +54,32 @@ func validate(build: Dictionary) -> Dictionary:
  if not psu.is_empty() and int(psu.get("wattage",0)) < required_watts:
   errors.append("Недостаточная мощность БП: нужно около %d Вт" % required_watts)
  return {"compatible":errors.is_empty(),"errors":errors,"warnings":warnings,"recommended_watts":required_watts}
+func storage_slot_errors(board: Dictionary, storage_value: Variant) -> Array[String]:
+ var errors: Array[String] = []
+ if board.is_empty():
+  return errors
+ var nvme_count := 0
+ var sata_count := 0
+ var drives := _as_component_array(storage_value)
+ for drive in drives:
+  if not (drive is Dictionary):
+   errors.append("Некорректная запись накопителя")
+   continue
+  var drive_interface := str(drive.get("interface",""))
+  if drive_interface.is_empty():
+   drive_interface = "SATA" if str(drive.get("id","")).begins_with("hdd") else "NVMe"
+  if drive_interface == "NVMe":
+   nvme_count += 1
+  elif drive_interface == "SATA":
+   sata_count += 1
+  else:
+   errors.append("Неизвестный интерфейс накопителя: " + drive_interface)
+ if nvme_count > int(board.get("m2_slots",2)):
+  errors.append("Недостаточно слотов M.2: нужно %d, доступно %d" % [nvme_count,int(board.get("m2_slots",2))])
+ if sata_count > int(board.get("sata_ports",4)):
+  errors.append("Недостаточно портов SATA: нужно %d, доступно %d" % [sata_count,int(board.get("sata_ports",4))])
+ return errors
+
 func _as_component_array(value: Variant) -> Array:
  if value is Array:
   return value
