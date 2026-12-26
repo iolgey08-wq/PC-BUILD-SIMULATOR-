@@ -258,6 +258,18 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  save_build.custom_minimum_size = Vector2(175,44)
  save_build.pressed.connect(save_current_build)
  overlay.add_child(save_build)
+ var clean_button := Button.new()
+ clean_button.text = "ОЧИСТИТЬ ОТ ПЫЛИ (€15)"
+ clean_button.position = Vector2(18,304)
+ clean_button.custom_minimum_size = Vector2(210,44)
+ clean_button.pressed.connect(func(): world.clean_dust())
+ overlay.add_child(clean_button)
+ var paste_button := Button.new()
+ paste_button.text = "ЗАМЕНИТЬ ТЕРМОПАСТУ (€25)"
+ paste_button.position = Vector2(18,358)
+ paste_button.custom_minimum_size = Vector2(220,44)
+ paste_button.pressed.connect(func(): world.replace_thermal_paste())
+ overlay.add_child(paste_button)
  var report := Button.new()
  report.text = "ПРОВЕРИТЬ СБОРКУ"
  report.position = Vector2(18,142)
