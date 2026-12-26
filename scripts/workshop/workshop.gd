@@ -406,7 +406,12 @@ func _install_held() -> void:
   _refresh_cables()
   build_changed.emit()
   var installed_label := "Модуль RAM" if category == "ram" else "Накопитель" if category == "storage" else "Вентилятор"
-  toast.emit("%s установлен • %d / %d" % [installed_label,multi_items.size(),maximum_slots])
+  if category == "storage":
+   var board: Dictionary = GameState.current_build.get("motherboard",{})
+   var slot_summary := Compatibility.storage_slot_summary(board,multi_items)
+   toast.emit("%s установлен • %s" % [installed_label,slot_summary])
+  else:
+   toast.emit("%s установлен • %d / %d" % [installed_label,multi_items.size(),maximum_slots])
   return
  if installed_nodes.has(category) and is_instance_valid(installed_nodes[category]):
   var previous: StaticBody3D = installed_nodes[category]
@@ -480,15 +485,25 @@ func _multi_slot_position(category: String, index: int, item: Dictionary = {}) -
   var drive_interface := str(item.get("interface",""))
   if drive_interface.is_empty():
    drive_interface = "SATA" if str(item.get("id","")).begins_with("hdd") else "NVMe"
+  var interface_index := 0
+  var installed_drives := _component_array(GameState.current_build.get("storage",[]))
+  for previous_index in range(mini(index,installed_drives.size())):
+   var previous_drive = installed_drives[previous_index]
+   if previous_drive is Dictionary:
+    var previous_interface := str(previous_drive.get("interface",""))
+    if previous_interface.is_empty():
+     previous_interface = "SATA" if str(previous_drive.get("id","")).begins_with("hdd") else "NVMe"
+    if previous_interface == drive_interface:
+     interface_index += 1
   if drive_interface == "NVMe":
-   return Vector3(0.05,0.405,-0.2 + float(index % 2) * 0.22)
+   return Vector3(0.05,0.405,-0.2 + float(interface_index % 2) * 0.22)
   var sata_positions := [
    Vector3(-0.3,-0.42,-0.28),
    Vector3(-0.3,-0.52,-0.28),
    Vector3(-0.3,-0.42,0.28),
    Vector3(-0.3,-0.52,0.28)
   ]
-  return sata_positions[index % sata_positions.size()]
+  return sata_positions[interface_index % sata_positions.size()]
  var fan_positions := [
   Vector3(-0.4,0.72,0.2),
   Vector3(0.4,0.72,0.2),
