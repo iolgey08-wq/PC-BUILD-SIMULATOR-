@@ -56,6 +56,21 @@ func _initialize() -> void:
  if not _check(catalog.all_items().size() == 237 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300 and catalog.get_item("cpu_ultra9_285k").socket == "LGA1851","Expanded catalogue should include the new flagship hardware specifications and Intel LGA1851 platform"):
   quit(1)
   return
+ var malformed_component_build: Dictionary = build.duplicate(true)
+ malformed_component_build.cpu = "corrupt-cpu"
+ malformed_component_build.motherboard = 42
+ malformed_component_build.gpu = ["invalid-gpu"]
+ malformed_component_build.case = "missing-case"
+ malformed_component_build.psu = 17
+ malformed_component_build.cooler = "invalid-cooler"
+ var malformed_component_result: Dictionary = compatibility.validate(malformed_component_build)
+ if not _check(not malformed_component_result.compatible and _has_compatibility_error(malformed_component_result,"Некорректная запись компонента"),"Compatibility checks must reject malformed saved component data without crashing"):
+  quit(1)
+  return
+ var malformed_benchmark_result: Dictionary = benchmark.run_benchmark({"cpu":"invalid","gpu":42,"psu":[],"cooler":"bad","maintenance":"bad","overclock":17})
+ if not _check(malformed_benchmark_result.has("overall") and malformed_benchmark_result.has("estimated_cpu_temp"),"Benchmark must safely handle malformed optional component data from a damaged save")
+  quit(1)
+  return
  var next_gen_build := {"cpu":catalog.get_item("cpu_r7_9700x"),"motherboard":catalog.get_item("mb_b850"),"gpu":catalog.get_item("gpu_rtx5070ti"),"ram":[catalog.get_item("ram_48_ddr5")],"storage":[catalog.get_item("ssd_sata_2tb")],"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_850"),"cooler":catalog.get_item("aio_240"),"fan":[catalog.get_item("fan_t30")]}
  if not _check(compatibility.validate(next_gen_build).compatible,"New AM5, DDR5, SATA SSD and high-end GPU catalogue parts should form a compatible build"):
   quit(1)

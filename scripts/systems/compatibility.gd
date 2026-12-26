@@ -2,13 +2,17 @@ extends Node
 func validate(build: Dictionary) -> Dictionary:
  var errors: Array[String] = []
  var warnings: Array[String] = []
- var cpu: Dictionary = build.get("cpu", {})
- var board: Dictionary = build.get("motherboard", {})
- var gpu: Dictionary = build.get("gpu", {})
- var ram_value = build.get("ram", {})
+ var cpu: Dictionary = _component_dictionary(build.get("cpu",{}))
+ var board: Dictionary = _component_dictionary(build.get("motherboard",{}))
+ var gpu: Dictionary = _component_dictionary(build.get("gpu",{}))
+ var ram_value = build.get("ram",{})
  var ram_items: Array = _as_component_array(ram_value)
- var case_item: Dictionary = build.get("case", {})
- var psu: Dictionary = build.get("psu", {})
+ var case_item: Dictionary = _component_dictionary(build.get("case",{}))
+ var psu: Dictionary = _component_dictionary(build.get("psu",{}))
+ for component_key in ["cpu","motherboard","gpu","case","psu","cooler"]:
+  var raw_component = build.get(component_key,{})
+  if raw_component != null and not (raw_component is Dictionary) and raw_component != "":
+   errors.append("Некорректная запись компонента: " + component_key.to_upper())
  if cpu.is_empty(): errors.append("Не установлен процессор")
  if board.is_empty(): errors.append("Не установлена материнская плата")
  if case_item.is_empty(): errors.append("Не выбран корпус")
@@ -80,7 +84,7 @@ func validate(build: Dictionary) -> Dictionary:
   var case_form := str(case_item.get("form","ATX"))
   if case_form == "mATX" and board_form == "ATX":
    errors.append("Материнская плата ATX не помещается в корпус mATX")
- var cooler: Dictionary = build.get("cooler",{})
+ var cooler: Dictionary = _component_dictionary(build.get("cooler",{}))
  if not cpu.is_empty():
   if cooler.is_empty() and int(cpu.get("tdp",0)) >= 125:
    warnings.append("Для этого процессора рекомендуется мощное охлаждение")
@@ -148,6 +152,9 @@ func storage_slot_errors(board: Dictionary, storage_value: Variant) -> Array[Str
   errors.append("Недостаточно портов SATA: нужно %d, доступно %d" % [sata_count,int(board.get("sata_ports",4))])
  return errors
 
+func _component_dictionary(value: Variant) -> Dictionary:
+ return value if value is Dictionary else {}
+
 func _as_component_array(value: Variant) -> Array:
  if value is Array:
   return value
@@ -156,4 +163,6 @@ func _as_component_array(value: Variant) -> Array:
  return []
 
 func estimate_power(build: Dictionary) -> int:
- return 250 + int(build.get("cpu",{}).get("tdp",0)) + int(build.get("gpu",{}).get("tdp",0))
+ var cpu := _component_dictionary(build.get("cpu",{}))
+ var gpu := _component_dictionary(build.get("gpu",{}))
+ return 250 + int(cpu.get("tdp",0)) + int(gpu.get("tdp",0))

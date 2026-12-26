@@ -1,8 +1,8 @@
 extends Node
 
 func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionary:
- var cpu: Dictionary = build.get("cpu",{})
- var gpu: Dictionary = build.get("gpu",{})
+ var cpu: Dictionary = _component_dictionary(build.get("cpu",{}))
+ var gpu: Dictionary = _component_dictionary(build.get("gpu",{}))
  var ram_value = build.get("ram",{})
  var storage_value = build.get("storage",{})
  var normalized_profile := "render" if profile == "rendering" else profile
@@ -10,12 +10,12 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
  var profile_names := {"balanced":"Сбалансированный","gaming":"Игровой","render":"Рендеринг","stress":"Стресс-тест"}
  var cpu_load_factor: float = 1.18 if profile_key == "stress" else 1.12 if profile_key == "render" else 0.95 if profile_key == "gaming" else 1.0
  var gpu_load_factor: float = 1.18 if profile_key == "stress" else 0.88 if profile_key == "render" else 1.0
- var maintenance: Dictionary = build.get("maintenance",{})
- var health: Dictionary = maintenance.get("health",{})
+ var maintenance: Dictionary = _component_dictionary(build.get("maintenance",{}))
+ var health: Dictionary = _component_dictionary(maintenance.get("health",{}))
  var cpu_health: float = clampf(float(health.get("cpu",100.0)),0.0,100.0)
  var gpu_health: float = clampf(float(health.get("gpu",100.0)),0.0,100.0)
  var storage_health: float = clampf(float(health.get("storage",100.0)),0.0,100.0)
- var tuning: Dictionary = build.get("overclock",{})
+ var tuning: Dictionary = _component_dictionary(build.get("overclock",{}))
  var cpu_overclock: float = clampf(float(tuning.get("cpu",0.0)),0.0,15.0) if not cpu.is_empty() else 0.0
  var gpu_overclock: float = clampf(float(tuning.get("gpu",0.0)),0.0,20.0) if not gpu.is_empty() else 0.0
  var cpu_score := int(float(cpu.get("performance",0)) * (0.55 + cpu_health * 0.0045) * (1.0 + cpu_overclock * 0.006))
@@ -59,7 +59,7 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
  var cpu_watts := int(round(float(cpu.get("tdp",0)) * (1.0 + cpu_overclock * 0.018) * cpu_load_factor))
  var gpu_watts := int(round(float(gpu.get("tdp",0)) * (1.0 + gpu_overclock * 0.020) * gpu_load_factor))
  var estimated_power := cpu_watts + gpu_watts + 250
- var psu: Dictionary = build.get("psu",{})
+ var psu: Dictionary = _component_dictionary(build.get("psu",{}))
  var psu_capacity: int = int(psu.get("wattage",0))
  var psu_efficiency: float = clampf(float(psu.get("efficiency",0.90)),0.70,0.98)
  var wall_power: int = int(ceil(float(estimated_power) / psu_efficiency)) if estimated_power > 0 else 0
@@ -69,7 +69,7 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
  var fan_count := _fan_count(build.get("fan",[]))
  var total_airflow_cfm := _fan_airflow_cfm(build.get("fan",[]))
  var airflow_bonus: int = mini(12,maxi(mini(12,fan_count * 2),int(total_airflow_cfm / 25.0)))
- var cooler: Dictionary = build.get("cooler",{})
+ var cooler: Dictionary = _component_dictionary(build.get("cooler",{}))
  var cooler_capacity: int = int(cooler.get("max_tdp",65)) if not cooler.is_empty() else 65
  var cooler_bonus: float = minf(14.0,5.0 + float(cooler_capacity) * 0.035) if not cooler.is_empty() else 0.0
  var cpu_thermal_overload: int = maxi(0,cpu_watts - cooler_capacity)
@@ -173,7 +173,14 @@ func _damaged_components(health: Dictionary, build: Dictionary) -> Array[String]
  var damaged: Array[String] = []
  for category in ["cpu","gpu","storage"]:
   var installed = build.get(category,{})
-  var has_component: bool =  not installed.is_empty()
+  var has_component := false
+  if installed is Dictionary:
+   has_component = not installed.is_empty()
+  elif installed is Array:
+   for item in installed:
+    if item is Dictionary and not item.is_empty():
+     has_component = true
+     break
   if has_component and float(health.get(category,100.0)) < 70.0:
    damaged.append(category)
  return damaged
