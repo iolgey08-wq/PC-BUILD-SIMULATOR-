@@ -11,50 +11,50 @@ func _initialize() -> void:
  var benchmark = load("res://scripts/systems/benchmark.gd").new()
  var build := {"cpu":catalog.get_item("cpu_i5_12400f"),"motherboard":catalog.get_item("mb_b660_d4"),"gpu":catalog.get_item("gpu_rtx4060"),"ram":catalog.get_item("ram_16_ddr4"),"storage":catalog.get_item("ssd_1tb"),"case":catalog.get_item("case_4000d"),"psu":catalog.get_item("psu_650")}
  if not _check(compatibility.validate(build).compatible,"Expected compatible starter PC"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  var score = benchmark.run_benchmark(build)
  if not _check(score.overall > 5500,"Expected starter PC benchmark to pass entry gaming order"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  if not _check(score.estimated_fps_1440p > 0 and score.estimated_fps_4k > 0,"Expected resolution FPS estimates"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  if not _check(score.estimated_power_watts > 0 and score.estimated_gpu_temp > 0,"Expected power and thermal estimates"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.motherboard = catalog.get_item("mb_b650")
  if not _check(not compatibility.validate(build).compatible,"Expected CPU socket mismatch"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.motherboard = catalog.get_item("mb_b660_d4")
  build.cpu = catalog.get_item("cpu_i7_14700k")
  if not _check(not compatibility.validate(build).compatible,"Expected CPU memory-controller mismatch"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.cpu = catalog.get_item("cpu_i5_12400f")
  build.ram = catalog.get_item("ram_32_ddr5")
  if not _check(not compatibility.validate(build).compatible,"Expected RAM generation mismatch"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.cpu = catalog.get_item("cpu_r5_5600")
  build.motherboard = catalog.get_item("mb_b550")
  build.ram = catalog.get_item("ram_16_ddr4")
  build.case = {"form":"mATX","max_gpu":500}
  if not _check(not compatibility.validate(build).compatible,"Expected ATX board not to fit mATX case"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.cpu = catalog.get_item("cpu_i5_12400f")
  build.motherboard = catalog.get_item("mb_b660_d4")
  build.case = {"form":"mATX","max_gpu":500}
  if not _check(not compatibility.validate(build).compatible,"Expected ATX board not to fit mATX case"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.case = catalog.get_item("case_4000d")
  build.gpu = {"length":400,"tdp":115,"performance":7600}
  if not _check(not compatibility.validate(build).compatible,"Expected GPU clearance mismatch"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.gpu = catalog.get_item("gpu_rtx4060")
  build.cpu = catalog.get_item("cpu_r9_7950x")
  build.motherboard = catalog.get_item("mb_b650")
@@ -62,22 +62,22 @@ func _initialize() -> void:
  build.gpu = catalog.get_item("gpu_rtx4090")
  build.psu = catalog.get_item("psu_650")
  if not _check(not compatibility.validate(build).compatible,"Expected insufficient PSU wattage"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.psu = catalog.get_item("psu_1200")
  build.cooler = catalog.get_item("cooler_darkrock4")
  if not _check(compatibility.validate(build).compatible,"Expected cooler rated for 170W CPU to pass"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.cooler = {"id":"cooler_test","category":"cooler","max_tdp":100}
  if not _check(not compatibility.validate(build).compatible,"Expected insufficient cooler thermal capacity"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  build.cooler = {}
  var no_cooler_result = compatibility.validate(build)
  if not _check(no_cooler_result.compatible and no_cooler_result.warnings.size() > 0,"High-TDP CPU without cooler should show a warning"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  var thermal_build := {"cpu":catalog.get_item("cpu_r9_7950x"),"gpu":catalog.get_item("gpu_rtx4090"),"cooler":{},"fan":{}}
  var no_cooling = benchmark.run_benchmark(thermal_build)
  thermal_build.cooler = catalog.get_item("cooler_darkrock4")
@@ -112,25 +112,25 @@ func _initialize() -> void:
  var seen_ids := {}
  for product in catalog.all_items():
   if not _check(not seen_ids.has(product.id),"Duplicate catalogue id: " + str(product.id)):
-  	quit(1)
-  	return
+    quit(1)
+    return
   if not _check(int(product.get("price",0)) > 0,"Every catalogue item needs a price"):
-  	quit(1)
-  	return
+    quit(1)
+    return
   seen_ids[product.id] = true
  if not _check(catalog.all_items().size() >= 75,"Expected expanded catalogue"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  var game_state = load("res://scripts/systems/game_state.gd").new()
  game_state.new_build()
  game_state.active_order = {"required":["cpu","motherboard"]}
  if not _check(not game_state.build_complete_for_order(),"Empty build must not pass an order"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  game_state.current_build.cpu = catalog.get_item("cpu_i5_12400f")
  game_state.current_build.motherboard = catalog.get_item("mb_b660_d4")
  if not _check(game_state.build_complete_for_order(),"Required installed components should pass the order slot check"):
- 	quit(1)
- 	return
+   quit(1)
+   return
  print("PC Build Simulator smoke tests passed")
  quit()
