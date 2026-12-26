@@ -39,3 +39,5 @@ Open project.godot in Godot and run the main scene.
 - Career progression now tracks persistent workshop reputation: completed standard builds add five stars, while maintenance contracts award 3/5/8 stars according to difficulty; reputation is displayed in career statistics.
 
 - Customer satisfaction and reviews: every completed contract receives a one-to-five-star review based on compatibility, performance, temperatures and warnings. Strong work earns up to a 10% payout bonus and extra experience; average rating, latest review and five-star jobs persist in the career profile.
+
+- Career profile stores customer review history and quality-based contract payouts; ratings reward clean, compatible and high-performing builds.
