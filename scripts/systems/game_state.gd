@@ -13,7 +13,7 @@ const ORDER_TEMPLATES := [
  {"title":"Тихий домашний компьютер","budget":1050,"minimum_score":4300,"benchmark_profile":"balanced","max_cpu_temp":78,"max_gpu_temp":78,"max_power_watts":550,"required":["cpu","motherboard","ram","storage","psu","case","cooler"]}
 ]
 func new_build() -> void:
- current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[],"cable_routes":{"24pin":"clean","eps":"clean","pcie":"clean","sata":"clean"},"maintenance":{"dust":0.0,"paste_quality":1.0}}
+ current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[],"cable_routes":{"24pin":"clean","eps":"clean","pcie":"clean","sata":"clean"},"maintenance":{"dust":0.0,"paste_quality":1.0},"bios":bios_defaults()}
  active_order = {}
 
 func prepare_build_order(order: Dictionary) -> void:
@@ -303,6 +303,75 @@ func installed_component_count(build: Dictionary) -> int:
    count += value.size()
  return count
 
+func bios_defaults() -> Dictionary:
+ return {"memory_profile":"auto","fan_profile":"balanced","boot_device":"auto"}
+
+func bios_settings_for(build: Dictionary) -> Dictionary:
+ var settings: Dictionary = build.get("bios",{}).duplicate(true) if build.get("bios",{}) is Dictionary else {}
+ var defaults := bios_defaults()
+ for key in defaults:
+  if not settings.has(key):
+   settings[key] = defaults[key]
+ if not ["auto","jedec","xmp","expo"].has(str(settings.memory_profile)):
+  settings.memory_profile = "auto"
+ if not ["quiet","balanced","performance"].has(str(settings.fan_profile)):
+  settings.fan_profile = "balanced"
+ if not ["auto","nvme","sata"].has(str(settings.boot_device)):
+  settings.boot_device = "auto"
+ return settings
+
+func set_bios_setting(setting: String, value: String) -> bool:
+ var allowed := {"memory_profile":["auto","jedec","xmp","expo"],"fan_profile":["quiet","balanced","performance"],"boot_device":["auto","nvme","sata"]}
+ if not allowed.has(setting) or not allowed[setting].has(value):
+  return false
+ var settings := bios_settings_for(current_build)
+ settings[setting] = value
+ current_build["bios"] = settings
+ return true
+
+func bios_effective_memory_speed(build: Dictionary) -> int:
+ var board: Dictionary = build.get("motherboard",{}) if build.get("motherboard",{}) is Dictionary else {}
+ var ram_value: Variant = build.get("ram",[])
+ var rated_speed := 0
+ for module in (ram_value if ram_value is Array else [ram_value]):
+  if module is Dictionary:
+   rated_speed = maxi(rated_speed,int(module.get("speed_mhz",0)))
+ var jedec_speed := 3200 if str(board.get("ram","")) == "DDR4" else 4800
+ var profile := str(bios_settings_for(build).memory_profile)
+ var requested_speed := jedec_speed if profile == "jedec" else rated_speed
+ if profile == "auto":
+  requested_speed = mini(rated_speed,jedec_speed)
+ return mini(requested_speed,int(board.get("max_memory_speed_mhz",requested_speed))) if rated_speed > 0 else 0
+
+func bios_boot_device_status(build: Dictionary) -> Dictionary:
+ var settings := bios_settings_for(build)
+ var has_nvme := false
+ var has_sata := false
+ var storage_value: Variant = build.get("storage",[])
+ var drives: Array = storage_value if storage_value is Array else [storage_value]
+ for drive in drives:
+  if not drive is Dictionary:
+   continue
+  var interface_name := str(drive.get("interface","")).to_lower()
+  var form_factor := str(drive.get("form_factor","")).to_lower()
+  if interface_name == "nvme" or form_factor == "m.2":
+   has_nvme = true
+  elif interface_name == "sata" or form_factor in ["2.5","3.5"]:
+   has_sata = true
+ var preferred := str(settings.boot_device)
+ var available := true
+ var detail := "Автоматический выбор загрузочного накопителя"
+ if preferred == "nvme":
+  available = has_nvme
+  detail = "NVMe " + ("обнаружен" if available else "не найден")
+ elif preferred == "sata":
+  available = has_sata
+  detail = "SATA " + ("обнаружен" if available else "не найден")
+ elif drives.is_empty():
+  available = false
+  detail = "Загрузочный накопитель не обнаружен"
+ return {"available":available,"detail":detail,"nvme":has_nvme,"sata":has_sata}
+
 func _post_component_present(value: Variant) -> bool:
  if value is Dictionary:
   return not value.is_empty()
@@ -343,6 +412,8 @@ func post_diagnostics(build: Dictionary) -> Dictionary:
  var required_wattage := int(ceil(float(benchmark_result.get("estimated_power_watts",0)) * 1.15))
  var power_headroom_ok := psu_wattage >= required_wattage and psu_wattage > 0
  checks.append({"name":"Резерв мощности БП","passed":power_headroom_ok,"blocking":false,"detail":"БП %d Вт • желательно не менее %d Вт" % [psu_wattage,required_wattage]})
+ var boot_status: Dictionary = bios_boot_device_status(build)
+ checks.append({"name":"Приоритет загрузки","passed":bool(boot_status.available),"blocking":false,"detail":str(boot_status.detail)})
  var can_boot := true
  var warning_count := 0
  for check in checks:

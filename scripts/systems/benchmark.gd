@@ -29,6 +29,23 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
    if ram_item is Dictionary:
     total_ram_score += int(ram_item.get("performance",0))
   ram_score = int(float(total_ram_score) * minf(1.0,1.0 / maxf(1.0,float(ram_value.size()) / 2.0)))
+ var bios: Dictionary = build.get("bios",{}) if build.get("bios",{}) is Dictionary else {}
+ var memory_profile := str(bios.get("memory_profile","auto"))
+ var rated_memory_speed := 0
+ var memory_modules: Array = ram_value if ram_value is Array else [ram_value]
+ for memory_module in memory_modules:
+  if memory_module is Dictionary:
+   rated_memory_speed = maxi(rated_memory_speed,int(memory_module.get("speed_mhz",0)))
+ var motherboard: Dictionary = _component_dictionary(build.get("motherboard",{}))
+ var memory_jedec_speed := 3200 if str(motherboard.get("ram","")) == "DDR4" else 4800
+ var requested_memory_speed := memory_jedec_speed if memory_profile == "jedec" else rated_memory_speed
+ if memory_profile == "auto":
+  requested_memory_speed = mini(rated_memory_speed,memory_jedec_speed)
+ var effective_memory_speed := mini(requested_memory_speed,int(motherboard.get("max_memory_speed_mhz",requested_memory_speed))) if rated_memory_speed > 0 else 0
+ if rated_memory_speed > 0 and effective_memory_speed > 0:
+  ram_score = int(float(ram_score) * clampf(float(effective_memory_speed) / float(maxi(1,memory_jedec_speed)),0.85,1.35))
+ var fan_profile := str(bios.get("fan_profile","balanced"))
+ var fan_curve_temp_adjustment := -4.0 if fan_profile == "performance" else 4.0 if fan_profile == "quiet" else 0.0
  var storage_metrics: Dictionary = _storage_metrics(storage_value)
  var storage_score := 0
  if storage_value is Dictionary:
@@ -78,8 +95,8 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
  var paste_quality: float = clampf(float(maintenance.get("paste_quality",1.0)),0.0,1.0)
  var dust_penalty: float = dust_level * 0.12
  var paste_penalty: float = (1.0 - paste_quality) * 15.0
- var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.42 + dust_penalty + paste_penalty + (100.0 - cpu_health) * 0.06
- var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.72 + dust_penalty + (100.0 - gpu_health) * 0.05
+ var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.42 + dust_penalty + paste_penalty + (100.0 - cpu_health) * 0.06 + fan_curve_temp_adjustment
+ var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.72 + dust_penalty + (100.0 - gpu_health) * 0.05 + fan_curve_temp_adjustment
  var cpu_overclock_risk: bool = cpu_overclock > 10.0
  var gpu_overclock_risk: bool = gpu_overclock > 14.0
  var overclock_unstable: bool = cpu_overclock_risk or gpu_overclock_risk or estimated_cpu_temp > 95.0 or estimated_gpu_temp > 92.0
@@ -156,6 +173,11 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
   "storage_read_mbps":int(storage_metrics.read_mbps),
   "storage_write_mbps":int(storage_metrics.write_mbps),
   "storage_devices":int(storage_metrics.devices),
+  "bios_memory_profile":memory_profile,
+  "memory_rated_speed_mhz":rated_memory_speed,
+  "memory_effective_speed_mhz":effective_memory_speed,
+  "bios_fan_profile":fan_profile,
+  "fan_curve_temp_adjustment":fan_curve_temp_adjustment,
   "damaged_components":_damaged_components(health,build),
   "fault_details":fault_details,
   "paste_quality":paste_quality,

@@ -674,18 +674,18 @@ func _show_repair_menu(message: Label) -> void:
 func _show_bios_popup() -> void:
  var result: Dictionary = GameState.post_diagnostics(GameState.current_build)
  var viewport_size := get_viewport().get_visible_rect().size
- var popup_width := maxi(280,mini(400,int(viewport_size.x) - 24))
- var popup_height := maxi(260,mini(330,int(viewport_size.y) - 24))
+ var popup_width := maxi(280,mini(440,int(viewport_size.x) - 24))
+ var popup_height := maxi(360,mini(560,int(viewport_size.y) - 24))
  var popup_size := Vector2i(popup_width,popup_height)
  var popup := PopupPanel.new()
  popup.name = "BiosPostDiagnostics"
  overlay.add_child(popup)
  var content := VBoxContainer.new()
  content.custom_minimum_size = Vector2(popup_width - 24,popup_height - 24)
- content.add_theme_constant_override("separation",7)
+ content.add_theme_constant_override("separation",6)
  popup.add_child(content)
  var title := Label.new()
- title.text = "BIOS / POWER-ON SELF TEST"
+ title.text = "UEFI BIOS • НАСТРОЙКИ И POST"
  title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  content.add_child(title)
  var summary := Label.new()
@@ -693,8 +693,28 @@ func _show_bios_popup() -> void:
  summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  summary.add_theme_color_override("font_color",Color(0.35,0.95,0.65) if bool(result.can_boot) else Color(1.0,0.38,0.35))
  content.add_child(summary)
+ var settings := GameState.bios_settings_for(GameState.current_build)
+ var settings_scroll := ScrollContainer.new()
+ settings_scroll.custom_minimum_size = Vector2(popup_width - 34,145)
+ settings_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+ content.add_child(settings_scroll)
+ var settings_column := VBoxContainer.new()
+ settings_column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ settings_column.add_theme_constant_override("separation",4)
+ settings_scroll.add_child(settings_column)
+ _add_bios_option(settings_column,"Профиль памяти","memory_profile",["auto","jedec","xmp","expo"],["Авто / JEDEC","JEDEC","Intel XMP","AMD EXPO"],str(settings.memory_profile))
+ _add_bios_option(settings_column,"Кривая вентиляторов","fan_profile",["quiet","balanced","performance"],["Тихая","Сбалансированная","Производительность"],str(settings.fan_profile))
+ _add_bios_option(settings_column,"Приоритет загрузки","boot_device",["auto","nvme","sata"],["Автоматически","NVMe","SATA"],str(settings.boot_device))
+ var memory_info := Label.new()
+ memory_info.text = "RAM: %d МГц • профиль: %s" % [GameState.bios_effective_memory_speed(GameState.current_build),str(settings.memory_profile).to_upper()]
+ memory_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ settings_column.add_child(memory_info)
+ var section := Label.new()
+ section.text = "POWER-ON SELF TEST"
+ section.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ content.add_child(section)
  var scroll := ScrollContainer.new()
- scroll.custom_minimum_size = Vector2(popup_width - 34,maxi(100,popup_height - 115))
+ scroll.custom_minimum_size = Vector2(popup_width - 34,maxi(90,popup_height - 300))
  scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
  content.add_child(scroll)
  var rows := VBoxContainer.new()
@@ -714,6 +734,34 @@ func _show_bios_popup() -> void:
  close.pressed.connect(func(): popup.queue_free())
  content.add_child(close)
  popup.popup_centered(popup_size)
+
+func _add_bios_option(parent: VBoxContainer,caption: String,setting: String,values: Array[String],labels: Array[String],selected: String) -> void:
+ var row := HBoxContainer.new()
+ row.add_theme_constant_override("separation",6)
+ parent.add_child(row)
+ var title := Label.new()
+ title.text = caption
+ title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+ row.add_child(title)
+ var option := OptionButton.new()
+ option.custom_minimum_size = Vector2(145,34)
+ for index in range(values.size()):
+  option.add_item(labels[index])
+  if values[index] == selected:
+   option.select(index)
+ option.item_selected.connect(func(index: int):
+  if GameState.set_bios_setting(setting,values[index]):
+   SaveManager.data.active_build = GameState.current_build.duplicate(true)
+   SaveManager.save_game()
+   if setting == "memory_profile":
+    toast.emit("Профиль памяти применён • %d МГц" % GameState.bios_effective_memory_speed(GameState.current_build))
+   elif setting == "fan_profile":
+    toast.emit("Кривая вентиляторов: " + labels[index])
+   else:
+    toast.emit("Приоритет загрузки: " + labels[index])
+ )
+ row.add_child(option)
 
 func _repair_selected_component(category: String,popup: PopupPanel,message: Label) -> void:
  world.repair_component(category)

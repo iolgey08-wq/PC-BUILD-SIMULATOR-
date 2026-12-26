@@ -173,6 +173,38 @@ func _initialize() -> void:
  if not _check(not bool(low_power_post.get("can_boot",true)),"BIOS POST must block startup when the PSU cannot support the hardware"):
   quit(1)
   return
+ var bios_state := post_game_state.bios_settings_for(expanded_am5_build)
+ if not _check(bios_state.get("memory_profile") == "auto" and bios_state.get("fan_profile") == "balanced","New builds should receive safe default BIOS settings"):
+  quit(1)
+  return
+ var bios_fixture: Dictionary = expanded_am5_build.duplicate(true)
+ bios_fixture["bios"] = {"memory_profile":"xmp","fan_profile":"performance","boot_device":"nvme"}
+ if not _check(post_game_state.bios_effective_memory_speed(bios_fixture) == 6400,"XMP should apply rated DDR5 memory speed within motherboard limits"):
+  quit(1)
+  return
+ var jedec_fixture: Dictionary = bios_fixture.duplicate(true)
+ jedec_fixture["bios"]["memory_profile"] = "jedec"
+ if not _check(post_game_state.bios_effective_memory_speed(jedec_fixture) == 4800,"JEDEC mode should use the safe baseline DDR5 speed"):
+  quit(1)
+  return
+ var balanced_benchmark: Dictionary = Benchmark.run_benchmark(bios_fixture)
+ var quiet_fixture: Dictionary = bios_fixture.duplicate(true)
+ quiet_fixture["bios"]["fan_profile"] = "quiet"
+ var quiet_benchmark: Dictionary = Benchmark.run_benchmark(quiet_fixture)
+ var performance_fixture: Dictionary = bios_fixture.duplicate(true)
+ performance_fixture["bios"]["fan_profile"] = "performance"
+ var performance_benchmark: Dictionary = Benchmark.run_benchmark(performance_fixture)
+ if not _check(performance_benchmark.estimated_cpu_temp < balanced_benchmark.estimated_cpu_temp and quiet_benchmark.estimated_cpu_temp > balanced_benchmark.estimated_cpu_temp,"BIOS fan curves should trade quiet operation for lower temperatures"):
+  quit(1)
+  return
+ var invalid_boot_fixture: Dictionary = bios_fixture.duplicate(true)
+ invalid_boot_fixture["bios"]["boot_device"] = "sata"
+ if not _check(not bool(post_game_state.bios_boot_device_status(invalid_boot_fixture).available),"BIOS should warn when SATA boot priority has no SATA drive"):
+  quit(1)
+  return
+ if not _check(not post_game_state.set_bios_setting("fan_profile","turbo"),"BIOS API should reject unknown fan profiles"):
+  quit(1)
+  return
  var named_build: Dictionary = expanded_am5_build.duplicate(true)
  named_build["_meta"] = {"name":"Test AM5 build","saved_at":"2026-12-26T00:00:00"}
  var component_counter = load("res://scripts/systems/game_state.gd").new()
