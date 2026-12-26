@@ -44,6 +44,25 @@ func _initialize() -> void:
  build.cooler = {}
  var no_cooler_result = compatibility.validate(build)
  assert(no_cooler_result.compatible and no_cooler_result.warnings.size() > 0,"High-TDP CPU without cooler should show a warning")
+ var thermal_build := {"cpu":catalog.get_item("cpu_r9_7950x"),"gpu":catalog.get_item("gpu_rtx4090"),"cooler":{},"fan":{}}
+ var no_cooling = benchmark.run_benchmark(thermal_build)
+ thermal_build.cooler = catalog.get_item("cooler_darkrock4")
+ var adequate_cooling = benchmark.run_benchmark(thermal_build)
+ assert(adequate_cooling.estimated_cpu_temp < no_cooling.estimated_cpu_temp,"Adequate CPU cooler should reduce estimated CPU temperature")
+ thermal_build.cooler = {"id":"cooler_test","max_tdp":100}
+ var weak_cooling = benchmark.run_benchmark(thermal_build)
+ assert(weak_cooling.estimated_cpu_temp > adequate_cooling.estimated_cpu_temp,"Insufficient cooler capacity should increase estimated CPU temperature")
+ thermal_build.cooler = catalog.get_item("cooler_darkrock4")
+ var no_fan_result = benchmark.run_benchmark(thermal_build)
+ thermal_build.fan = catalog.get_item("fan_af120")
+ var fan_result = benchmark.run_benchmark(thermal_build)
+ assert(fan_result.estimated_cpu_temp < no_fan_result.estimated_cpu_temp,"Case fan should improve CPU airflow temperature estimate")
+ assert(fan_result.estimated_gpu_temp < no_fan_result.estimated_gpu_temp,"Case fan should improve GPU airflow temperature estimate")
+ thermal_build.gpu = {}
+ var no_gpu_result = benchmark.run_benchmark(thermal_build)
+ assert(no_gpu_result.estimated_gpu_temp >= 35 and no_gpu_result.estimated_gpu_temp <= 100,"Missing GPU should keep a sensible default temperature")
+ assert(no_gpu_result.estimated_cpu_temp >= 35 and no_gpu_result.estimated_cpu_temp <= 105,"CPU temperature estimate must stay within safe display bounds")
+
  var seen_ids := {}
  for product in catalog.all_items():
   assert(not seen_ids.has(product.id),"Duplicate catalogue id: " + str(product.id))
