@@ -391,7 +391,7 @@ func _initialize() -> void:
   return
  var symptom_tasks := {"clean_dust":"шуметь","replace_paste":"нагревается","repair_cpu":"зависает","repair_gpu":"артефакты","repair_storage":"загрузка"}
  for symptom_task in symptom_tasks:
-  var symptom_text := game_state.maintenance_customer_symptom(symptom_task,"standard")
+  var symptom_text: String = game_state.maintenance_customer_symptom(symptom_task,"standard")
   if not _check(symptom_text.contains(str(symptom_tasks[symptom_task])),"Maintenance contract should include a task-specific customer symptom: " + symptom_task):
    quit(1)
    return
