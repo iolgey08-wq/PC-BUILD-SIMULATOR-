@@ -74,16 +74,18 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "cpu_health":cpu_health,
   "gpu_health":gpu_health,
   "storage_health":storage_health,
-  "damaged_components":_damaged_components(health),
+  "damaged_components":_damaged_components(health,build),
   "paste_quality":paste_quality,
   "thermal_throttle_percent":int(round(maxf(cpu_throttle,gpu_throttle) * 100.0)),
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
 
-func _damaged_components(health: Dictionary) -> Array[String]:
+func _damaged_components(health: Dictionary, build: Dictionary) -> Array[String]:
  var damaged: Array[String] = []
  for category in ["cpu","gpu","storage"]:
-  if float(health.get(category,100.0)) < 70.0:
+  var installed = build.get(category,{})
+  var has_component := not installed.is_empty()
+  if has_component and float(health.get(category,100.0)) < 70.0:
    damaged.append(category)
  return damaged
 
