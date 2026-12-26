@@ -237,6 +237,14 @@ func _initialize() -> void:
  if not _check(catalog.all_items().size() >= 75,"Expected expanded catalogue"):
    quit(1)
    return
+ var workshop_script = load("res://scripts/workshop/workshop.gd")
+ var workshop_guard = workshop_script.new()
+ if not _check(not workshop_guard._has_installed_component("invalid") and not workshop_guard._has_installed_component(42),"Repair helpers must reject malformed component slots"):
+  quit(1)
+  return
+ if not _check(workshop_guard._has_installed_component(catalog.get_item("cpu_i5_12400f")) and workshop_guard._has_installed_component([catalog.get_item("ram_16_ddr4")]),"Repair helpers must accept installed component dictionaries and arrays"):
+  quit(1)
+  return
  var game_state = load("res://scripts/systems/game_state.gd").new()
  game_state.new_build()
  game_state.active_order = {"required":["cpu","motherboard"]}
