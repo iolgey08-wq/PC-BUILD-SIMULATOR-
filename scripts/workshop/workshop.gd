@@ -106,7 +106,7 @@ func _spawn_parts() -> void:
   parts.append(part)
  for category in slots:
   var installed_value = GameState.current_build.get(category,{})
-  if category in ["ram","fan"]:
+  if category in ["ram","fan","storage"]:
    var multi_items: Array = _component_array(installed_value)
    var multi_nodes: Array = []
    for item_index in range(multi_items.size()):
@@ -135,6 +135,8 @@ func _make_part(item: Dictionary) -> StaticBody3D:
   "motherboard": size = Vector3(0.55,0.06,0.48)
   "case": size = Vector3(0.55,0.75,0.42)
   "ram": size = Vector3(0.12,0.28,0.08)
+  "storage":
+   size = Vector3(0.3,0.08,0.42) if str(item.get("id","")).begins_with("hdd") else Vector3(0.28,0.035,0.08)
   "fan": size = Vector3(0.35,0.35,0.08)
   "cpu": size = Vector3(0.2,0.07,0.2)
   "monitor": size = Vector3(0.68,0.43,0.08)
@@ -364,11 +366,12 @@ func _install_held() -> void:
  if category == "psu" and int(item.get("wattage",0)) < Compatibility.estimate_power(candidate):
   toast.emit("Блок питания слишком слабый")
   return
- if category in ["ram","fan"]:
+ if category in ["ram","fan","storage"]:
   var multi_items: Array = _component_array(GameState.current_build.get(category,[]))
-  var maximum_slots := 4 if category == "ram" else 6
+  var maximum_slots := 4 if category in ["ram","storage"] else 6
   if multi_items.size() >= maximum_slots:
-   toast.emit("Все слоты %s уже заняты" % ("RAM" if category == "ram" else "вентиляторов"))
+   var slot_label := "RAM" if category == "ram" else "накопителей" if category == "storage" else "вентиляторов"
+   toast.emit("Все слоты %s уже заняты" % slot_label)
    return
   multi_items.append(item)
   GameState.current_build[category] = multi_items
@@ -381,7 +384,8 @@ func _install_held() -> void:
   held = null
   _refresh_cables()
   build_changed.emit()
-  toast.emit("Модуль установлен • %d / %d" % [multi_items.size(),maximum_slots])
+  var installed_label := "Модуль RAM" if category == "ram" else "Накопитель" if category == "storage" else "Вентилятор"
+  toast.emit("%s установлен • %d / %d" % [installed_label,multi_items.size(),maximum_slots])
   return
  if installed_nodes.has(category) and is_instance_valid(installed_nodes[category]):
   var previous: StaticBody3D = installed_nodes[category]
@@ -451,6 +455,14 @@ func _component_array(value: Variant) -> Array:
 func _multi_slot_position(category: String, index: int) -> Vector3:
  if category == "ram":
   return Vector3(0.23,0.3,-0.15 + float(index % 4) * 0.1)
+ if category == "storage":
+  var drive_positions := [
+   Vector3(-0.3,0.08,-0.28),
+   Vector3(-0.3,-0.08,-0.28),
+   Vector3(-0.3,0.08,0.28),
+   Vector3(-0.3,-0.08,0.28)
+  ]
+  return drive_positions[index % drive_positions.size()]
  var fan_positions := [
   Vector3(-0.4,0.72,0.2),
   Vector3(0.4,0.72,0.2),
