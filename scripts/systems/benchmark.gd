@@ -34,6 +34,7 @@ func run_benchmark(build: Dictionary) -> Dictionary:
    storage_score = drive_scores[drive_scores.size() - 1]
    for index in range(drive_scores.size() - 1):
     storage_score += int(float(drive_scores[index]) * 0.25)
+ storage_score = int(float(storage_score) * (0.55 + storage_health * 0.0045))
  var gaming := int(gpu_score * 0.72 + cpu_score * 0.28)
  var productivity := int(cpu_score * 0.62 + ram_score * 0.22 + storage_score * 0.16)
  var overall := int(gaming * 0.65 + productivity * 0.35)
