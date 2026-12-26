@@ -49,6 +49,12 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var paste_penalty: float = (1.0 - paste_quality) * 15.0
  var estimated_cpu_temp: float = 42.0 + float(cpu_watts) * 0.18 + float(cpu_thermal_overload) * 0.20 - cooler_bonus - float(airflow_bonus) * 0.35 + dust_penalty + paste_penalty
  var estimated_gpu_temp: float = 43.0 + float(gpu_watts) * 0.11 - float(airflow_bonus) * 0.65 + dust_penalty
+ var cpu_throttle: float = clampf((estimated_cpu_temp - 85.0) / 40.0,0.0,0.3)
+ var gpu_throttle: float = clampf((estimated_gpu_temp - 85.0) / 35.0,0.0,0.3)
+ gaming = int(float(gaming) * (1.0 - gpu_throttle * 0.75 - cpu_throttle * 0.25))
+ productivity = int(float(productivity) * (1.0 - cpu_throttle))
+ overall = int(float(gaming) * 0.65 + float(productivity) * 0.35)
+ fps = int(gaming / 75.0)
  return {
   "gaming":gaming,
   "productivity":productivity,
@@ -61,6 +67,7 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "estimated_gpu_temp":clampi(int(round(estimated_gpu_temp)),35,100),
   "dust_level":dust_level,
   "paste_quality":paste_quality,
+  "thermal_throttle_percent":int(round(maxf(cpu_throttle,gpu_throttle) * 100.0)),
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
 
