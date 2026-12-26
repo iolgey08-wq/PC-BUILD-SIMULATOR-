@@ -111,7 +111,7 @@ func show_benchmark() -> void:
  button("НАЗАД",show_home)
 
 func show_shop(category: String = "all") -> void:
- header("МАГАЗИН","Баланс: €%d • %d товаров" % [SaveManager.data.money,Catalog.all_items().size()])
+ header("МАГАЗИН","Баланс: %s • %d товаров" % [("∞" if GameState.current_mode == "sandbox" else "€%d" % SaveManager.data.money),Catalog.all_items().size()])
  var filters := HFlowContainer.new()
  filters.add_theme_constant_override("h_separation",4)
  filters.add_theme_constant_override("v_separation",4)
@@ -138,7 +138,7 @@ func show_shop(category: String = "all") -> void:
  button("НАЗАД",show_home)
 
 func buy_item(item: Dictionary) -> void:
- if not SaveManager.spend_money(int(item.price)):
+ if GameState.current_mode != "sandbox" and not SaveManager.spend_money(int(item.price)):
   header("НЕ ХВАТАЕТ ДЕНЕГ","Нужно €%d, есть €%d" % [item.price,SaveManager.data.money])
   button("В МАГАЗИН",show_shop)
   button("В МЕНЮ",show_home)
@@ -222,7 +222,7 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  top.position = Vector2(18,18)
  overlay.add_child(top)
  var status := Label.new()
- status.text = "МАСТЕРСКАЯ • " + mode.to_upper()
+ status.text = ("ПЕСОЧНИЦА • €∞" if mode == "sandbox" else "МАСТЕРСКАЯ • " + mode.to_upper())
  status.add_theme_color_override("font_color",Color(0.3,0.9,1))
  top.add_child(status)
  var message := Label.new()
@@ -281,7 +281,46 @@ func start_workshop(mode: String, preserve_build := false) -> void:
  joystick_inner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
  overlay.add_child(joystick_inner)
  world.toast.connect(func(msg: String): message.text = msg)
+ if not bool(SaveManager.data.get("tutorial_completed",false)):
+  show_tutorial(overlay)
  world.build_changed.connect(func(): status.text = "УСТАНОВЛЕНО: %d / 8" % installed_count())
+
+
+func show_tutorial(parent: Control) -> void:
+ var shade := ColorRect.new()
+ shade.color = Color(0.01,0.02,0.04,0.82)
+ shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ parent.add_child(shade)
+ var center_tutorial := CenterContainer.new()
+ center_tutorial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ parent.add_child(center_tutorial)
+ var card := PanelContainer.new()
+ card.custom_minimum_size = Vector2(300,0)
+ center_tutorial.add_child(card)
+ var content := VBoxContainer.new()
+ content.add_theme_constant_override("separation",10)
+ card.add_child(content)
+ var title := Label.new()
+ title.text = "БЫСТРОЕ ОБУЧЕНИЕ"
+ title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ title.add_theme_font_size_override("font_size",22)
+ title.add_theme_color_override("font_color",Color(0.3,0.88,1))
+ content.add_child(title)
+ var instructions := Label.new()
+ instructions.text = "1. Левый джойстик — ходьба.\\n2. Проводи пальцем справа — вращай камеру.\\n3. Наведи прицел на деталь и нажми «ВЗЯТЬ / УСТАНОВИТЬ».\\n4. С деталью в руках нажми эту кнопку у корпуса, чтобы установить её.\\n5. Проверяй совместимость кнопкой «ПРОВЕРИТЬ СБОРКУ»."
+ instructions.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ instructions.add_theme_color_override("font_color",Color(0.9,0.94,1))
+ content.add_child(instructions)
+ var done := Button.new()
+ done.text = "ПОНЯТНО — НАЧАТЬ"
+ done.custom_minimum_size = Vector2(0,46)
+ done.pressed.connect(func():
+  SaveManager.data.tutorial_completed = true
+  SaveManager.save_game()
+  shade.queue_free()
+  center_tutorial.queue_free()
+ )
+ content.add_child(done)
 
 func installed_count() -> int:
  var count := 0
