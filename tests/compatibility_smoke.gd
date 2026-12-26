@@ -187,13 +187,13 @@ func _initialize() -> void:
  if not _check(post_game_state.bios_effective_memory_speed(jedec_fixture) == 4800,"JEDEC mode should use the safe baseline DDR5 speed"):
   quit(1)
   return
- var balanced_benchmark: Dictionary = Benchmark.run_benchmark(bios_fixture)
+ var balanced_benchmark: Dictionary = benchmark.run_benchmark(bios_fixture)
  var quiet_fixture: Dictionary = bios_fixture.duplicate(true)
  quiet_fixture["bios"]["fan_profile"] = "quiet"
- var quiet_benchmark: Dictionary = Benchmark.run_benchmark(quiet_fixture)
+ var quiet_benchmark: Dictionary = benchmark.run_benchmark(quiet_fixture)
  var performance_fixture: Dictionary = bios_fixture.duplicate(true)
  performance_fixture["bios"]["fan_profile"] = "performance"
- var performance_benchmark: Dictionary = Benchmark.run_benchmark(performance_fixture)
+ var performance_benchmark: Dictionary = benchmark.run_benchmark(performance_fixture)
  if not _check(performance_benchmark.estimated_cpu_temp < balanced_benchmark.estimated_cpu_temp and quiet_benchmark.estimated_cpu_temp > balanced_benchmark.estimated_cpu_temp,"BIOS fan curves should trade quiet operation for lower temperatures"):
   quit(1)
   return
