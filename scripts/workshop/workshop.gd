@@ -106,7 +106,19 @@ func _spawn_parts() -> void:
   parts.append(part)
  for category in slots:
   var installed_value = GameState.current_build.get(category,{})
-  if installed_value is Dictionary and not installed_value.is_empty():
+  if category in ["ram","fan"]:
+   var multi_items: Array = _component_array(installed_value)
+   var multi_nodes: Array = []
+   for item_index in range(multi_items.size()):
+    var multi_item = multi_items[item_index]
+    if multi_item is Dictionary and not multi_item.is_empty():
+     var multi_part := _make_part(multi_item)
+     multi_part.reparent(case_root)
+     multi_part.position = _multi_slot_position(category,item_index)
+     multi_nodes.append(multi_part)
+   if not multi_nodes.is_empty():
+    installed_nodes[category] = multi_nodes
+  elif installed_value is Dictionary and not installed_value.is_empty():
    var installed_part := _make_part(installed_value)
    installed_part.reparent(case_root)
    installed_part.position = slots[category]
@@ -347,6 +359,25 @@ func _install_held() -> void:
  if category == "psu" and int(item.get("wattage",0)) < Compatibility.estimate_power(candidate):
   toast.emit("Блок питания слишком слабый")
   return
+ if category in ["ram","fan"]:
+  var multi_items: Array = _component_array(GameState.current_build.get(category,[]))
+  var maximum_slots := 4 if category == "ram" else 6
+  if multi_items.size() >= maximum_slots:
+   toast.emit("Все слоты %s уже заняты" % ("RAM" if category == "ram" else "вентиляторов"))
+   return
+  multi_items.append(item)
+  GameState.current_build[category] = multi_items
+  held.reparent(case_root)
+  held.position = _multi_slot_position(category,multi_items.size() - 1)
+  held.rotation = Vector3.ZERO
+  var multi_nodes: Array = installed_nodes.get(category,[])
+  multi_nodes.append(held)
+  installed_nodes[category] = multi_nodes
+  held = null
+  _refresh_cables()
+  build_changed.emit()
+  toast.emit("Модуль установлен • %d / %d" % [multi_items.size(),maximum_slots])
+  return
  if installed_nodes.has(category) and is_instance_valid(installed_nodes[category]):
   var previous: StaticBody3D = installed_nodes[category]
   previous.reparent(self)
@@ -404,6 +435,26 @@ func _restore_workshop_placements() -> void:
   var category := str(item.get("category",""))
   if equipment_counts.has(category):
    equipment_counts[category] = int(equipment_counts[category]) + 1
+
+func _component_array(value: Variant) -> Array:
+ if value is Array:
+  return value.duplicate()
+ if value is Dictionary and not value.is_empty():
+  return [value]
+ return []
+
+func _multi_slot_position(category: String, index: int) -> Vector3:
+ if category == "ram":
+  return Vector3(0.25 + float(index % 4) * 0.075,0.3,0.0)
+ var fan_positions := [
+  Vector3(-0.4,0.72,0.2),
+  Vector3(0.4,0.72,0.2),
+  Vector3(-0.4,-0.65,0.2),
+  Vector3(0.4,-0.65,0.2),
+  Vector3(-0.42,0.0,-0.32),
+  Vector3(0.42,0.0,-0.32)
+ ]
+ return fan_positions[index % fan_positions.size()]
 
 func _refresh_cables() -> void:
  if is_instance_valid(cable_node):
