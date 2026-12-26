@@ -492,8 +492,8 @@ func _install_held() -> void:
   multi_items.append(item)
   GameState.current_build[category] = multi_items
   held.reparent(case_root)
-  held.position = _multi_slot_position(category,multi_items.size() - 1,item)
-  held.rotation = Vector3.ZERO
+  var multi_target := _multi_slot_position(category,multi_items.size() - 1,item)
+  _animate_component_install(held,multi_target)
   var multi_nodes: Array = installed_nodes.get(category,[])
   multi_nodes.append(held)
   installed_nodes[category] = multi_nodes
@@ -517,13 +517,26 @@ func _install_held() -> void:
   _reset_component_health(category)
  GameState.current_build[category] = item
  held.reparent(case_root)
- held.position = slots.get(category,Vector3.ZERO)
- held.rotation = Vector3.ZERO
+ _animate_component_install(held,slots.get(category,Vector3.ZERO))
  installed_nodes[category] = held
  held = null
  _refresh_cables()
  build_changed.emit()
  toast.emit("Компонент установлен")
+
+func _animate_component_install(part: StaticBody3D, target_position: Vector3) -> void:
+ # A short insertion motion makes component placement readable on touch screens.
+ part.position = target_position + Vector3(0.0,0.28,0.42)
+ part.rotation = Vector3(0.0,-0.45,0.0)
+ var tween := create_tween()
+ tween.set_trans(Tween.TRANS_BACK)
+ tween.set_ease(Tween.EASE_OUT)
+ tween.tween_property(part,"position",target_position,0.34)
+ tween.parallel().tween_property(part,"rotation",Vector3(0.0,TAU,0.0),0.34)
+ tween.tween_callback(func():
+  if is_instance_valid(part):
+   part.rotation = Vector3.ZERO
+ )
 
 func _save_workshop_placement(item: Dictionary, world_position: Vector3, rotation_y: float = 0.0, placed_node: StaticBody3D = null) -> void:
  var layout: Array = SaveManager.data.get("workshop_layout",[])
