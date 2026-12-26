@@ -20,7 +20,7 @@ func _initialize() -> void:
  if not _check(score.estimated_fps_1440p > 0 and score.estimated_fps_4k > 0,"Expected resolution FPS estimates"):
    quit(1)
    return
- if not _check(score.estimated_power_watts > 0 and score.estimated_gpu_temp > 0,"Expected power and thermal estimates"):
+ if not _check(score.estimated_power_watts == compatibility.estimate_power(build) and score.estimated_gpu_temp > 0,"Benchmark power estimate must match PSU sizing and include thermal estimates"):
    quit(1)
    return
  build.motherboard = catalog.get_item("mb_b650")
