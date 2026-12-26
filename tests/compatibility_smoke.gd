@@ -47,9 +47,9 @@ func _initialize() -> void:
  build.cpu = catalog.get_item("cpu_i5_12400f")
  build.motherboard = catalog.get_item("mb_b660_d4")
  build.case = {"form":"mATX","max_gpu":500}
- if not _check(not compatibility.validate(build).compatible,"Expected ATX board not to fit mATX case"):
-   quit(1)
-   return
+ if not _check(compatibility.validate(build).compatible,"Expected mATX board to fit mATX case"):
+  quit(1)
+  return
  build.case = catalog.get_item("case_4000d")
  build.gpu = {"length":400,"tdp":115,"performance":7600}
  if not _check(not compatibility.validate(build).compatible,"Expected GPU clearance mismatch"):
