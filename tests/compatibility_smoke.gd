@@ -415,5 +415,23 @@ func _initialize() -> void:
   quit(1)
   return
  visual_parent.free()
+ visual_parent = Node3D.new()
+ workshop_guard._add_component_details(visual_parent,"cpu")
+ if not _check(visual_parent.get_child_count() >= 12,"CPU visual should include visible contact pads"):
+  quit(1)
+  return
+ visual_parent.free()
+ visual_parent = Node3D.new()
+ workshop_guard._add_component_details(visual_parent,"ram")
+ if not _check(visual_parent.get_child_count() >= 6,"RAM visual should include RGB heat spreader and memory chips"):
+  quit(1)
+  return
+ visual_parent.free()
+ visual_parent = Node3D.new()
+ workshop_guard._add_component_details(visual_parent,"psu")
+ if not _check(visual_parent.get_child_count() >= 10,"PSU visual should include fan vent details"):
+  quit(1)
+  return
+ visual_parent.free()
  print("PC Build Simulator smoke tests passed")
  quit()
