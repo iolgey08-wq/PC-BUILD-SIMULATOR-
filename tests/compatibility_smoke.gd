@@ -403,6 +403,16 @@ func _initialize() -> void:
  if not _check(is_equal_approx(float(storage_condition.health.storage),72.0) and is_equal_approx(float(storage_condition.health.cpu),100.0),"Storage repair jobs should damage only the storage drive"):
   quit(1)
   return
+ # Rebuilding the chassis shell must not delete installed component nodes.
+ workshop_guard.case_root = Node3D.new()
+ var installed_fixture := StaticBody3D.new()
+ installed_fixture.name = "installed_fixture"
+ workshop_guard.case_root.add_child(installed_fixture)
+ workshop_guard._build_case_visual()
+ if not _check(workshop_guard.case_root.has_node("installed_fixture") and workshop_guard.case_root.has_node("CaseShell"),"Replacing the case shell must preserve installed components"):
+  quit(1)
+  return
+ workshop_guard.case_root.free()
  var visual_parent := Node3D.new()
  workshop_guard._add_component_details(visual_parent,"gpu")
  if not _check(visual_parent.get_child_count() >= 20,"GPU visual should include a triple-fan cooler with detailed blades"):
