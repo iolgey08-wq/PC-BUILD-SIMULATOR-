@@ -15,7 +15,7 @@ func run_benchmark(build: Dictionary) -> Dictionary:
  var fps := int(gaming / 75.0)
  var cpu_watts := int(cpu.get("tdp",0))
  var gpu_watts := int(gpu.get("tdp",0))
- var estimated_power := cpu_watts + gpu_watts + 100
+ var estimated_power := cpu_watts + gpu_watts + 250
  var fan_count := _fan_count(build.get("fan",{}))
  var airflow_bonus := min(8,fan_count * 2)
  var cooler: Dictionary = build.get("cooler",{})
