@@ -162,6 +162,9 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
 
+func _component_dictionary(value: Variant) -> Dictionary:
+ return value if value is Dictionary else {}
+
 func _component_array_for_diagnostics(value: Variant) -> Array:
  if value is Array:
   return value
