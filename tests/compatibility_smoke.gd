@@ -881,7 +881,17 @@ func _initialize() -> void:
     first_case_rotor = shell_child
  var initial_case_rotation := first_case_rotor.rotation.x if first_case_rotor != null else 0.0
  workshop_guard._process(0.1)
- if not _check(workshop_guard.case_root.has_node("installed_fixture") and shell_count == 1 and animated_case_fans == 3 and first_case_rotor != null and not is_equal_approx(first_case_rotor.rotation.x,initial_case_rotation),"Case rebuild must preserve installed parts, avoid duplicate shells and animate all three intake fans"):
+ if not _check(workshop_guard.case_root.has_node("installed_fixture"),"Case rebuild must preserve installed component nodes"):
+  quit(1)
+  return
+ if not _check(shell_count == 1,"Case rebuild must not create duplicate chassis shells"):
+  quit(1)
+  return
+ if not _check(animated_case_fans == 3 and first_case_rotor != null,"Case shell must contain exactly three rotating intake fans"):
+  quit(1)
+  return
+ if not _check(not is_equal_approx(first_case_rotor.rotation.x,initial_case_rotation),"Case intake fan rotors must animate when the workshop processes a frame"):
+  print("CASE_FAN_DEBUG initial=",initial_case_rotation," current=",first_case_rotor.rotation.x," rotor_count=",workshop_guard.rotating_fans.size())
   quit(1)
   return
  workshop_guard.case_root.free()
