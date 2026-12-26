@@ -8,7 +8,7 @@ const ORDER_TEMPLATES := [
  {"title":"Мощный игровой компьютер","budget":1900,"minimum_score":9000,"required":["cpu","gpu","motherboard","ram","storage","psu","case"]}
 ]
 func new_build() -> void:
- current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":{},"psu":{},"case":{},"cooler":{},"fan":[]}
+ current_build = {"cpu":{},"motherboard":{},"gpu":{},"ram":[],"storage":[],"psu":{},"case":{},"cooler":{},"fan":[]}
 func generate_order() -> Dictionary:
  active_order = ORDER_TEMPLATES.pick_random().duplicate(true)
  active_order.client = ["Алексей","Мария","Дмитрий","Ирина","Максим"].pick_random()
@@ -23,10 +23,23 @@ func build_cost() -> int:
  return total
 func build_performance() -> int:
  var score := 0
- for key in ["cpu","gpu","storage"]:
+ for key in ["cpu","gpu"]:
   var component = current_build.get(key,{})
   if component is Dictionary:
    score += int(component.get("performance",0))
+ var storage_value = current_build.get("storage",[])
+ if storage_value is Dictionary:
+  score += int(storage_value.get("performance",0))
+ elif storage_value is Array:
+  var storage_scores: Array[int] = []
+  for storage_item in storage_value:
+   if storage_item is Dictionary:
+    storage_scores.append(int(storage_item.get("performance",0)))
+  storage_scores.sort()
+  if not storage_scores.is_empty():
+   score += storage_scores[storage_scores.size() - 1]
+   for index in range(storage_scores.size() - 1):
+    score += int(float(storage_scores[index]) * 0.25)
  var ram_value = current_build.get("ram",[])
  if ram_value is Dictionary:
   score += int(ram_value.get("performance",0))
