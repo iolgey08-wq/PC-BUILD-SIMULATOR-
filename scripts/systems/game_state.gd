@@ -21,18 +21,26 @@ const MAINTENANCE_PROFILES := {
  "standard":{"label":"СРЕДНЯЯ","reward_multiplier":1.25,"dust":58.0,"paste":0.25,"cpu":58.0,"gpu":64.0,"storage":72.0},
  "severe":{"label":"СЛОЖНАЯ","reward_multiplier":1.6,"dust":86.0,"paste":0.08,"cpu":35.0,"gpu":42.0,"storage":50.0}
 }
+func maintenance_profile_options(level: int) -> Array[String]:
+ var available_profiles: Array[String] = ["light","standard"]
+ if level >= 4:
+  available_profiles.append("severe")
+ return available_profiles
+
+func maintenance_order_reward(base_reward: int, severity: String) -> int:
+ var profile: Dictionary = MAINTENANCE_PROFILES.get(severity,MAINTENANCE_PROFILES["standard"])
+ return int(round(float(base_reward) * float(profile.reward_multiplier)))
+
 func generate_order() -> Dictionary:
  if randf() < 0.35:
   active_order = MAINTENANCE_ORDERS.pick_random().duplicate(true)
   active_order.type = "maintenance"
-  var available_profiles: Array[String] = ["light","standard"]
-  if int(SaveManager.data.get("level",1)) >= 4:
-   available_profiles.append("severe")
+  var available_profiles := maintenance_profile_options(int(SaveManager.data.get("level",1)))
   var severity: String = available_profiles.pick_random()
   var profile: Dictionary = MAINTENANCE_PROFILES[severity]
   active_order.severity = severity
   active_order.severity_label = str(profile.label)
-  active_order.reward = int(round(float(active_order.reward) * float(profile.reward_multiplier)))
+  active_order.reward = maintenance_order_reward(int(active_order.reward),severity)
  else:
   active_order = ORDER_TEMPLATES.pick_random().duplicate(true)
   active_order.type = "build"
