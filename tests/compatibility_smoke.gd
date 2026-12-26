@@ -351,9 +351,9 @@ func _initialize() -> void:
  expanded_board.m2_slots = 5
  expanded_board.sata_ports = 6
  var expanded_storage: Array[Dictionary] = []
- for drive_index in range(5):
+ for nvme_test_index in range(5):
   expanded_storage.append(catalog.get_item("ssd_1tb"))
- for drive_index in range(6):
+ for sata_test_index in range(6):
   expanded_storage.append(catalog.get_item("hdd_4tb"))
  var expanded_build: Dictionary = build.duplicate(true)
  expanded_build.motherboard = expanded_board
@@ -767,14 +767,14 @@ func _initialize() -> void:
  workshop_guard.held = null
  var original_build_for_storage_positions: Dictionary = GameState.current_build.duplicate(true)
  var position_test_storage: Array[Dictionary] = []
- for drive_index in range(5):
+ for nvme_position_index in range(5):
   position_test_storage.append(catalog.get_item("ssd_1tb"))
- for drive_index in range(6):
+ for sata_position_index in range(6):
   position_test_storage.append(catalog.get_item("hdd_4tb"))
  GameState.current_build = {"storage":position_test_storage}
  var unique_storage_positions: Array[Vector3] = []
- for drive_index in range(position_test_storage.size()):
-  var drive_position: Vector3 = workshop_guard._multi_slot_position("storage",drive_index,position_test_storage[drive_index])
+ for position_index in range(position_test_storage.size()):
+  var drive_position: Vector3 = workshop_guard._multi_slot_position("storage",position_index,position_test_storage[position_index])
   if not _check(not unique_storage_positions.has(drive_position),"Every installed M.2 and SATA drive must have its own visible mounting position"):
    quit(1)
    return
