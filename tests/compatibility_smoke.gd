@@ -179,5 +179,14 @@ func _initialize() -> void:
  if not _check(game_state.build_performance() >= 1800,"Build performance should include both RAM modules"):
   quit(1)
   return
+ game_state.current_build.storage = catalog.get_item("ssd_1tb")
+ var one_drive_build_score := game_state.build_performance()
+ game_state.current_build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb")]
+ if not _check(game_state.build_performance() > one_drive_build_score,"Build performance should include additional storage drives"):
+  quit(1)
+  return
+ if not _check(game_state.build_cost() >= single_ram_cost * 2 + int(catalog.get_item("ssd_1tb").price) + int(catalog.get_item("ssd_2tb").price),"Build cost should include all storage drives"):
+  quit(1)
+  return
  print("PC Build Simulator smoke tests passed")
  quit()
