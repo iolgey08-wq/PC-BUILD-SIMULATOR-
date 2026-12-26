@@ -69,6 +69,25 @@ func _initialize() -> void:
    if not _check(hardware_item.has(metadata_key),"Catalogue item %s is missing required %s metadata" % [str(hardware_item.get("id","unknown")),metadata_key]):
     quit(1)
     return
+ var ryzen_search: Array = catalog.search_items("ryzen","cpu")
+ if not _check(not ryzen_search.is_empty() and ryzen_search.all(func(item: Dictionary) -> bool: return str(item.get("category","")) == "cpu" and str(item.get("name","")).to_lower().contains("ryzen")),"Catalogue search should find AMD Ryzen products only inside the selected category"):
+  quit(1)
+  return
+ var samsung_search: Array = catalog.search_items("990","storage")
+ if not _check(samsung_search.size() >= 4 and samsung_search.all(func(item: Dictionary) -> bool: return str(item.get("brand","")) == "Samsung"),"Catalogue search should match model names and brand data"):
+  quit(1)
+  return
+ var storage_price_sorted: Array = catalog.search_items("","storage","price_asc")
+ if not _check(storage_price_sorted.size() == 27 and int(storage_price_sorted.front().price) <= int(storage_price_sorted.back().price),"Catalogue price sorting should order all storage products from cheapest to most expensive"):
+  quit(1)
+  return
+ var storage_performance_sorted: Array = catalog.search_items("","storage","performance_desc")
+ if not _check(int(storage_performance_sorted.front().performance) >= int(storage_performance_sorted.back().performance),"Catalogue performance sorting should put the fastest rated storage product first"):
+  quit(1)
+  return
+ if not _check(catalog.item_summary(catalog.get_item("ssd_1tb")).contains("1000 GB") and catalog.item_summary(catalog.get_item("mb_b650e_tuf")).contains("M.2 3"),"Catalogue product summaries should expose key hardware specifications for shop tooltips"):
+  quit(1)
+  return
  var storage_catalog_count := 0
  for catalogue_item in catalog.all_items():
   if str(catalogue_item.get("category","")) == "storage":

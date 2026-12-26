@@ -278,6 +278,75 @@ func by_category(category: String) -> Array:
  for item in ITEMS:
   if item.category == category: result.append(item.duplicate(true))
  return result
+
+func search_items(query: String = "", category: String = "all", sort_mode: String = "default") -> Array:
+ var result: Array = []
+ var normalized_query := query.strip_edges().to_lower()
+ for item in ITEMS:
+  if category != "all" and str(item.get("category","")) != category:
+   continue
+  if not normalized_query.is_empty():
+   var searchable := "%s %s %s" % [str(item.get("name","")),str(item.get("brand","")),str(item.get("id",""))]
+   if not searchable.to_lower().contains(normalized_query):
+    continue
+  result.append(item.duplicate(true))
+ match sort_mode:
+  "price_asc":
+   result.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+    var a_price := int(a.get("price",0))
+    var b_price := int(b.get("price",0))
+    if a_price == b_price:
+     return str(a.get("name","")) < str(b.get("name",""))
+    return a_price < b_price
+   )
+  "price_desc":
+   result.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+    var a_price := int(a.get("price",0))
+    var b_price := int(b.get("price",0))
+    if a_price == b_price:
+     return str(a.get("name","")) < str(b.get("name",""))
+    return a_price > b_price
+   )
+  "performance_desc":
+   result.sort_custom(func(a: Dictionary,b: Dictionary) -> bool:
+    var a_score := int(a.get("performance",0))
+    var b_score := int(b.get("performance",0))
+    if a_score == b_score:
+     return str(a.get("name","")) < str(b.get("name",""))
+    return a_score > b_score
+   )
+ return result
+
+func item_summary(item: Dictionary) -> String:
+ var category := str(item.get("category",""))
+ match category:
+  "cpu":
+   return "%s • %d W • %d pts" % [str(item.get("socket","")),int(item.get("tdp",0)),int(item.get("performance",0))]
+  "motherboard":
+   return "%s • %s • M.2 %d • SATA %d" % [str(item.get("socket","")),str(item.get("ram","")),int(item.get("m2_slots",0)),int(item.get("sata_ports",0))]
+  "gpu":
+   return "%d mm • %d W • %d pts" % [int(item.get("length",0)),int(item.get("tdp",0)),int(item.get("performance",0))]
+  "ram":
+   return "%d GB • %d MHz" % [int(item.get("capacity_gb",0)),int(item.get("speed_mhz",0))]
+  "storage":
+   return "%d GB • %s • %d/%d MB/s" % [int(item.get("capacity_gb",0)),str(item.get("interface","")),int(item.get("read_mbps",0)),int(item.get("write_mbps",0))]
+  "psu":
+   return "%d W • %.0f%% efficiency" % [int(item.get("wattage",0)),float(item.get("efficiency",0.0)) * 100.0]
+  "case":
+   return "%s • GPU до %d mm" % [str(item.get("form","")),int(item.get("max_gpu",0))]
+  "cooler":
+   return "%s • до %d W TDP" % [str(item.get("cooler_type","")),int(item.get("max_tdp",0))]
+  "fan":
+   return "%.1f CFM" % float(item.get("airflow_cfm",0.0))
+  "monitor":
+   return "%s • %d Hz • %s" % [str(item.get("resolution","")),int(item.get("refresh_hz",0)),str(item.get("panel",""))]
+  "keyboard":
+   return "%s • %s" % [str(item.get("switch_type","")),str(item.get("layout",""))]
+  "mouse":
+   return "%d DPI • %d g" % [int(item.get("dpi",0)),int(item.get("weight_g",0))]
+  "furniture":
+   return "Мебель для мастерской"
+ return ""
 func get_item(item_id: String) -> Dictionary:
  for item in ITEMS:
   if item.id == item_id: return item.duplicate(true)

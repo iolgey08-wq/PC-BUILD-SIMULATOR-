@@ -8,6 +8,8 @@ var overlay: Control
 var fps_label: Label
 var fps_update_timer := 0.0
 var joystick_inner: ColorRect
+var shop_search_query := ""
+var shop_sort_mode := "default"
 
 func _ready() -> void:
  ui = CanvasLayer.new()
@@ -235,7 +237,32 @@ func show_overclock() -> void:
  button("НАЗАД",show_benchmark)
 
 func show_shop(category: String = "all") -> void:
- header("МАГАЗИН","Баланс: %s • Открыто: %d/%d • Уровень %d" % [("∞" if GameState.current_mode == "sandbox" else "€%d" % SaveManager.data.money),Catalog.all_items().size() if GameState.current_mode == "sandbox" else Catalog.unlocked_item_count(int(SaveManager.data.level)),Catalog.all_items().size(),int(SaveManager.data.level)])
+ var shop_items: Array = Catalog.search_items(shop_search_query,category,shop_sort_mode)
+ var sort_labels := {"default":"ПО КАТАЛОГУ","price_asc":"ЦЕНА ↑","price_desc":"ЦЕНА ↓","performance_desc":"ПРОИЗВОДИТЕЛЬНОСТЬ"}
+ header("МАГАЗИН","Найдено: %d • Баланс: %s • Открыто: %d/%d • Уровень %d" % [shop_items.size(),("∞" if GameState.current_mode == "sandbox" else "€%d" % SaveManager.data.money),Catalog.all_items().size() if GameState.current_mode == "sandbox" else Catalog.unlocked_item_count(int(SaveManager.data.level)),Catalog.all_items().size(),int(SaveManager.data.level)])
+ var search_row := HBoxContainer.new()
+ search_row.add_theme_constant_override("separation",4)
+ panel.add_child(search_row)
+ var search_input := LineEdit.new()
+ search_input.text = shop_search_query
+ search_input.placeholder_text = "Название, бренд или модель"
+ search_input.custom_minimum_size = Vector2(220,36)
+ search_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+ search_row.add_child(search_input)
+ var search_button := Button.new()
+ search_button.text = "НАЙТИ"
+ search_button.custom_minimum_size = Vector2(76,36)
+ search_button.pressed.connect(func():
+  shop_search_query = search_input.text.strip_edges()
+  show_shop(category)
+ )
+ search_row.add_child(search_button)
+ button("СОРТИРОВКА: " + str(sort_labels.get(shop_sort_mode,"ПО КАТАЛОГУ")),func(): cycle_shop_sort(category))
+ if not shop_search_query.is_empty():
+  button("СБРОСИТЬ ПОИСК",func():
+   shop_search_query = ""
+   show_shop(category)
+  )
  var filters := HFlowContainer.new()
  filters.add_theme_constant_override("h_separation",4)
  filters.add_theme_constant_override("v_separation",4)
@@ -248,21 +275,27 @@ func show_shop(category: String = "all") -> void:
   filter_button.pressed.connect(func(): show_shop(key))
   filters.add_child(filter_button)
  var scroll := ScrollContainer.new()
- scroll.custom_minimum_size = Vector2(320,285)
+ scroll.custom_minimum_size = Vector2(320,270)
  panel.add_child(scroll)
  var list := VBoxContainer.new()
  scroll.add_child(list)
- for item in Catalog.all_items():
-  if category != "all" and str(item.category) != category: continue
+ for item in shop_items:
   var b := Button.new()
   var required_level: int = Catalog.required_level(item)
   var locked: bool = GameState.current_mode != "sandbox" and int(SaveManager.data.get("level",1)) < required_level
   b.text = ("%s — 🔒 УРОВЕНЬ %d" % [item.name,required_level]) if locked else "%s — €%d" % [item.name,item.price]
+  b.tooltip_text = Catalog.item_summary(item)
   b.custom_minimum_size = Vector2(295,42)
   b.disabled = locked
   b.pressed.connect(func(): buy_item(item))
   list.add_child(b)
  button("НАЗАД",show_home)
+
+func cycle_shop_sort(category: String) -> void:
+ var modes := ["default","price_asc","price_desc","performance_desc"]
+ var current_index := modes.find(shop_sort_mode)
+ shop_sort_mode = modes[(current_index + 1) % modes.size()] if current_index >= 0 else "default"
+ show_shop(category)
 
 func buy_item(item: Dictionary) -> void:
  var required_level: int = Catalog.required_level(item)
