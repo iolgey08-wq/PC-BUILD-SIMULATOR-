@@ -28,6 +28,12 @@ func validate(build: Dictionary) -> Dictionary:
   var case_form := str(case_item.get("form","ATX"))
   if case_form == "mATX" and board_form == "ATX":
    errors.append("Материнская плата ATX не помещается в корпус mATX")
+ var cooler: Dictionary = build.get("cooler",{})
+ if not cpu.is_empty():
+  if cooler.is_empty() and int(cpu.get("tdp",0)) >= 125:
+   warnings.append("Для этого процессора рекомендуется мощное охлаждение")
+  elif not cooler.is_empty() and int(cooler.get("max_tdp",0)) > 0 and int(cpu.get("tdp",0)) > int(cooler.get("max_tdp",0)):
+   errors.append("Кулер не рассчитан на теплопакет процессора")
  var required_watts := int(cpu.get("tdp",65)) + int(gpu.get("tdp",0)) + 250
  if not psu.is_empty() and int(psu.get("wattage",0)) < required_watts:
   errors.append("Недостаточная мощность БП: нужно около %d Вт" % required_watts)
