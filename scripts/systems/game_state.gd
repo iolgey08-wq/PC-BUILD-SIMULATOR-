@@ -16,10 +16,23 @@ const MAINTENANCE_ORDERS := [
  {"title":"Ремонт видеокарты","task":"repair_gpu","description":"Видеокарта теряет производительность. Проведи ремонт до 100%.","reward":240},
  {"title":"Восстановление накопителя","task":"repair_storage","description":"Накопитель показывает признаки износа. Восстанови его ресурс.","reward":180}
 ]
+const MAINTENANCE_PROFILES := {
+ "light":{"label":"ЛЁГКАЯ","reward_multiplier":1.0,"dust":32.0,"paste":0.55,"cpu":78.0,"gpu":82.0,"storage":86.0},
+ "standard":{"label":"СРЕДНЯЯ","reward_multiplier":1.25,"dust":58.0,"paste":0.25,"cpu":58.0,"gpu":64.0,"storage":72.0},
+ "severe":{"label":"СЛОЖНАЯ","reward_multiplier":1.6,"dust":86.0,"paste":0.08,"cpu":35.0,"gpu":42.0,"storage":50.0}
+}
 func generate_order() -> Dictionary:
  if randf() < 0.35:
   active_order = MAINTENANCE_ORDERS.pick_random().duplicate(true)
   active_order.type = "maintenance"
+  var available_profiles: Array[String] = ["light","standard"]
+  if int(SaveManager.data.get("level",1)) >= 4:
+   available_profiles.append("severe")
+  var severity: String = available_profiles.pick_random()
+  var profile: Dictionary = MAINTENANCE_PROFILES[severity]
+  active_order.severity = severity
+  active_order.severity_label = str(profile.label)
+  active_order.reward = int(round(float(active_order.reward) * float(profile.reward_multiplier)))
  else:
   active_order = ORDER_TEMPLATES.pick_random().duplicate(true)
   active_order.type = "build"
@@ -30,13 +43,15 @@ func generate_order() -> Dictionary:
 func prepare_maintenance_build() -> void:
  var cpu: Dictionary = Catalog.get_item("cpu_i5_12400f")
  var gpu: Dictionary = Catalog.get_item("gpu_rtx4060")
+ var severity := str(active_order.get("severity","standard"))
+ var profile: Dictionary = MAINTENANCE_PROFILES.get(severity,MAINTENANCE_PROFILES["standard"])
  current_build = {
   "cpu":cpu,"motherboard":Catalog.get_item("mb_b660_d4"),"gpu":gpu,
   "ram":[Catalog.get_item("ram_16_ddr4"),Catalog.get_item("ram_16_ddr4")],
   "storage":[Catalog.get_item("ssd_1tb")],"psu":Catalog.get_item("psu_650"),
   "case":Catalog.get_item("case_4000d"),"cooler":Catalog.get_item("cooler_pa120"),
   "fan":[Catalog.get_item("fan_af120"),Catalog.get_item("fan_af120")],
-  "maintenance":{"dust":58.0,"paste_quality":0.25,"health":{"cpu":58.0,"gpu":64.0,"storage":72.0}}
+  "maintenance":{"dust":float(profile.dust),"paste_quality":float(profile.paste),"health":{"cpu":float(profile.cpu),"gpu":float(profile.gpu),"storage":float(profile.storage)}}
  }
 
 func maintenance_task_status(task: String, build: Dictionary) -> String:
