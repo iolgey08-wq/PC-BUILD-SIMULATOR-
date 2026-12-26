@@ -475,11 +475,11 @@ func submit_order(message: Label) -> void:
   SaveManager.add_money(maintenance_reward)
   SaveManager.add_experience(160)
   SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
-  var reputation_gain := GameState.order_reputation_reward(GameState.active_order)
-  SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + reputation_gain
+  var maintenance_reputation_gain := GameState.order_reputation_reward(GameState.active_order)
+  SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + build_reputation_gain
   GameState.active_order = {}
   SaveManager.save_game()
-  message.text = "ЗАКАЗ ВЫПОЛНЕН! +%d ★ РЕПУТАЦИИ • Награда €%d" % [reputation_gain,maintenance_reward]
+  message.text = "ЗАКАЗ ВЫПОЛНЕН! +%d ★ РЕПУТАЦИИ • Награда €%d" % [maintenance_reputation_gain,maintenance_reward]
   return
  if not GameState.build_complete_for_order():
   message.text = "В заказе не хватает обязательных компонентов"
@@ -499,7 +499,7 @@ func submit_order(message: Label) -> void:
  SaveManager.add_money(int(GameState.active_order.get("reward",0)))
  SaveManager.add_experience(250)
  SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
- var reputation_gain := GameState.order_reputation_reward(GameState.active_order)
+ var build_reputation_gain := GameState.order_reputation_reward(GameState.active_order)
  SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + reputation_gain
  var paid_reward := int(GameState.active_order.get("reward",0))
  GameState.active_order = {}
