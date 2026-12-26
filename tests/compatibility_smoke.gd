@@ -67,7 +67,7 @@ func _initialize() -> void:
  if not _check(compatibility.validate(build).compatible,"Expected two NVMe drives and one SATA drive to pass"):
   quit(1)
   return
- var limited_board := catalog.get_item("mb_b660_d4").duplicate(true)
+ var limited_board: Dictionary = catalog.get_item("mb_b660_d4").duplicate(true)
  limited_board.m2_slots = 1
  if not _check(not compatibility.storage_slot_errors(limited_board,build.storage).is_empty(),"Expected installation to reject a full M.2 slot layout"):
   quit(1)
@@ -77,7 +77,7 @@ func _initialize() -> void:
  if not _check(not compatibility.storage_slot_errors(limited_board,build.storage).is_empty(),"Expected installation to reject a missing SATA port"):
   quit(1)
   return
- var slot_summary := compatibility.storage_slot_summary(catalog.get_item("mb_b660_d4"),build.storage)
+ var slot_summary: String = compatibility.storage_slot_summary(catalog.get_item("mb_b660_d4"),build.storage)
  if not _check(slot_summary == "M.2 2/2 • SATA 1/4","Expected live M.2 and SATA slot summary"):
   quit(1)
   return
@@ -200,7 +200,7 @@ func _initialize() -> void:
   quit(1)
   return
  game_state.current_build.storage = catalog.get_item("ssd_1tb")
- var one_drive_build_score := game_state.build_performance()
+ var one_drive_build_score: int = game_state.build_performance()
  game_state.current_build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb")]
  if not _check(game_state.build_performance() > one_drive_build_score,"Build performance should include additional storage drives"):
   quit(1)
