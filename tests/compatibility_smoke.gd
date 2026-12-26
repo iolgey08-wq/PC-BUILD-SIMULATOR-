@@ -51,6 +51,23 @@ func _initialize() -> void:
  if not _check(compatibility.validate(build).compatible,"Expected single DDR4 module to remain compatible"):
   quit(1)
   return
+ build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("hdd_4tb")]
+ if not _check(compatibility.validate(build).compatible,"Expected multiple storage drives to pass"):
+  quit(1)
+  return
+ build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("hdd_4tb"),catalog.get_item("ssd_500gb"),catalog.get_item("ssd_2tb"),catalog.get_item("hdd_8tb_ironwolf")]
+ if not _check(not compatibility.validate(build).compatible,"Expected more than four storage drives to fail"):
+  quit(1)
+  return
+ build.storage = catalog.get_item("ssd_1tb")
+ var one_drive_score = benchmark.run_benchmark(build).productivity
+ build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb")]
+ if not _check(benchmark.run_benchmark(build).productivity > one_drive_score,"Additional storage should improve productivity score"):
+  quit(1)
+  return
+ build.storage = catalog.get_item("ssd_1tb")
+  quit(1)
+  return
  build.cpu = catalog.get_item("cpu_r5_5600")
  build.motherboard = catalog.get_item("mb_b550")
  build.ram = catalog.get_item("ram_16_ddr4")
