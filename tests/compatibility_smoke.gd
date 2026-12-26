@@ -117,7 +117,7 @@ func _initialize() -> void:
  if not _check(high_load_compatibility.compatible and float(high_load_compatibility.psu_load_percent) > 85.0 and not high_load_compatibility.warnings.is_empty(),"A PSU near its rated capacity should trigger a power-headroom warning"):
   quit(1)
   return
- if not _check(float(high_load_benchmark.psu_load_percent) > 85.0 and high_load_benchmark.psu_headroom_watts == 130 and _has_fault(high_load_benchmark,"БП загружен"),"Benchmark diagnostics should expose PSU load, headroom and high-load fault"):
+ if not _check(float(high_load_benchmark.psu_load_percent) > 85.0 and high_load_benchmark.psu_headroom_watts == 130 and _has_fault(high_load_benchmark,"блок питания загружен"),"Benchmark diagnostics should expose PSU load, headroom and high-load fault"):
   quit(1)
   return
  build.motherboard = catalog.get_item("mb_b650")
