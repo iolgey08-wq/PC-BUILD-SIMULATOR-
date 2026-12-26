@@ -81,6 +81,61 @@ func order_reputation_reward(order: Dictionary) -> int:
   "severe": return 8
  return 5
 
+func customer_review_for_order(order: Dictionary, build: Dictionary, benchmark_result: Dictionary, compatibility_result: Dictionary) -> Dictionary:
+ var score: float = 4.0
+ if not bool(compatibility_result.get("compatible",false)):
+  score = 1.0
+ elif str(order.get("type","build")) == "maintenance":
+  score = 4.5
+  var hottest: float = maxf(float(benchmark_result.get("estimated_cpu_temp",35.0)),float(benchmark_result.get("estimated_gpu_temp",35.0)))
+  if hottest > 90.0:
+   score -= 1.2
+  elif hottest > 80.0:
+   score -= 0.6
+  if int(benchmark_result.get("thermal_throttle_percent",0)) > 0:
+   score -= minf(1.0,float(benchmark_result.get("thermal_throttle_percent",0)) / 25.0)
+  if not benchmark_result.get("damaged_components",[]).is_empty():
+   score -= 0.5
+ else:
+  var target_score: int = maxi(1,int(order.get("minimum_score",1)))
+  var achieved_score: float = float(benchmark_result.get("overall",0))
+  var ratio: float = achieved_score / float(target_score)
+  score = 3.0 + clampf((ratio - 1.0) * 2.0,0.0,1.7)
+  var hottest: float = maxf(float(benchmark_result.get("estimated_cpu_temp",35.0)),float(benchmark_result.get("estimated_gpu_temp",35.0)))
+  if hottest > 90.0:
+   score -= 1.0
+  elif hottest > 80.0:
+   score -= 0.5
+  var warnings: Array = compatibility_result.get("warnings",[])
+  score -= minf(0.8,float(warnings.size()) * 0.2)
+  var budget: int = int(order.get("budget",0))
+  if budget > 0 and build_cost_for_review(build) <= int(float(budget) * 0.8):
+   score += 0.3
+ var stars: int = clampi(roundi(score),1,5)
+ var review_text := ""
+ match stars:
+  5: review_text = "Клиент в восторге: работа выполнена отлично и компьютер готов к нагрузкам."
+  4: review_text = "Клиент доволен: компьютер работает хорошо, мастерская заслужила доверие."
+  3: review_text = "Клиент принял работу: задача решена, но есть пространство для улучшений."
+  2: review_text = "Клиент заметил недостатки: стоит внимательнее проверять охлаждение и комплектующие."
+  _: review_text = "Клиент разочарован: качество результата оказалось ниже ожиданий."
+ return {"rating":stars,"review":review_text,"bonus":order_quality_bonus(int(order.get("reward",0)),stars)}
+
+func build_cost_for_review(build: Dictionary) -> int:
+ var total := 0
+ for value in build.values():
+  if value is Dictionary:
+   total += int(value.get("price",0))
+  elif value is Array:
+   for item in value:
+    if item is Dictionary:
+     total += int(item.get("price",0))
+ return total
+
+func order_quality_bonus(base_reward: int, stars: int) -> int:
+ var bonus_percent: int = clampi(stars - 3,0,2) * 5
+ return int(round(float(base_reward) * float(bonus_percent) / 100.0))
+
 func maintenance_customer_symptom(task: String, severity: String) -> String:
  var tone := "" if severity == "light" else "" if severity == "standard" else "Ситуация срочная: "
  match task:

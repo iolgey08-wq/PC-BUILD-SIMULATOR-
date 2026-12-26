@@ -83,7 +83,11 @@ func show_career() -> void:
  SaveManager.save_game()
  header("КАРЬЕРА","Развивай мастерскую и выполняй заказы.")
  var info := Label.new()
- info.text = "Уровень: %d\nОпыт: %d\nЗаказов выполнено: %d\nРепутация мастерской: %d ★\nБаланс: €%d" % [SaveManager.data.level,SaveManager.data.experience,SaveManager.data.completed_orders,int(SaveManager.data.get("reputation",0)),SaveManager.data.money]
+ var review_count: int = int(SaveManager.data.get("customer_rating_count",0))
+ var average_rating: String = "%.1f / 5" % (float(SaveManager.data.get("customer_rating_total",0)) / float(review_count)) if review_count > 0 else "Пока нет"
+ info.text = "Уровень: %d\nОпыт: %d\nЗаказов выполнено: %d\nРепутация мастерской: %d ★\nОценка клиентов: %s (%d отзывов)\nПятизвёздочных заказов: %d\nБаланс: €%d" % [SaveManager.data.level,SaveManager.data.experience,SaveManager.data.completed_orders,int(SaveManager.data.get("reputation",0)),average_rating,review_count,int(SaveManager.data.get("five_star_orders",0)),SaveManager.data.money]
+ if review_count > 0:
+  info.text += "\nПоследний отзыв (%d/5): %s" % [int(SaveManager.data.get("last_customer_rating",0)),str(SaveManager.data.get("last_customer_review",""))]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  panel.add_child(info)
  button("РАБОЧИЙ ДЕНЬ / ЗАКАЗЫ",show_orders)
@@ -471,15 +475,21 @@ func submit_order(message: Label) -> void:
   if not GameState.maintenance_task_complete(task,GameState.current_build):
    message.text = "Заказ не выполнен. Требование: " + str(GameState.active_order.get("description",""))
    return
-  var maintenance_reward := int(GameState.active_order.get("reward",0))
+  var maintenance_base_reward := int(GameState.active_order.get("reward",0))
+  var maintenance_benchmark: Dictionary = Benchmark.run_benchmark(GameState.current_build)
+  var maintenance_compatibility: Dictionary = Compatibility.validate(GameState.current_build)
+  var maintenance_review: Dictionary = GameState.customer_review_for_order(GameState.active_order,GameState.current_build,maintenance_benchmark,maintenance_compatibility)
+  var maintenance_bonus: int = int(maintenance_review.get("bonus",0))
+  var maintenance_reward: int = maintenance_base_reward + maintenance_bonus
   SaveManager.add_money(maintenance_reward)
-  SaveManager.add_experience(160)
+  SaveManager.add_experience(160 + int(maintenance_review.rating) * 10)
   SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
   var maintenance_reputation_gain := GameState.order_reputation_reward(GameState.active_order)
   SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + maintenance_reputation_gain
+  SaveManager.record_customer_review(maintenance_review)
   GameState.active_order = {}
   SaveManager.save_game()
-  message.text = "ЗАКАЗ ВЫПОЛНЕН! +%d ★ РЕПУТАЦИИ • Награда €%d" % [maintenance_reputation_gain,maintenance_reward]
+  message.text = "ЗАКАЗ ВЫПОЛНЕН! %d/5 ★ • +%d ★ РЕПУТАЦИИ • Бонус €%d • Награда €%d\n%s" % [int(maintenance_review.rating),maintenance_reputation_gain,maintenance_bonus,maintenance_reward,str(maintenance_review.review)]
   return
  if not GameState.build_complete_for_order():
   message.text = "В заказе не хватает обязательных компонентов"
@@ -496,15 +506,19 @@ func submit_order(message: Label) -> void:
  if int(result.overall) < int(GameState.active_order.get("minimum_score",0)):
   message.text = "Мало производительности: %d / %d" % [result.overall,GameState.active_order.minimum_score]
   return
- SaveManager.add_money(int(GameState.active_order.get("reward",0)))
- SaveManager.add_experience(250)
+ var build_base_reward := int(GameState.active_order.get("reward",0))
+ var build_review: Dictionary = GameState.customer_review_for_order(GameState.active_order,GameState.current_build,result,compatibility)
+ var build_bonus: int = int(build_review.get("bonus",0))
+ var paid_reward: int = build_base_reward + build_bonus
+ SaveManager.add_money(paid_reward)
+ SaveManager.add_experience(250 + int(build_review.rating) * 10)
  SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
  var build_reputation_gain := GameState.order_reputation_reward(GameState.active_order)
  SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + build_reputation_gain
- var paid_reward := int(GameState.active_order.get("reward",0))
+ SaveManager.record_customer_review(build_review)
  GameState.active_order = {}
  SaveManager.save_game()
- message.text = "ЗАКАЗ ВЫПОЛНЕН! +%d ★ РЕПУТАЦИИ • Награда €%d" % [build_reputation_gain,paid_reward]
+ message.text = "ЗАКАЗ ВЫПОЛНЕН! %d/5 ★ • +%d ★ РЕПУТАЦИИ • Бонус €%d • Награда €%d\n%s" % [int(build_review.rating),build_reputation_gain,build_bonus,paid_reward,str(build_review.review)]
 
 func save_current_build() -> void:
  SaveManager.data.builds.append(GameState.current_build.duplicate(true))

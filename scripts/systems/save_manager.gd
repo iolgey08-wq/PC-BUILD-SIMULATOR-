@@ -8,7 +8,7 @@ func _ready() -> void:
  load_game()
 
 func defaults() -> Dictionary:
- return {"money":2500,"level":1,"experience":0,"inventory":[],"workshop_layout":[],"unlocked_workshop":1,"completed_orders":0,"reputation":0,"builds":[],"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false,"tutorial_completed":false}
+ return {"money":2500,"level":1,"experience":0,"inventory":[],"workshop_layout":[],"unlocked_workshop":1,"completed_orders":0,"reputation":0,"customer_rating_total":0,"customer_rating_count":0,"last_customer_rating":0,"last_customer_review":"","five_star_orders":0,"builds":[]},"settings":{"quality":"medium","sensitivity":1.0,"show_fps":false,"rgb_hue":0.52},"career_started":false,"tutorial_completed":false}
 
 func _read_save(path: String) -> Variant:
  if not FileAccess.file_exists(path):
@@ -81,6 +81,16 @@ func save_game() -> void:
    DirAccess.rename_absolute(backup_absolute,save_absolute)
   push_error("Не удалось заменить файл сохранения: " + str(replace_error))
   return
+
+func record_customer_review(review: Dictionary) -> void:
+ var rating: int = clampi(int(review.get("rating",3)),1,5)
+ data.customer_rating_total = int(data.get("customer_rating_total",0)) + rating
+ data.customer_rating_count = int(data.get("customer_rating_count",0)) + 1
+ data.last_customer_rating = rating
+ data.last_customer_review = str(review.get("review",""))
+ if rating == 5:
+  data.five_star_orders = int(data.get("five_star_orders",0)) + 1
+ save_game()
 
 func add_money(amount: int) -> void:
  data.money = int(data.get("money",0)) + amount

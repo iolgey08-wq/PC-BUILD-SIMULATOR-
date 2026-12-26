@@ -389,6 +389,23 @@ func _initialize() -> void:
  if not _check(game_state.order_reputation_reward({"type":"build"}) == 5,"Standard build contracts should grant a consistent reputation reward"):
   quit(1)
   return
+ if not _check(game_state.order_quality_bonus(100,3) == 0 and game_state.order_quality_bonus(100,4) == 5 and game_state.order_quality_bonus(100,5) == 10,"Customer satisfaction should add a 5% or 10% bonus for four- and five-star work"):
+  quit(1)
+  return
+ var review_order := {"type":"build","minimum_score":5000,"budget":1500,"reward":300}
+ var review_build := {"cpu":{"price":300},"gpu":{"price":500}}
+ var excellent_review: Dictionary = game_state.customer_review_for_order(review_order,review_build,{"overall":10000,"estimated_cpu_temp":55,"estimated_gpu_temp":60},{"compatible":true,"warnings":[]})
+ if not _check(int(excellent_review.rating) == 5 and int(excellent_review.bonus) == 30 and str(excellent_review.review).contains("восторге"),"Excellent builds should earn five-star reviews and a ten-percent reward bonus"):
+  quit(1)
+  return
+ var poor_review: Dictionary = game_state.customer_review_for_order(review_order,review_build,{"overall":5000,"estimated_cpu_temp":96,"estimated_gpu_temp":95},{"compatible":true,"warnings":["airflow","cooler"]})
+ if not _check(int(poor_review.rating) <= 3 and int(poor_review.bonus) == 0,"Hot builds with warnings should not receive a premium customer bonus"):
+  quit(1)
+  return
+ var service_review: Dictionary = game_state.customer_review_for_order({"type":"maintenance","reward":200},{"cpu":{}},{"estimated_cpu_temp":60,"estimated_gpu_temp":62,"thermal_throttle_percent":0,"damaged_components":[]},{"compatible":true,"warnings":[]})
+ if not _check(int(service_review.rating) >= 4,"A correctly serviced customer PC should receive a positive review"):
+  quit(1)
+  return
  var symptom_tasks := {"clean_dust":"шуметь","replace_paste":"нагревается","repair_cpu":"зависает","repair_gpu":"артефакты","repair_storage":"загрузка"}
  for symptom_task in symptom_tasks:
   var symptom_text: String = game_state.maintenance_customer_symptom(symptom_task,"standard")
