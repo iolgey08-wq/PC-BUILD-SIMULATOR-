@@ -735,6 +735,7 @@ func submit_order(message: Label) -> void:
   var maintenance_achievements: Array[Dictionary] = SaveManager.record_customer_review(maintenance_review,true)
   GameState.active_order = {}
   SaveManager.save_game()
+  _save_active_workshop()
   message.text = "ЗАКАЗ ВЫПОЛНЕН! %d/5 ★ • +%d ★ РЕПУТАЦИИ • Бонус €%d • Награда €%d\n%s" % [int(maintenance_review.rating),maintenance_reputation_gain,maintenance_bonus,maintenance_reward,str(maintenance_review.review)]
   for achievement in maintenance_achievements:
    message.text += "\n🏆 ДОСТИЖЕНИЕ: %s • +€%d" % [str(achievement.get("title","")),int(achievement.get("reward",0))]
