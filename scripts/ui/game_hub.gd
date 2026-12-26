@@ -378,7 +378,8 @@ func _show_repair_menu(message: Label) -> void:
  else:
   for option in options:
    var category := str(option.get("category",""))
-   var condition := int(round(float(option.get("health",100.0))))
+   var condition_value := float(option.get("health",100.0))
+   var condition := int(round(condition_value))
    var cost := int(option.get("cost",0))
    var row := HBoxContainer.new()
    content.add_child(row)
@@ -387,9 +388,9 @@ func _show_repair_menu(message: Label) -> void:
    status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
    row.add_child(status)
    var repair := Button.new()
-   repair.text = "РЕМОНТ €%d" % cost if condition < 100 else "ИСПРАВЕН"
-   repair.disabled = condition >= 100
-   repair.pressed.connect(func(): _repair_selected_component(category,popup,message))
+   repair.text = "РЕМОНТ €%d" % cost if condition_value < 99.99 else "ИСПРАВЕН"
+   repair.disabled = condition_value >= 99.99
+   repair.pressed.connect(_repair_selected_component.bind(category,popup,message))
    row.add_child(repair)
  var close := Button.new()
  close.text = "ЗАКРЫТЬ"
