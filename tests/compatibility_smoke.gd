@@ -70,19 +70,29 @@ func _initialize() -> void:
     quit(1)
     return
  var ryzen_search: Array = catalog.search_items("ryzen","cpu")
- if not _check(not ryzen_search.is_empty() and ryzen_search.all(func(item: Dictionary) -> bool: return str(item.get("category","")) == "cpu" and str(item.get("name","")).to_lower().contains("ryzen")),"Catalogue search should find AMD Ryzen products only inside the selected category"):
+ var ryzen_search_valid := not ryzen_search.is_empty()
+ for searched_item in ryzen_search:
+  if str(searched_item.get("category","")) != "cpu" or not str(searched_item.get("name","")).to_lower().contains("ryzen"):
+   ryzen_search_valid = false
+   break
+ if not _check(ryzen_search_valid,"Catalogue search should find AMD Ryzen products only inside the selected category"):
   quit(1)
   return
  var samsung_search: Array = catalog.search_items("990","storage")
- if not _check(samsung_search.size() >= 4 and samsung_search.all(func(item: Dictionary) -> bool: return str(item.get("brand","")) == "Samsung"),"Catalogue search should match model names and brand data"):
+ var samsung_search_valid := samsung_search.size() >= 4
+ for searched_item in samsung_search:
+  if str(searched_item.get("brand","")) != "Samsung":
+   samsung_search_valid = false
+   break
+ if not _check(samsung_search_valid,"Catalogue search should match model names and brand data"):
   quit(1)
   return
  var storage_price_sorted: Array = catalog.search_items("","storage","price_asc")
- if not _check(storage_price_sorted.size() == 27 and int(storage_price_sorted.front().price) <= int(storage_price_sorted.back().price),"Catalogue price sorting should order all storage products from cheapest to most expensive"):
+ if not _check(storage_price_sorted.size() == 27 and int(storage_price_sorted[0].price) <= int(storage_price_sorted[storage_price_sorted.size() - 1].price),"Catalogue price sorting should order all storage products from cheapest to most expensive"):
   quit(1)
   return
  var storage_performance_sorted: Array = catalog.search_items("","storage","performance_desc")
- if not _check(int(storage_performance_sorted.front().performance) >= int(storage_performance_sorted.back().performance),"Catalogue performance sorting should put the fastest rated storage product first"):
+ if not _check(int(storage_performance_sorted[0].performance) >= int(storage_performance_sorted[storage_performance_sorted.size() - 1].performance),"Catalogue performance sorting should put the fastest rated storage product first"):
   quit(1)
   return
  if not _check(catalog.item_summary(catalog.get_item("ssd_1tb")).contains("1000 GB") and catalog.item_summary(catalog.get_item("mb_b650e_tuf")).contains("M.2 3"),"Catalogue product summaries should expose key hardware specifications for shop tooltips"):
