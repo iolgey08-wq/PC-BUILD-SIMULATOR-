@@ -86,8 +86,9 @@ func _build_player() -> void:
 func _spawn_parts() -> void:
  var ids: Array = ["mb_b660_d4","cpu_i5_12400f","gpu_rtx4060","ram_16_ddr4","ssd_1tb","psu_650","cooler_pa120"]
  for purchased_id in SaveManager.data.inventory:
-  if not ids.has(purchased_id):
-   ids.append(purchased_id)
+  var purchased_item: Dictionary = Catalog.get_item(str(purchased_id))
+  if not purchased_item.is_empty():
+   ids.append(str(purchased_id))
  if GameState.current_mode == "sandbox":
   for catalog_item in Catalog.all_items():
    if not ids.has(catalog_item.id):
@@ -113,7 +114,7 @@ func _spawn_parts() -> void:
  _refresh_cables()
 func _make_part(item: Dictionary) -> StaticBody3D:
  var body := StaticBody3D.new()
- body.name = str(item.get("id","part"))
+ body.name = str(item.get("id","part")) + "_" + str(body.get_instance_id())
  body.set_meta("item",item)
  add_child(body)
  var size := Vector3(0.42,0.12,0.35)
