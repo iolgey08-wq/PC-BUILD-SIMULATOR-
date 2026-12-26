@@ -684,13 +684,44 @@ func _add_component_details(parent: Node3D, category: String) -> void:
 
 
 func simulate_usage() -> void:
- var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0}).duplicate(true)
+ var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0,"health":{}}).duplicate(true)
  maintenance["dust"] = minf(100.0,float(maintenance.get("dust",0.0)) + 10.0)
  maintenance["paste_quality"] = maxf(0.0,float(maintenance.get("paste_quality",1.0)) - 0.1)
+ var health: Dictionary = maintenance.get("health",{}).duplicate(true)
+ for category in ["cpu","gpu"]:
+  if not GameState.current_build.get(category,{}).is_empty():
+   health[category] = maxf(0.0,float(health.get(category,100.0)) - 3.0)
+ if not _component_array(GameState.current_build.get("storage",[])).is_empty():
+  health["storage"] = maxf(0.0,float(health.get("storage",100.0)) - 1.5)
+ maintenance["health"] = health
  GameState.current_build["maintenance"] = maintenance
  var thermal := Benchmark.run_benchmark(GameState.current_build)
  build_changed.emit()
- toast.emit("Длительная эксплуатация смоделирована • CPU %d°C / GPU %d°C • пыль %d%%" % [thermal.estimated_cpu_temp,thermal.estimated_gpu_temp,int(maintenance.dust)])
+ toast.emit("Износ смоделирован • CPU %d°C / GPU %d°C • состояние CPU/GPU: %d%%/%d%%" % [thermal.estimated_cpu_temp,thermal.estimated_gpu_temp,int(thermal.cpu_health),int(thermal.gpu_health)])
+
+func repair_components() -> void:
+ var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0,"health":{}}).duplicate(true)
+ var health: Dictionary = maintenance.get("health",{}).duplicate(true)
+ var needs_repair := false
+ var repair_cost := 0
+ for category in ["cpu","gpu","storage"]:
+  var installed = GameState.current_build.get(category,{})
+  var has_component := not installed.is_empty()
+  if has_component and float(health.get(category,100.0)) < 100.0:
+   needs_repair = true
+   repair_cost += int(ceil((100.0 - float(health.get(category,100.0))) * 0.8))
+ if not needs_repair:
+  toast.emit("Неисправностей комплектующих не обнаружено")
+  return
+ if GameState.current_mode != "sandbox" and not SaveManager.spend_money(repair_cost):
+  toast.emit("Недостаточно средств на ремонт: €%d" % repair_cost)
+  return
+ for category in ["cpu","gpu","storage"]:
+  health[category] = 100.0
+ maintenance["health"] = health
+ GameState.current_build["maintenance"] = maintenance
+ build_changed.emit()
+ toast.emit("Ремонт завершён • состояние комплектующих восстановлено • €%d" % repair_cost)
 
 func clean_dust() -> void:
  var maintenance: Dictionary = GameState.current_build.get("maintenance",{"dust":0.0,"paste_quality":1.0}).duplicate(true)
