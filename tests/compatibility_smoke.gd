@@ -765,13 +765,14 @@ func _initialize() -> void:
   return
  rotatable_fixture.free()
  workshop_guard.held = null
- var original_build_for_storage_positions: Dictionary = GameState.current_build.duplicate(true)
+ var game_state_autoload: Node = root.get_node("GameState")
+ var original_build_for_storage_positions: Dictionary = game_state_autoload.get("current_build").duplicate(true)
  var position_test_storage: Array[Dictionary] = []
  for nvme_position_index in range(5):
   position_test_storage.append(catalog.get_item("ssd_1tb"))
  for sata_position_index in range(6):
   position_test_storage.append(catalog.get_item("hdd_4tb"))
- GameState.current_build = {"storage":position_test_storage}
+ game_state_autoload.set("current_build",{"storage":position_test_storage})
  var unique_storage_positions: Array[Vector3] = []
  for position_index in range(position_test_storage.size()):
   var drive_position: Vector3 = workshop_guard._multi_slot_position("storage",position_index,position_test_storage[position_index])
@@ -779,7 +780,7 @@ func _initialize() -> void:
    quit(1)
    return
   unique_storage_positions.append(drive_position)
- GameState.current_build = original_build_for_storage_positions
+ game_state_autoload.set("current_build",original_build_for_storage_positions)
  var visual_parent := Node3D.new()
  workshop_guard._add_component_details(visual_parent,"gpu")
  if not _check(visual_parent.get_child_count() >= 20,"GPU visual should include a triple-fan cooler with detailed blades"):
