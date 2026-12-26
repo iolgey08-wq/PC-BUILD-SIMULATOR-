@@ -71,8 +71,20 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   fault_details.append("Охлаждение: требуется очистка от пыли")
  if paste_quality <= 0.5 and not cpu.is_empty():
   fault_details.append("CPU: низкая эффективность термопасты")
+ if not cpu.is_empty() and cooler.is_empty():
+  fault_details.append("CPU cooling: кулер не установлен — установи совместимый кулер")
+ elif not cpu.is_empty() and cpu_watts > cooler_capacity:
+  fault_details.append("CPU cooling: кулер слабее TDP процессора — выбери модель с запасом по ваттам")
+ if fan_count == 0 and cpu_watts + gpu_watts >= 250:
+  fault_details.append("Airflow: корпусные вентиляторы не установлены — добавь вентиляторы на вдув и выдув")
+ elif fan_count < 2 and cpu_watts + gpu_watts >= 350:
+  fault_details.append("Airflow: мало корпусных вентиляторов — добавь второй вентилятор для баланса потока")
+ if estimated_cpu_temp >= 80.0:
+  fault_details.append("CPU temperature: высокая температура — проверь прижим кулера, термопасту и пыль")
+ if estimated_gpu_temp >= 80.0:
+  fault_details.append("GPU temperature: высокая температура — улучши приток воздуха к видеокарте")
  if maxf(cpu_throttle,gpu_throttle) > 0.0:
-  fault_details.append("Тепловой троттлинг: проверь кулер и воздушный поток")
+  fault_details.append("Thermal throttling: производительность снижена — устрани перегрев CPU/GPU и проверь воздушный поток")
  return {
   "gaming":gaming,
   "productivity":productivity,
@@ -91,6 +103,8 @@ func run_benchmark(build: Dictionary) -> Dictionary:
   "fault_details":fault_details,
   "paste_quality":paste_quality,
   "thermal_throttle_percent":int(round(maxf(cpu_throttle,gpu_throttle) * 100.0)),
+  "cooler_capacity_watts":cooler_capacity,
+  "case_fan_count":fan_count,
   "grade":"S" if overall >= 18000 else "A" if overall >= 11000 else "B" if overall >= 6500 else "C" if overall > 0 else "—"
  }
 
