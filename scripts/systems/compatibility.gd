@@ -14,7 +14,11 @@ func validate(build: Dictionary) -> Dictionary:
  if case_item.is_empty(): errors.append("Не выбран корпус")
  if ram_items.is_empty(): errors.append("Не установлена оперативная память")
  if psu.is_empty(): errors.append("Не установлен блок питания")
- if build.get("storage",{}).is_empty(): errors.append("Не установлен накопитель")
+ var storage_items: Array = _as_component_array(build.get("storage",[]))
+ if storage_items.is_empty():
+  errors.append("Не установлен накопитель")
+ if not board.is_empty() and storage_items.size() > int(board.get("storage_slots",4)):
+  errors.append("Слишком много накопителей: доступно слотов %d" % int(board.get("storage_slots",4)))
  if not cpu.is_empty() and not board.is_empty():
   if cpu.get("socket","") != board.get("socket",""):
    errors.append("Сокет процессора не подходит к материнской плате")
@@ -27,6 +31,9 @@ func validate(build: Dictionary) -> Dictionary:
   for ram_item in ram_items:
    if ram_item is Dictionary and ram_item.get("ram","") != board.get("ram",""):
     errors.append("Тип памяти не поддерживается материнской платой")
+ for storage_item in storage_items:
+  if storage_item is Dictionary and not str(storage_item.get("category","storage")) in ["storage"]:
+   errors.append("В слот накопителя установлен неподходящий компонент")
  if not gpu.is_empty() and not case_item.is_empty() and int(gpu.get("length",0)) > int(case_item.get("max_gpu",0)):
   errors.append("Видеокарта не помещается в корпус")
  if not board.is_empty() and not case_item.is_empty():
