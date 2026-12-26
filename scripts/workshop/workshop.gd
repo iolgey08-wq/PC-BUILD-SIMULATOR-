@@ -682,12 +682,23 @@ func _multi_slot_position(category: String, index: int, item: Dictionary = {}) -
     if previous_interface == drive_interface:
      interface_index += 1
   if drive_interface == "NVMe":
-   return Vector3(0.05,0.405,-0.2 + float(interface_index % 2) * 0.22)
+   var nvme_positions := [
+    Vector3(0.05,0.405,-0.2),
+    Vector3(0.05,0.405,0.02),
+    Vector3(-0.15,0.405,0.22),
+    Vector3(0.15,0.405,0.22),
+    Vector3(-0.15,0.405,-0.2)
+   ]
+   return nvme_positions[interface_index % nvme_positions.size()]
   var sata_positions := [
-   Vector3(-0.3,-0.42,-0.28),
-   Vector3(-0.3,-0.52,-0.28),
-   Vector3(-0.3,-0.42,0.28),
-   Vector3(-0.3,-0.52,0.28)
+   Vector3(-0.3,-0.39,-0.28),
+   Vector3(-0.3,-0.47,-0.28),
+   Vector3(-0.3,-0.55,-0.28),
+   Vector3(-0.3,-0.63,-0.28),
+   Vector3(-0.3,-0.39,0.28),
+   Vector3(-0.3,-0.47,0.28),
+   Vector3(-0.3,-0.55,0.28),
+   Vector3(-0.3,-0.63,0.28)
   ]
   return sata_positions[interface_index % sata_positions.size()]
  var fan_positions := [

@@ -347,6 +347,24 @@ func _initialize() -> void:
  if not _check(slot_summary == "M.2 2/2 • SATA 1/4","Expected live M.2 and SATA slot summary"):
   quit(1)
   return
+ var expanded_board: Dictionary = catalog.get_item("mb_b660_d4").duplicate(true)
+ expanded_board.m2_slots = 5
+ expanded_board.sata_ports = 6
+ var expanded_storage: Array[Dictionary] = []
+ for drive_index in range(5):
+  expanded_storage.append(catalog.get_item("ssd_1tb"))
+ for drive_index in range(6):
+  expanded_storage.append(catalog.get_item("hdd_4tb"))
+ var expanded_build: Dictionary = build.duplicate(true)
+ expanded_build.motherboard = expanded_board
+ expanded_build.storage = expanded_storage
+ if not _check(compatibility.validate(expanded_build).compatible,"Boards with five M.2 and six SATA connectors should support all eleven drives"):
+  quit(1)
+  return
+ expanded_build.storage.append(catalog.get_item("hdd_12tb_ironwolf"))
+ if not _check(not compatibility.validate(expanded_build).compatible,"Storage compatibility must reject a drive beyond the motherboard's actual connector count"):
+  quit(1)
+  return
  build.storage = catalog.get_item("ssd_1tb")
  var one_drive_score = benchmark.run_benchmark(build).productivity
  build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb")]
@@ -747,6 +765,21 @@ func _initialize() -> void:
   return
  rotatable_fixture.free()
  workshop_guard.held = null
+ var original_build_for_storage_positions: Dictionary = GameState.current_build.duplicate(true)
+ var position_test_storage: Array[Dictionary] = []
+ for drive_index in range(5):
+  position_test_storage.append(catalog.get_item("ssd_1tb"))
+ for drive_index in range(6):
+  position_test_storage.append(catalog.get_item("hdd_4tb"))
+ GameState.current_build = {"storage":position_test_storage}
+ var unique_storage_positions: Array[Vector3] = []
+ for drive_index in range(position_test_storage.size()):
+  var drive_position: Vector3 = workshop_guard._multi_slot_position("storage",drive_index,position_test_storage[drive_index])
+  if not _check(not unique_storage_positions.has(drive_position),"Every installed M.2 and SATA drive must have its own visible mounting position"):
+   quit(1)
+   return
+  unique_storage_positions.append(drive_position)
+ GameState.current_build = original_build_for_storage_positions
  var visual_parent := Node3D.new()
  workshop_guard._add_component_details(visual_parent,"gpu")
  if not _check(visual_parent.get_child_count() >= 20,"GPU visual should include a triple-fan cooler with detailed blades"):
