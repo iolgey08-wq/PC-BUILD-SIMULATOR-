@@ -79,6 +79,18 @@ const ITEMS := [
  {"id":"monitor_pg279qm","name":"ASUS ROG Swift PG279QM 27-inch","brand":"ASUS","category":"monitor","price":690},
  {"id":"keyboard_k100","name":"Corsair K100 RGB","brand":"Corsair","category":"keyboard","price":240},
  {"id":"mouse_gpro_x","name":"Logitech G PRO X Superlight 2","brand":"Logitech","category":"mouse","price":155}
+ {"id":"cpu_r7_9700x","name":"AMD Ryzen 7 9700X","brand":"AMD","category":"cpu","socket":"AM5","ram":"DDR5","tdp":65,"price":335,"performance":15800},
+ {"id":"cpu_r9_9950x3d","name":"AMD Ryzen 9 9950X3D","brand":"AMD","category":"cpu","socket":"AM5","ram":"DDR5","tdp":170,"price":760,"performance":25200},
+ {"id":"mb_b850","name":"MSI MAG B850 TOMAHAWK MAX WIFI","brand":"MSI","category":"motherboard","socket":"AM5","ram":"DDR5","form":"ATX","m2_slots":4,"sata_ports":4,"price":245},
+ {"id":"mb_x870","name":"Gigabyte X870 AORUS ELITE WIFI7","brand":"Gigabyte","category":"motherboard","socket":"AM5","ram":"DDR5","form":"ATX","m2_slots":4,"sata_ports":4,"price":330},
+ {"id":"gpu_rtx5070ti","name":"MSI GeForce RTX 5070 Ti Gaming Trio","brand":"NVIDIA / MSI","category":"gpu","length":338,"tdp":300,"price":920,"performance":18700},
+ {"id":"gpu_rtx5080","name":"ASUS TUF Gaming GeForce RTX 5080","brand":"NVIDIA / ASUS","category":"gpu","length":348,"tdp":360,"price":1450,"performance":26300},
+ {"id":"gpu_rx9070xt","name":"Sapphire Nitro+ Radeon RX 9070 XT","brand":"AMD / Sapphire","category":"gpu","length":330,"tdp":304,"price":820,"performance":18100},
+ {"id":"ram_48_ddr5","name":"Corsair Vengeance 48GB DDR5-7200","brand":"Corsair","category":"ram","ram":"DDR5","price":155,"performance":1850},
+ {"id":"ssd_sata_2tb","name":"Samsung 870 EVO 2TB SATA SSD","brand":"Samsung","category":"storage","interface":"SATA","price":175,"performance":900},
+ {"id":"psu_1300","name":"be quiet! Dark Power Pro 13 1300W","brand":"be quiet!","category":"psu","wattage":1300,"efficiency":0.94,"price":430},
+ {"id":"aio_240","name":"Arctic Liquid Freezer III 240","brand":"Arctic","category":"cooler","max_tdp":250,"price":105},
+ {"id":"fan_t30","name":"Phanteks T30-120 Premium Fan","brand":"Phanteks","category":"fan","price":32}
 ]
 func all_items() -> Array:
  return ITEMS.duplicate(true)

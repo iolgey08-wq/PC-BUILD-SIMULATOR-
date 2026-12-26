@@ -31,6 +31,23 @@ func _initialize() -> void:
  if not _check(catalog.next_unlock_level(1) == 2 and catalog.next_unlock_level(6) == 0,"Career dashboard should identify the next available catalogue milestone"):
   quit(1)
   return
+ var seen_catalog_ids: Dictionary = {}
+ for item in catalog.all_items():
+  var item_id := str(item.get("id",""))
+  if not _check(not item_id.is_empty() and not seen_catalog_ids.has(item_id),"Every catalogue product must have a unique non-empty id"):
+   quit(1)
+   return
+  seen_catalog_ids[item_id] = true
+  if not _check(int(item.get("price",0)) > 0 and not str(item.get("name","")).is_empty() and not str(item.get("category","")).is_empty(),"Every catalogue product must define a name, category and positive price"):
+   quit(1)
+   return
+ if not _check(catalog.all_items().size() == 91 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300,"Expanded catalogue should include the new flagship hardware specifications"):
+  quit(1)
+  return
+ var next_gen_build := {"cpu":catalog.get_item("cpu_r7_9700x"),"motherboard":catalog.get_item("mb_b850"),"gpu":catalog.get_item("gpu_rtx5070ti"),"ram":[catalog.get_item("ram_48_ddr5")],"storage":[catalog.get_item("ssd_sata_2tb")],"case":catalog.get_item("case_h7flow"),"psu":catalog.get_item("psu_850"),"cooler":catalog.get_item("aio_240"),"fan":[catalog.get_item("fan_t30")]}
+ if not _check(compatibility.validate(next_gen_build).compatible,"New AM5, DDR5, SATA SSD and high-end GPU catalogue parts should form a compatible build"):
+  quit(1)
+  return
  var save_manager_script = load("res://scripts/systems/save_manager.gd")
  var save_manager = save_manager_script.new()
  if not _check(save_manager.level_up_reward(2) == 500 and save_manager.level_up_reward(5) == 950,"Career level milestones should award increasing cash bonuses"):
