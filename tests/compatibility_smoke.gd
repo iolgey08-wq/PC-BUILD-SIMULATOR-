@@ -317,8 +317,12 @@ func _initialize() -> void:
  if not _check(compatibility.validate(build).compatible,"Expected multiple storage drives to pass"):
   quit(1)
   return
- build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("hdd_4tb"),catalog.get_item("ssd_500gb"),catalog.get_item("ssd_2tb"),catalog.get_item("hdd_8tb_ironwolf")]
- if not _check(not compatibility.validate(build).compatible,"Expected more than four storage drives to fail"):
+ build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb"),catalog.get_item("hdd_4tb"),catalog.get_item("ssd_sata_2tb"),catalog.get_item("ssd_mx500_2tb"),catalog.get_item("hdd_16tb_exos")]
+ if not _check(compatibility.validate(build).compatible,"Two M.2 drives and four SATA drives should use all six available motherboard storage slots"):
+  quit(1)
+  return
+ build.storage.append(catalog.get_item("hdd_12tb_ironwolf"))
+ if not _check(not compatibility.validate(build).compatible and _has_compatibility_error(compatibility.validate(build),"Недостаточно портов SATA"),"A seventh drive must fail when it exceeds the board SATA port count"):
   quit(1)
   return
  build.storage = [catalog.get_item("ssd_1tb"),catalog.get_item("ssd_2tb"),catalog.get_item("ssd_500gb"),catalog.get_item("hdd_4tb")]

@@ -30,8 +30,6 @@ func validate(build: Dictionary) -> Dictionary:
  var storage_items: Array = _as_component_array(build.get("storage",[]))
  if storage_items.is_empty():
   errors.append("Не установлен накопитель")
- if not board.is_empty() and storage_items.size() > int(board.get("storage_slots",4)):
-  errors.append("Слишком много накопителей: доступно слотов %d" % int(board.get("storage_slots",4)))
  if not cpu.is_empty() and not board.is_empty():
   if cpu.get("socket","") != board.get("socket",""):
    errors.append("Сокет процессора не подходит к материнской плате")

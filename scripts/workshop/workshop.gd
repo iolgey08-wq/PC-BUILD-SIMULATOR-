@@ -504,7 +504,12 @@ func _install_held() -> void:
   return
  if category in ["ram","fan","storage"]:
   var multi_items: Array = _component_array(GameState.current_build.get(category,[]))
-  var maximum_slots := 4 if category in ["ram","storage"] else 6
+  var maximum_slots := 6
+  if category == "ram":
+   maximum_slots = 4
+  elif category == "storage":
+   var storage_board: Dictionary = candidate.get("motherboard",{})
+   maximum_slots = 4 if storage_board.is_empty() else maxi(0,int(storage_board.get("m2_slots",2)) + int(storage_board.get("sata_ports",4)))
   if category == "storage":
    multi_items.append(item)
    var storage_errors := Compatibility.storage_slot_errors(candidate.get("motherboard",{}),multi_items)
