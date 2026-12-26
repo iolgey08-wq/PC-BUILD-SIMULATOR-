@@ -271,7 +271,7 @@ func _install_held() -> void:
    equipment_position = Vector3(equipment_x,1.12,-1.55)
   held.position = equipment_position
   held.rotation = Vector3(0.0,player.rotation.y,0.0)
-  _save_workshop_placement(item,equipment_position,held.rotation.y)
+  _save_workshop_placement(item,equipment_position,held.rotation.y,held)
   held = null
   toast.emit("Периферия установлена на рабочем столе")
   return
@@ -285,7 +285,7 @@ func _install_held() -> void:
   furniture_position.y = 0.48
   held.position = furniture_position
   held.rotation = Vector3(0.0,player.rotation.y,0.0)
-  _save_workshop_placement(item,furniture_position,held.rotation.y)
+  _save_workshop_placement(item,furniture_position,held.rotation.y,held)
   held = null
   toast.emit("Мебель размещена в мастерской")
   return
@@ -361,19 +361,34 @@ func _install_held() -> void:
  build_changed.emit()
  toast.emit("Компонент установлен")
 
-func _save_workshop_placement(item: Dictionary, world_position: Vector3, rotation_y: float = 0.0) -> void:
+func _save_workshop_placement(item: Dictionary, world_position: Vector3, rotation_y: float = 0.0, placed_node: StaticBody3D = null) -> void:
  var layout: Array = SaveManager.data.get("workshop_layout",[])
- layout.append({
+ var placement_id := str(placed_node.get_meta("placement_id","")) if is_instance_valid(placed_node) else ""
+ if placement_id.is_empty():
+  placement_id = str(Time.get_unix_time_from_system()) + "_" + str(placed_node.get_instance_id()) if is_instance_valid(placed_node) else str(Time.get_unix_time_from_system())
+  if is_instance_valid(placed_node):
+   placed_node.set_meta("placement_id",placement_id)
+ var entry := {
+  "placement_id":placement_id,
   "id":str(item.get("id","")),
   "position":[world_position.x,world_position.y,world_position.z],
   "rotation_y":rotation_y
- })
+ }
+ var updated := false
+ for index in range(layout.size()):
+  if layout[index] is Dictionary and str(layout[index].get("placement_id","")) == placement_id:
+   layout[index] = entry
+   updated = true
+   break
+ if not updated:
+  layout.append(entry)
  SaveManager.data.workshop_layout = layout
  SaveManager.save_game()
 
 func _restore_workshop_placements() -> void:
  var layout: Array = SaveManager.data.get("workshop_layout",[])
- for entry in layout:
+ for index in range(layout.size()):
+  var entry = layout[index]
   if not (entry is Dictionary):
    continue
   var item := Catalog.get_item(str(entry.get("id","")))
@@ -383,6 +398,8 @@ func _restore_workshop_placements() -> void:
   var placed := _make_part(item)
   placed.position = Vector3(float(saved_position[0]),float(saved_position[1]),float(saved_position[2]))
   placed.rotation = Vector3(0.0,float(entry.get("rotation_y",0.0)),0.0)
+  var placement_id := str(entry.get("placement_id","legacy_" + str(index)))
+  placed.set_meta("placement_id",placement_id)
   var category := str(item.get("category",""))
   if equipment_counts.has(category):
    equipment_counts[category] = int(equipment_counts[category]) + 1
