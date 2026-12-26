@@ -29,6 +29,7 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
    if ram_item is Dictionary:
     total_ram_score += int(ram_item.get("performance",0))
   ram_score = int(float(total_ram_score) * minf(1.0,1.0 / maxf(1.0,float(ram_value.size()) / 2.0)))
+ var storage_metrics: Dictionary = _storage_metrics(storage_value)
  var storage_score := 0
  if storage_value is Dictionary:
   storage_score = int(storage_value.get("performance",0))
@@ -151,6 +152,10 @@ func run_benchmark(build: Dictionary, profile: String = "balanced") -> Dictionar
   "cpu_health":cpu_health,
   "gpu_health":gpu_health,
   "storage_health":storage_health,
+  "storage_capacity_gb":int(storage_metrics.capacity_gb),
+  "storage_read_mbps":int(storage_metrics.read_mbps),
+  "storage_write_mbps":int(storage_metrics.write_mbps),
+  "storage_devices":int(storage_metrics.devices),
   "damaged_components":_damaged_components(health,build),
   "fault_details":fault_details,
   "paste_quality":paste_quality,
@@ -171,6 +176,21 @@ func _component_array_for_diagnostics(value: Variant) -> Array:
  if value is Dictionary and not value.is_empty():
   return [value]
  return []
+
+func _storage_metrics(storage_value: Variant) -> Dictionary:
+ var capacity_gb := 0
+ var read_mbps := 0
+ var write_mbps := 0
+ var devices := 0
+ for drive in _component_array_for_diagnostics(storage_value):
+  if not (drive is Dictionary):
+   continue
+  var catalog_drive: Dictionary = Catalog.get_item(str(drive.get("id","")))
+  capacity_gb += int(drive.get("capacity_gb",catalog_drive.get("capacity_gb",0)))
+  read_mbps = maxi(read_mbps,int(drive.get("read_mbps",catalog_drive.get("read_mbps",0))))
+  write_mbps = maxi(write_mbps,int(drive.get("write_mbps",catalog_drive.get("write_mbps",0))))
+  devices += 1
+ return {"capacity_gb":capacity_gb,"read_mbps":read_mbps,"write_mbps":write_mbps,"devices":devices}
 
 func _damaged_components(health: Dictionary, build: Dictionary) -> Array[String]:
  var damaged: Array[String] = []

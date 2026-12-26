@@ -155,7 +155,7 @@ func show_benchmark(profile: String = "balanced") -> void:
  var r := Benchmark.run_benchmark(GameState.current_build,profile)
  header("ТЕСТ ПРОИЗВОДИТЕЛЬНОСТИ","Профиль: %s • Расчётная нагрузка CPU/GPU" % r.profile_name)
  var info := Label.new()
- info.text = "Общий балл: %d (%s)\nИгры: %d\nРабота: %d\nFPS: %d / %d / %d (1080p / 1440p / 4K)\nНагрузка CPU/GPU: %d%% / %d%%\nПотребление компонентов: %d Вт\nИз розетки: %d Вт • БП: %.0f%% нагрузки\nЭлектроэнергия: ~€%.2f / мес. (4 ч/день, €0.35/кВт·ч)\nТемпературы: CPU %d°C • GPU %d°C\n*Расчётная игровая оценка" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p,r.estimated_fps_1440p,r.estimated_fps_4k,r.cpu_load_percent,r.gpu_load_percent,r.estimated_power_watts,r.wall_power_watts,r.psu_load_percent,r.monthly_energy_cost,r.estimated_cpu_temp,r.estimated_gpu_temp]
+ info.text = "Общий балл: %d (%s)\nИгры: %d\nРабота: %d\nFPS: %d / %d / %d (1080p / 1440p / 4K)\nНагрузка CPU/GPU: %d%% / %d%%\nПотребление компонентов: %d Вт\nИз розетки: %d Вт • БП: %.0f%% нагрузки\nЭлектроэнергия: ~€%.2f / мес. (4 ч/день, €0.35/кВт·ч)\nТемпературы: CPU %d°C • GPU %d°C\nНакопители: %d ГБ • чтение/запись до %d/%d МБ/с (%d шт.)\n*Расчётная игровая оценка" % [r.overall,r.grade,r.gaming,r.productivity,r.estimated_fps_1080p,r.estimated_fps_1440p,r.estimated_fps_4k,r.cpu_load_percent,r.gpu_load_percent,r.estimated_power_watts,r.wall_power_watts,r.psu_load_percent,r.monthly_energy_cost,r.estimated_cpu_temp,r.estimated_gpu_temp,r.storage_capacity_gb,r.storage_read_mbps,r.storage_write_mbps,r.storage_devices]
  info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  panel.add_child(info)
  button("ИГРОВОЙ ПРОФИЛЬ",func(): show_benchmark("gaming"))
@@ -560,7 +560,7 @@ func report_build(message: Label) -> void:
  var result := Compatibility.validate(GameState.current_build)
  if result.compatible:
   var thermal := Benchmark.run_benchmark(GameState.current_build)
-  message.text = "СОВМЕСТИМО • €%d • СИСТЕМА %d Вт • ИЗ РОЗЕТКИ %d Вт • БП %.0f%% • €%.2f/мес. • CPU %d°C / GPU %d°C" % [GameState.build_cost(),thermal.estimated_power_watts,thermal.wall_power_watts,thermal.psu_load_percent,thermal.monthly_energy_cost,thermal.estimated_cpu_temp,thermal.estimated_gpu_temp]
+  message.text = "СОВМЕСТИМО • €%d • НАКОПИТЕЛИ %d ГБ (%d шт.) • ЧТЕНИЕ ДО %d МБ/с • СИСТЕМА %d Вт • ИЗ РОЗЕТКИ %d Вт • БП %.0f%% • €%.2f/мес. • CPU %d°C / GPU %d°C" % [GameState.build_cost(),thermal.storage_capacity_gb,thermal.storage_devices,thermal.storage_read_mbps,thermal.estimated_power_watts,thermal.wall_power_watts,thermal.psu_load_percent,thermal.monthly_energy_cost,thermal.estimated_cpu_temp,thermal.estimated_gpu_temp]
   if float(thermal.dust_level) > 0.0:
    message.text += " • ПЫЛЬ %d%%" % int(thermal.dust_level)
   if float(thermal.paste_quality) < 0.99:

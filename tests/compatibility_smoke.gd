@@ -53,7 +53,26 @@ func _initialize() -> void:
   if not _check(int(item.get("price",0)) > 0 and not str(item.get("name","")).is_empty() and not str(item.get("category","")).is_empty(),"Every catalogue product must define a name, category and positive price"):
    quit(1)
    return
+ var storage_catalog_count := 0
+ for catalogue_item in catalog.all_items():
+  if str(catalogue_item.get("category","")) == "storage":
+   storage_catalog_count += 1
+   if not _check(int(catalogue_item.get("capacity_gb",0)) > 0 and int(catalogue_item.get("read_mbps",0)) > 0 and int(catalogue_item.get("write_mbps",0)) > 0 and not str(catalogue_item.get("form_factor","")).is_empty(),"Every storage product must define capacity, sequential speeds and physical form factor"):
+    quit(1)
+    return
+ if not _check(storage_catalog_count == 23,"All 23 storage products should expose complete physical and performance metadata"):
+  quit(1)
+  return
  if not _check(catalog.all_items().size() == 237 and catalog.get_item("gpu_rtx5080").performance == 26300 and catalog.get_item("psu_1300").wattage == 1300 and catalog.get_item("cpu_ultra9_285k").socket == "LGA1851","Expanded catalogue should include the new flagship hardware specifications and Intel LGA1851 platform"):
+  quit(1)
+  return
+ var storage_metrics_build: Dictionary = {"storage":[catalog.get_item("ssd_1tb"),catalog.get_item("hdd_4tb")]}
+ var storage_metrics_result: Dictionary = benchmark.run_benchmark(storage_metrics_build)
+ if not _check(int(storage_metrics_result.storage_capacity_gb) == 5000 and int(storage_metrics_result.storage_read_mbps) == 5000 and int(storage_metrics_result.storage_write_mbps) == 4200 and int(storage_metrics_result.storage_devices) == 2,"Benchmark should report combined storage capacity and the fastest installed sequential read/write speeds"):
+  quit(1)
+  return
+ var legacy_storage_metrics: Dictionary = benchmark.run_benchmark({"storage":[{"id":"ssd_1tb"}]})
+ if not _check(int(legacy_storage_metrics.storage_capacity_gb) == 1000 and int(legacy_storage_metrics.storage_read_mbps) == 5000,"Legacy saved drives should inherit their current catalogue storage specifications"):
   quit(1)
   return
  var malformed_component_build: Dictionary = build.duplicate(true)
