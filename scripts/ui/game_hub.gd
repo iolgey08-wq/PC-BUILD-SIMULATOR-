@@ -476,7 +476,7 @@ func submit_order(message: Label) -> void:
   SaveManager.add_experience(160)
   SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
   var maintenance_reputation_gain := GameState.order_reputation_reward(GameState.active_order)
-  SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + build_reputation_gain
+  SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + maintenance_reputation_gain
   GameState.active_order = {}
   SaveManager.save_game()
   message.text = "ЗАКАЗ ВЫПОЛНЕН! +%d ★ РЕПУТАЦИИ • Награда €%d" % [maintenance_reputation_gain,maintenance_reward]
@@ -500,11 +500,11 @@ func submit_order(message: Label) -> void:
  SaveManager.add_experience(250)
  SaveManager.data.completed_orders = int(SaveManager.data.completed_orders) + 1
  var build_reputation_gain := GameState.order_reputation_reward(GameState.active_order)
- SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + reputation_gain
+ SaveManager.data.reputation = int(SaveManager.data.get("reputation",0)) + build_reputation_gain
  var paid_reward := int(GameState.active_order.get("reward",0))
  GameState.active_order = {}
  SaveManager.save_game()
- message.text = "ЗАКАЗ ВЫПОЛНЕН! +%d ★ РЕПУТАЦИИ • Награда €%d" % [reputation_gain,paid_reward]
+ message.text = "ЗАКАЗ ВЫПОЛНЕН! +%d ★ РЕПУТАЦИИ • Награда €%d" % [build_reputation_gain,paid_reward]
 
 func save_current_build() -> void:
  SaveManager.data.builds.append(GameState.current_build.duplicate(true))
