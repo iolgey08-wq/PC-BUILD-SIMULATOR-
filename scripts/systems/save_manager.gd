@@ -52,7 +52,7 @@ func save_game() -> void:
  if file == null:
   push_error("Не удалось открыть временный файл сохранения: " + str(FileAccess.get_open_error()))
   return
- file.store_string(JSON.stringify(data,"\\t"))
+ file.store_string(JSON.stringify(data,"\t"))
  file.flush()
  var write_error := file.get_error()
  file.close()
