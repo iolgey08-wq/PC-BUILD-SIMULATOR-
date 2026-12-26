@@ -270,8 +270,8 @@ func _install_held() -> void:
   elif category == "mouse":
    equipment_position = Vector3(equipment_x,1.12,-1.55)
   held.position = equipment_position
-  held.rotation = Vector3.ZERO
-  _save_workshop_placement(item,equipment_position)
+  held.rotation = Vector3(0.0,player.rotation.y,0.0)
+  _save_workshop_placement(item,equipment_position,held.rotation.y)
   held = null
   toast.emit("Периферия установлена на рабочем столе")
   return
@@ -284,8 +284,8 @@ func _install_held() -> void:
   furniture_position.z = clampf(furniture_position.z,-room_extent + 1.0,room_extent - 1.0)
   furniture_position.y = 0.48
   held.position = furniture_position
-  held.rotation = Vector3.ZERO
-  _save_workshop_placement(item,furniture_position)
+  held.rotation = Vector3(0.0,player.rotation.y,0.0)
+  _save_workshop_placement(item,furniture_position,held.rotation.y)
   held = null
   toast.emit("Мебель размещена в мастерской")
   return
@@ -361,9 +361,13 @@ func _install_held() -> void:
  build_changed.emit()
  toast.emit("Компонент установлен")
 
-func _save_workshop_placement(item: Dictionary, world_position: Vector3) -> void:
+func _save_workshop_placement(item: Dictionary, world_position: Vector3, rotation_y: float = 0.0) -> void:
  var layout: Array = SaveManager.data.get("workshop_layout",[])
- layout.append({"id":str(item.get("id","")),"position":[world_position.x,world_position.y,world_position.z]})
+ layout.append({
+  "id":str(item.get("id","")),
+  "position":[world_position.x,world_position.y,world_position.z],
+  "rotation_y":rotation_y
+ })
  SaveManager.data.workshop_layout = layout
  SaveManager.save_game()
 
@@ -378,7 +382,7 @@ func _restore_workshop_placements() -> void:
    continue
   var placed := _make_part(item)
   placed.position = Vector3(float(saved_position[0]),float(saved_position[1]),float(saved_position[2]))
-  placed.rotation = Vector3.ZERO
+  placed.rotation = Vector3(0.0,float(entry.get("rotation_y",0.0)),0.0)
   var category := str(item.get("category",""))
   if equipment_counts.has(category):
    equipment_counts[category] = int(equipment_counts[category]) + 1
