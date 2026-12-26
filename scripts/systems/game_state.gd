@@ -51,6 +51,28 @@ func maintenance_order_reward(base_reward: int, severity: String) -> int:
  var profile: Dictionary = MAINTENANCE_PROFILES.get(severity,MAINTENANCE_PROFILES["standard"])
  return int(round(float(base_reward) * float(profile.reward_multiplier)))
 
+func maintenance_condition_for_task(severity: String, task: String) -> Dictionary:
+ var profile: Dictionary = MAINTENANCE_PROFILES.get(severity,MAINTENANCE_PROFILES["standard"])
+ var health := {"cpu":100.0,"gpu":100.0,"storage":100.0}
+ var dust := 0.0
+ var paste := 1.0
+ match task:
+  "clean_dust":
+   dust = float(profile.dust)
+  "replace_paste":
+   paste = float(profile.paste)
+  "repair_cpu":
+   health.cpu = float(profile.cpu)
+  "repair_gpu":
+   health.gpu = float(profile.gpu)
+  "repair_storage":
+   health.storage = float(profile.storage)
+  _:
+   dust = float(profile.dust)
+   paste = float(profile.paste)
+   health = {"cpu":float(profile.cpu),"gpu":float(profile.gpu),"storage":float(profile.storage)}
+ return {"dust":dust,"paste_quality":paste,"health":health}
+
 func generate_order() -> Dictionary:
  if randf() < 0.35:
   active_order = MAINTENANCE_ORDERS.pick_random().duplicate(true)
@@ -75,7 +97,8 @@ func generate_order() -> Dictionary:
 
 func prepare_maintenance_build() -> void:
  var severity := str(active_order.get("severity","standard"))
- var condition: Dictionary = MAINTENANCE_PROFILES.get(severity,MAINTENANCE_PROFILES["standard"])
+ var task := str(active_order.get("task",""))
+ var condition := maintenance_condition_for_task(severity,task)
  var hardware_id := str(active_order.get("hardware_profile","intel_ddr4"))
  var hardware: Dictionary = maintenance_hardware_profile(hardware_id)
  current_build = {
@@ -88,7 +111,7 @@ func prepare_maintenance_build() -> void:
   "case":Catalog.get_item(str(hardware.case)),
   "cooler":Catalog.get_item(str(hardware.cooler)),
   "fan":_catalog_items(hardware.get("fan",[])),
-  "maintenance":{"dust":float(condition.dust),"paste_quality":float(condition.paste),"health":{"cpu":float(condition.cpu),"gpu":float(condition.gpu),"storage":float(condition.storage)}}
+  "maintenance":{"dust":float(condition.dust),"paste_quality":float(condition.paste_quality),"health":condition.health}
  }
 
 func maintenance_task_status(task: String, build: Dictionary) -> String:
