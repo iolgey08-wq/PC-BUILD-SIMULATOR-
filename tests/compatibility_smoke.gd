@@ -11,6 +11,12 @@ func _has_fault(result: Dictionary, phrase: String) -> bool:
    return true
  return false
 
+func _has_warning(result: Dictionary, phrase: String) -> bool:
+ for warning in result.get("warnings",[]):
+  if str(warning).contains(phrase):
+   return true
+ return false
+
 func _initialize() -> void:
  var compatibility = load("res://scripts/systems/compatibility.gd").new()
  var catalog = load("res://scripts/data/catalog.gd").new()
@@ -53,6 +59,7 @@ func _initialize() -> void:
   quit(1)
   return
  var memory_capacity_build: Dictionary = build.duplicate(true)
+ memory_capacity_build.cpu = catalog.get_item("cpu_r5_7600")
  memory_capacity_build.motherboard = catalog.get_item("mb_b650")
  memory_capacity_build.ram = [catalog.get_item("ram_96_ddr5"),catalog.get_item("ram_96_ddr5")]
  var memory_capacity_result: Dictionary = compatibility.validate(memory_capacity_build)
@@ -60,12 +67,13 @@ func _initialize() -> void:
   quit(1)
   return
  var memory_speed_build: Dictionary = build.duplicate(true)
+ memory_speed_build.cpu = catalog.get_item("cpu_r5_7600")
  var speed_limited_board: Dictionary = catalog.get_item("mb_b650").duplicate(true)
  speed_limited_board.max_memory_speed_mhz = 6000
  memory_speed_build.motherboard = speed_limited_board
  memory_speed_build.ram = [catalog.get_item("ram_renegade_32")]
  var memory_speed_result: Dictionary = compatibility.validate(memory_speed_build)
- if not _check(memory_speed_result.compatible and memory_speed_result.memory_speed_mhz == 7200 and memory_speed_result.warnings.any(func(w): return str(w).contains("сниженной частоте")),"RAM speed above board specification should warn about downclocking without blocking the build"):
+ if not _check(memory_speed_result.compatible and memory_speed_result.memory_speed_mhz == 7200 and _has_warning(memory_speed_result,"сниженной частоте"),"RAM speed above board specification should warn about downclocking without blocking the build"):
   quit(1)
   return
  var weak_power_build: Dictionary = flagship_build.duplicate(true)
