@@ -263,6 +263,8 @@ func interact() -> void:
   toast.emit("Подойди ближе и посмотри на деталь")
   return
  var collider = hit.collider
+ if collider is StaticBody3D and _remove_installed_component(collider):
+  return
  if collider is StaticBody3D and collider.has_meta("item"):
   held = collider
   held.get_parent().remove_child(held)
@@ -272,6 +274,46 @@ func interact() -> void:
   toast.emit("Взято: " + str(held.get_meta("item").name))
  else:
   toast.emit("Это нельзя взять")
+
+func _remove_installed_component(target: StaticBody3D) -> bool:
+ for category in installed_nodes.keys():
+  var installed_value = installed_nodes[category]
+  if category in ["ram","fan","storage"]:
+   var nodes: Array = installed_value
+   var node_index := nodes.find(target)
+   if node_index < 0:
+    continue
+   var components := _component_array(GameState.current_build.get(category,[]))
+   if node_index >= components.size():
+    toast.emit("Не удалось определить установленную деталь")
+    return true
+   var removed_item: Dictionary = components[node_index]
+   components.remove_at(node_index)
+   nodes.remove_at(node_index)
+   GameState.current_build[category] = components
+   installed_nodes[category] = nodes
+   target.reparent(self)
+   target.position = Vector3(-3.2 + float(parts.size() % 5) * 0.65,1.2,-4.2)
+   target.rotation = Vector3.ZERO
+   parts.append(target)
+   _refresh_cables()
+   build_changed.emit()
+   toast.emit("Снято: " + str(removed_item.get("name","компонент")) + " • возвращено на стол")
+   return true
+  elif installed_value == target:
+   var removed_single: Dictionary = GameState.current_build.get(category,{})
+   GameState.current_build[category] = {}
+   installed_nodes.erase(category)
+   target.reparent(self)
+   target.position = Vector3(-3.2 + float(parts.size() % 5) * 0.65,1.2,-4.2)
+   target.rotation = Vector3.ZERO
+   parts.append(target)
+   _refresh_cables()
+   build_changed.emit()
+   toast.emit("Снято: " + str(removed_single.get("name","компонент")) + " • возвращено на стол")
+   return true
+ return false
+
 func _install_held() -> void:
  var item: Dictionary = held.get_meta("item")
  var category := str(item.get("category",""))
